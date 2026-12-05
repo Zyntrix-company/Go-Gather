@@ -4,6 +4,8 @@ const FLAGS = {
   TRIP_TIMEZONES: 'tripTimezones',
   SWEE_PLANNER_V2: 'sweePlannerV2',
   PROFILE_TRAVEL_PREFS: 'profileTravelPrefs',
+  DESTINATION_PHOTO_SEARCH: 'destinationPhotoSearch',
+  DESTINATION_PHOTO_TRACK_USES: 'destinationPhotoTrackUses',
 };
 
 const loadConfig = () => {

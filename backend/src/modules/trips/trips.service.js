@@ -152,9 +152,12 @@ const createTrip = async (userId, body, { timeZoneHint = null } = {}) => {
   const primary = primaryFromLocations(normalizedLocations);
   const locationKeywords = locationKeywordsFromList(normalizedLocations);
 
-  // Fallback chain: user upload → keyword match → generic travel photo
+  // Fallback chain: user upload → destination photo (DESTINATION_PHOTO_SEARCH) → keyword match → generic travel photo
   const resolvedBanner = bannerImageUrl
-    || await resolveBannerUrl([locationKeywords, name].filter(Boolean).join(' '));
+    || await resolveBannerUrl(
+      [locationKeywords, name].filter(Boolean).join(' '),
+      { locationName: primary.name, tripName: name },
+    );
 
   const client = await getClient();
   try {

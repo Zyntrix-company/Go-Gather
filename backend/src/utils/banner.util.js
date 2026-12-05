@@ -2,15 +2,21 @@ const { query: db } = require('../config/database');
 const logger = require('./logger');
 const config = require('../config');
 const { getPresignedDownloadUrl } = require('./s3.util');
+const { getDestinationPhoto } = require('./destinationPhoto.util');
 
 // Generic photo used when no category keyword matches.
 const FALLBACK_BANNER = 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1600&q=80';
 
 /**
- * Match free-text against category keywords and return the best photo URL.
- * Priority: keyword match > FALLBACK_BANNER
+ * Banner for a new trip/event with no user-picked photo.
+ * Priority: destination photo (DESTINATION_PHOTO_SEARCH on and a place given) > keyword match > FALLBACK_BANNER.
+ * `place` = { locationName, tripName } of the primary location; without it (e.g. events) nothing changes.
  */
-async function resolveBannerUrl(text) {
+async function resolveBannerUrl(text, place = null) {
+  if (place && config.featureFlags.destinationPhotoSearch) {
+    const photo = await getDestinationPhoto(place); // never throws
+    if (photo) return photo;
+  }
   try {
     const result = await db(
       "SELECT keywords, photo_urls FROM categories WHERE array_length(photo_urls, 1) > 0",

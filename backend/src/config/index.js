@@ -150,6 +150,18 @@ module.exports = {
     sweePlannerV2: process.env.SWEE_PLANNER_V2 === 'on',
     // Phase 3: profile travel details in Swee — declared, not used yet
     profileTravelPrefs: process.env.PROFILE_TRAVEL_PREFS === 'on',
+    // New trips get a live-searched Unsplash photo of their primary location (cached in destination_photos)
+    destinationPhotoSearch: process.env.DESTINATION_PHOTO_SEARCH === 'on',
+    // With the search on: also report every later use of a cached photo to Unsplash's download-tracking
+    // endpoint (1 API call per trip). Off = only the first use is reported. Needs the production rate limit.
+    destinationPhotoTrackUses: process.env.DESTINATION_PHOTO_TRACK_USES === 'on',
+  },
+
+  // ─── Unsplash (DESTINATION_PHOTO_SEARCH) — server-side only, never sent to clients ─
+  unsplash: {
+    accessKey: process.env.UNSPLASH_ACCESS_KEY || '',
+    // Hard cap per Unsplash call; trip creation never waits longer than this.
+    timeoutMs: parseInt(process.env.UNSPLASH_TIMEOUT_MS, 10) || 2000,
   },
 
   // Local time ("HH:MM") of trip/event day reminders in the trip's/event's time zone.

@@ -44,6 +44,11 @@ process.env.FCM_SERVER_KEY = 'test-fcm-server-key';
 process.env.GOOGLE_CLIENT_ID = 'test-google-client-id.apps.googleusercontent.com';
 process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret';
 
+// ── Feature flags / third-party keys: pinned so a developer's shell or backend/.env can't change test behaviour ──
+process.env.DESTINATION_PHOTO_SEARCH = 'off';
+process.env.DESTINATION_PHOTO_TRACK_USES = 'off';
+process.env.UNSPLASH_ACCESS_KEY = '';
+
 // ── App URLs ──────────────────────────────────────────────────────────────────
 process.env.CLIENT_URL = 'http://localhost:3001';
 process.env.PASSWORD_RESET_URL = 'http://localhost:3001/reset-password';
