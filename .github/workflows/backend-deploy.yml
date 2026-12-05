@@ -77,12 +77,13 @@ jobs:
       env:
         FIREBASE_SERVICE_ACCOUNT_B64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_B64 }}
         APPLE_PRIVATE_KEY_B64: ${{ secrets.APPLE_PRIVATE_KEY_B64 }}
+        UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       with:
         host: ${{ secrets.EC2_HOST }}
         username: ${{ secrets.EC2_USER }}
         key: ${{ secrets.EC2_SSH_KEY }}
         request_pty: true
-        envs: FIREBASE_SERVICE_ACCOUNT_B64,APPLE_PRIVATE_KEY_B64
+        envs: FIREBASE_SERVICE_ACCOUNT_B64,APPLE_PRIVATE_KEY_B64,UNSPLASH_ACCESS_KEY
         script: |
           set -e
 
@@ -124,6 +125,20 @@ jobs:
           else
             echo "GOOGLE_DRIVE_REDIRECT_URI=${DRIVE_REDIRECT}" >> "$ENV_FILE"
             echo "GOOGLE_DRIVE_REDIRECT_URI added"
+          fi
+
+          # ── 2e. Destination photos from Unsplash ──────────────────────────────
+          # Flag is always set on. The key comes from the UNSPLASH_ACCESS_KEY repo secret;
+          # if the secret is not set, any key already in the server .env is kept (no key =
+          # the app falls back to the theme photo, so nothing breaks).
+          sed -i '/^DESTINATION_PHOTO_SEARCH=/d' "$ENV_FILE" || true
+          echo "DESTINATION_PHOTO_SEARCH=on" >> "$ENV_FILE"
+          if [ -n "$UNSPLASH_ACCESS_KEY" ]; then
+            sed -i '/^UNSPLASH_ACCESS_KEY=/d' "$ENV_FILE" || true
+            echo "UNSPLASH_ACCESS_KEY=$UNSPLASH_ACCESS_KEY" >> "$ENV_FILE"
+            echo "Unsplash key injected into .env"
+          elif ! grep -q '^UNSPLASH_ACCESS_KEY=.\+' "$ENV_FILE"; then
+            echo "WARNING: no UNSPLASH_ACCESS_KEY (secret or server .env) — destination photos will fall back to theme photos"
           fi
 
           # ── 2d. Sign in with Apple (revocation on account deletion) ─────────

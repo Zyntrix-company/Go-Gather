@@ -1439,6 +1439,13 @@ const executeAction = async (userId, pendingAction, { conversationId = null, cha
       throw Object.assign(new Error('Only trip admins can change trip details.'), { statusCode: 403 });
     }
     const updates = {};
+    if (draft.name !== undefined && draft.name !== null) {
+      const newName = requireNonEmptyString(draft.name, 'Trip name');
+      if (newName.length < 3 || newName.length > limits.tripNameMax) {
+        throw badRequest(`Trip name must be 3–${limits.tripNameMax} characters`);
+      }
+      updates.name = newName;
+    }
     if (draft.startDate) updates.startDate = requireIsoDate(draft.startDate, 'Start date');
     if (draft.endDate) updates.endDate = requireIsoDate(draft.endDate, 'End date');
     if (draft.destination) updates.location = { name: requireNonEmptyString(draft.destination, 'Destination') };
@@ -1470,8 +1477,8 @@ const executeAction = async (userId, pendingAction, { conversationId = null, cha
     await writePlanningMetadata('trip', targetTrip.id, draft);
 
     return {
-      reply: `Done! ${targetTrip.name} updated.`,
-      created: { id: targetTrip.id, type: 'trip', name: targetTrip.name, action: 'updated' },
+      reply: `Done! ${updates.name || targetTrip.name} updated.`,
+      created: { id: targetTrip.id, type: 'trip', name: updates.name || targetTrip.name, action: 'updated' },
     };
   }
 
