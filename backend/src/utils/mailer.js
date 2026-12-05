@@ -194,7 +194,7 @@ const sendEmailViaSes = async ({ to, subject, html, text }) => {
  * @param {string}  options.html    HTML body
  * @param {string} [options.text]   Plain-text fallback
  */
-const sendEmailViaBrevo = async ({ to, subject, html, text, tags }) => {
+const sendEmailViaBrevo = async ({ to, subject, html, text, tags, attachments }) => {
   const { apiKey, fromEmail, fromName } = config.brevo;
   const supportEmail =
     config.ses.supportEmail || config.ses.fromEmail || config.brevo.fromEmail;
@@ -215,6 +215,8 @@ const sendEmailViaBrevo = async ({ to, subject, html, text, tags }) => {
     subject,
     htmlContent: html,
     ...(text && { textContent: text }),
+    // attachments: [{ name: 'file.pdf', content: <base64 string> }] (Brevo only)
+    ...(attachments && attachments.length > 0 && { attachment: attachments }),
     ...(supportEmail && {
       replyTo: { email: supportEmail, name: fromName || 'Gatherrgo Support' },
     }),
