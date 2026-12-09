@@ -2101,7 +2101,8 @@ export default function TripDetailScreen({ route, navigation }: any) {
             photoCount={media.items.length > 0 ? media.items.length : (apiStats?.photoVideoCount ?? 0)}
             totalExpenses={expenseLabel}
             onEdit={openEditTrip}
-            backgroundImage={require('../../assets/images/trip_hero_bg.png')}
+            imageUri={trip?.bannerImageUrl}
+            imageFallback={require('../../assets/images/goa_beach.png')}
           />
           {role === 'admin' && (
             <TouchableOpacity

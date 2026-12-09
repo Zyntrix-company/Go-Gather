@@ -1,18 +1,18 @@
 /**
  * DetailHeroCard — shared hero card for Trip & Event detail screens.
  *
- * Gradient card (mint/cyan) matching TripDetailScreen style:
- *   - Optional type badge (top-left)
- *   - Name (bold), date line, location text (left column)
+ * White card in the same style as the Home trip/event cards (UnifiedCard):
+ *   - Square photo (left), name + location (pin) + dates (calendar) (middle)
  *   - Days counter + edit pencil button (right column)
- *   - Stats row inside the card: members | docs | photos | expenses
+ *   - Divider, then stats row: members | docs | photos | expenses
  */
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ImageBackground, ImageSourcePropType } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Image, Platform, ImageSourcePropType } from 'react-native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { PenIcon } from './Icons';
 import StackedAvatars from './StackedAvatars';
+import CachedImage from './CachedImage';
+import { PinIcon, CalendarIcon } from './Icons';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -37,10 +37,10 @@ export interface DetailHeroCardProps {
   /** Background color for the type badge pill */
   typeBadgeColor?: string;
   onEdit?: () => void;
-  /** Gradient colors — defaults to trip-style mint/cyan */
-  gradientColors?: [string, string, ...string[]];
-  /** Optional decorative background image drawn behind the gradient/content */
-  backgroundImage?: ImageSourcePropType;
+  /** Destination photo (e.g. trip.bannerImageUrl) */
+  imageUri?: string | null;
+  /** Shown when imageUri is missing or fails to load */
+  imageFallback?: ImageSourcePropType;
 }
 
 // ─── Stat Icon Helpers ───────────────────────────────────────────────────────
@@ -88,9 +88,12 @@ export default function DetailHeroCard({
   typeBadge,
   typeBadgeColor = '#fef3c7',
   onEdit,
-  gradientColors = ['#ffffff', '#d1fef9'],
-  backgroundImage,
+  imageUri,
+  imageFallback,
 }: DetailHeroCardProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => { setImgFailed(false); }, [imageUri]);
+
   const expenseDisplay = (() => {
     if (totalExpenses == null || totalExpenses === '') return null;
     if (typeof totalExpenses === 'number') {
@@ -100,56 +103,65 @@ export default function DetailHeroCard({
     return totalExpenses;
   })();
 
-  const content = (
-    // A plain View owns the card's height: LinearGradient and Image do not reliably
-    // size to their children, so they are absolute fills behind this instead.
-    <View style={styles.cardContent}>
-      {/* Optional type badge */}
-      {!!typeBadge && (
-        <View style={[styles.typeBadge, { backgroundColor: typeBadgeColor }]}>
-          <Text style={styles.typeBadgeText}>{typeBadge.toUpperCase()}</Text>
-        </View>
-      )}
+  return (
+    <View style={styles.card}>
+      <View style={styles.topRow}>
+        {/* Left — square photo */}
+        {imageUri && !imgFailed ? (
+          <CachedImage uri={imageUri} style={styles.img} resizeMode="cover" onError={() => setImgFailed(true)} />
+        ) : imageFallback ? (
+          <Image source={imageFallback} style={styles.img} resizeMode="cover" />
+        ) : (
+          <View style={[styles.img, styles.imgPlaceholder]} />
+        )}
 
-      {/* Main row: info left, days right */}
-      <View style={styles.cardRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.name} numberOfLines={2}>{name}</Text>
-          <Text style={styles.dateLine}>{dateLine}</Text>
-          {!!location && (
-            <Text style={styles.location} numberOfLines={2}>{location}</Text>
-          )}
-        </View>
-
-        <View style={styles.daysArea}>
-          {statusOnly ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
-              <View style={styles.statusPill}>
-                <Text style={styles.statusPillText}>{dayLabel}</Text>
-              </View>
-              {onEdit && (
-                <TouchableOpacity onPress={onEdit} style={styles.pencilBtn} activeOpacity={0.7}>
-                  <PenIcon color="#009788" size={17} />
-                </TouchableOpacity>
-              )}
+        {/* Middle — info */}
+        <View style={styles.info}>
+          {!!typeBadge && (
+            <View style={[styles.typeBadge, { backgroundColor: typeBadgeColor }]}>
+              <Text style={styles.typeBadgeText}>{typeBadge.toUpperCase()}</Text>
             </View>
-          ) : (
-            <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-                <Text style={styles.daysNumber}>{dayCount}</Text>
-                {onEdit && (
-                  <TouchableOpacity onPress={onEdit} style={styles.pencilBtn} activeOpacity={0.7}>
-                    <PenIcon color="#009788" size={17} />
-                  </TouchableOpacity>
-                )}
-              </View>
-              <Text style={styles.daysLabel}>{dayLabel}</Text>
-            </>
           )}
+          <Text style={styles.name} numberOfLines={2}>{name}</Text>
+          {!!location && (
+            <View style={styles.infoRow}>
+              <PinIcon color="#0d9488" size={13} />
+              <Text style={styles.infoText} numberOfLines={2}>{location}</Text>
+            </View>
+          )}
+          <View style={styles.infoRow}>
+            <CalendarIcon color="#f97316" size={13} />
+            <Text style={styles.infoText} numberOfLines={1}>{dateLine}</Text>
+          </View>
+        </View>
+
+        {/* Right — edit pencil on top, days below */}
+        <View style={styles.right}>
+          {onEdit ? (
+            <TouchableOpacity
+              onPress={onEdit}
+              style={styles.pencilBtn}
+              activeOpacity={0.7}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              <PenIcon color="#009788" size={17} />
+            </TouchableOpacity>
+          ) : <View style={styles.pencilBtn} />}
+          <View style={styles.daysArea}>
+            {statusOnly ? (
+              <Text style={styles.statusPillText}>{dayLabel}</Text>
+            ) : (
+              <>
+                <Text style={styles.daysNumber}>{dayCount}</Text>
+                <Text style={styles.daysLabel}>{dayLabel.toUpperCase()}</Text>
+              </>
+            )}
+          </View>
         </View>
       </View>
 
-      {/* Stats row — inside the card */}
+      <View style={styles.divider} />
+
+      {/* Stats row */}
       <View style={styles.statsRow}>
         <View style={styles.memberStackRow}>
           <StackedAvatars
@@ -188,36 +200,6 @@ export default function DetailHeroCard({
       </View>
     </View>
   );
-
-  const tint = (
-    <LinearGradient
-      colors={backgroundImage ? ['rgba(255,255,255,0.25)', 'rgba(209,254,249,0.25)'] : gradientColors}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={StyleSheet.absoluteFill}
-    />
-  );
-
-  if (backgroundImage) {
-    return (
-      <ImageBackground
-        source={backgroundImage}
-        style={styles.card}
-        imageStyle={styles.cardImage}
-        resizeMode="cover"
-      >
-        {tint}
-        {content}
-      </ImageBackground>
-    );
-  }
-
-  return (
-    <View style={styles.card}>
-      {tint}
-      {content}
-    </View>
-  );
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
@@ -226,23 +208,43 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: 16,
     marginBottom: 6,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#9FE7E0',
-    overflow: 'hidden',
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#EEF2F7',
+    paddingHorizontal: 11,
+    paddingVertical: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
   },
-  cardImage: {
-    borderRadius: 20,
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 10,
   },
-  cardContent: {
-    padding: 16,
+  img: {
+    width: 84,
+    height: 84,
+    borderRadius: 12,
+    flexShrink: 0,
+  },
+  imgPlaceholder: {
+    backgroundColor: '#f1f5f9',
+  },
+  info: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+    justifyContent: 'center',
   },
   typeBadge: {
     alignSelf: 'flex-start',
     borderRadius: 8,
     paddingHorizontal: 10,
-    paddingVertical: 3,
-    marginBottom: 10,
+    paddingVertical: 2,
   },
   typeBadgeText: {
     fontSize: 10,
@@ -250,67 +252,65 @@ const styles = StyleSheet.create({
     color: '#009788',
     letterSpacing: 0.5,
   },
-  cardRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 12,
-  },
   name: {
     fontSize: 18,
     fontWeight: '600',
     color: '#009788',
-    marginBottom: 2,
+    ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}),
   },
-  dateLine: {
-    fontSize: 12,
-    color: '#1B6265',
-    fontWeight: '400',
-    marginBottom: 2,
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
-  location: {
+  infoText: {
+    flex: 1,
     fontSize: 12,
-    color: '#1B6265',
+    color: '#64748b',
+  },
+  right: {
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    minWidth: 64,
   },
   daysArea: {
-    alignItems: 'stretch',
-    paddingLeft: 8,
-    minWidth: 80,
+    alignItems: 'flex-end',
   },
   daysNumber: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '600',
     color: '#009788',
-    lineHeight: 32,
+    lineHeight: 28,
   },
   daysLabel: {
     fontSize: 10,
-    color: '#1B6265',
-    fontWeight: '500',
-    textAlign: 'left',
+    color: '#64748b',
+    fontWeight: '600',
+    letterSpacing: 0.4,
   },
   pencilBtn: {
-    marginLeft: 5,
-    marginTop: 2,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: 'transparent',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#f1f5f9',
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'flex-start',
   },
-  statusPill: {},
   statusPillText: {
     fontSize: 13,
     fontWeight: '600',
     color: '#009788',
     letterSpacing: 0.2,
   },
+  divider: {
+    height: 1,
+    backgroundColor: '#EEF2F7',
+    marginTop: 12,
+    marginBottom: 10,
+  },
   statsRow: {
     flexDirection: 'row',
     gap: 6,
-    // Wraps rather than overflowing on narrow screens; safe because the card
-    // height now follows its content instead of being clipped.
     flexWrap: 'wrap',
     justifyContent: 'flex-start',
     alignItems: 'center',
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#feffff',
+    backgroundColor: '#f1f5f9',
     borderRadius: 999,
     paddingHorizontal: 7,
     paddingVertical: 4,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#feffff',
+    backgroundColor: '#f1f5f9',
     borderRadius: 999,
     paddingLeft: 12,
     paddingRight: 8,
