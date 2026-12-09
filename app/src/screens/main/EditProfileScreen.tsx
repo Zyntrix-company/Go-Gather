@@ -487,20 +487,21 @@ const styles = StyleSheet.create({
   required:    { color: '#ef4444', fontWeight: '500' },
   optional:    { fontSize: 11, fontWeight: '500', color: '#45556C' },
   dobReadOnly: { width: '100%', backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#e2e8f0', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
-  dobReadOnlyText: { fontSize: 13, color: '#5b5e63' , },
-  dobReadOnlyPlaceholder: { fontSize: 13, color: '#cbd5e1' },
+  dobReadOnlyText: { fontSize: 13, lineHeight: 18, color: '#5b5e63' },
+  dobReadOnlyPlaceholder: { fontSize: 13, lineHeight: 18, color: '#cbd5e1' },
 
   input: {
     width: '100%', backgroundColor: 'transparent',
     borderWidth: 1.5, borderColor: '#e2e8f0', borderRadius: 8,
     paddingHorizontal: 10, paddingVertical: 8,
-    fontSize: 13, color: '#0f172a',
+    fontSize: 13, lineHeight: 18, color: '#0f172a',
   },
   inputFocused:  { borderColor: '#0d9488' },
   inputError:    { borderColor: '#ef4444' },
   helperText:    { fontSize: 11, color: '#0d9488', marginTop: 4 },
   errorText:     { fontSize: 11, color: '#ef4444', marginTop: 4 },
-  bioInput:      { height: 74, paddingTop: 10 },
+  // Same font size and line height as every other field.
+  bioInput:      { height: 74, paddingTop: 8, fontSize: 13, lineHeight: 18 },
 
   // 2-column row
   row:       { flexDirection: 'row', gap: 12 },
@@ -511,7 +512,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#e2e8f0',
     borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8,
   },
-  dropdownText:        { fontSize: 13, color: '#0f172a', flex: 1, marginRight: 4 },
+  dropdownText:        { fontSize: 13, lineHeight: 18, color: '#0f172a', flex: 1, marginRight: 4 },
   dropdownPlaceholder: { color: '#45556C' },
 
   // ── Bottom block ────────────────────────────────────────────────────────────
