@@ -1411,7 +1411,8 @@ export default function EventDetailScreen({ route, navigation }: any) {
             photoCount={media.items.length}
             totalExpenses={expenseLabel}
             onEdit={openEditEvent}
-            backgroundImage={require('../../assets/images/event_hero_bg.png')}
+            imageUri={event.bannerImageUrl}
+            imageFallback={require('../../assets/images/goa_beach.png')}
           />
 
           {/* ── Action Buttons: 4 top row, 2 bottom aligned under Docs & Members ── */}
