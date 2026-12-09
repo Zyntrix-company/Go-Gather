@@ -1,7 +1,7 @@
 # Change requests (running log)
 
 ## 1. Trip detail screen: reuse the Home trip/event card as the top card
-- Status: recorded, not started. More changes to follow one by one.
+- Status: implemented on branch (trip detail only). Kept: edit pencil, docs count, same days-to-go/Ongoing rules, screen background.
 - Replace the current hero card on the trip detail screen
   (`app/src/screens/trips/TripDetailScreen.tsx` -> `components/common/DetailHeroCard.tsx`)
   with a card like the Home screen trip/event cards (`components/common/Cards.tsx` -> `UnifiedCard`).
