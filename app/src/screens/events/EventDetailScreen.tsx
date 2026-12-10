@@ -1412,7 +1412,6 @@ export default function EventDetailScreen({ route, navigation }: any) {
             totalExpenses={expenseLabel}
             onEdit={openEditEvent}
             imageUri={media.bannerImageUrl}
-            imageFallback={require('../../assets/images/goa_beach.png')}
           />
 
           {/* ── Action Buttons: 4 top row, 2 bottom aligned under Docs & Members ── */}

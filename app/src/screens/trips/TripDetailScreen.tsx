@@ -2346,7 +2346,6 @@ export default function TripDetailScreen({ route, navigation }: any) {
             totalExpenses={expenseLabel}
             onEdit={role === 'admin' ? openEditTrip : undefined}
             imageUri={trip?.bannerImageUrl}
-            imageFallback={require('../../assets/images/goa_beach.png')}
           />
           {trip?.source === 'admin' && (
             <Text style={{ marginHorizontal: 16, marginTop: -6, marginBottom: 4, fontSize: 12, fontWeight: '600', color: '#0d9488' }}>
