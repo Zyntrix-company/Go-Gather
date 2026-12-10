@@ -9,10 +9,9 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image, Platform, ImageSourcePropType } from 'react-native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
-import { PenIcon } from './Icons';
+import { PenIcon, PinIcon, CalendarIcon } from './Icons';
 import StackedAvatars from './StackedAvatars';
 import CachedImage from './CachedImage';
-import { PinIcon, CalendarIcon } from './Icons';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

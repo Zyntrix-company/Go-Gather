@@ -1411,7 +1411,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
             photoCount={media.items.length}
             totalExpenses={expenseLabel}
             onEdit={openEditEvent}
-            imageUri={event.bannerImageUrl}
+            imageUri={media.bannerImageUrl}
             imageFallback={require('../../assets/images/goa_beach.png')}
           />
 
