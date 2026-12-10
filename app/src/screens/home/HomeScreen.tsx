@@ -263,6 +263,7 @@ type Trip = {
   image: any;
   bannerImageUrl?: string | null;
   bannerCropFraction?: { imgFracX: number; imgFracY: number; imgFracW: number; imgFracH: number } | null;
+  source?: 'user' | 'admin';
   members: { id: string; uri: string }[];
   extraMembers: number;
 };
@@ -466,6 +467,7 @@ function TripCardFull({ trip, onPress, showMenu, onToggleMenu, onArchive, onDele
       imageFallback={trip.image}
       name={trip.name}
       location={trip.location}
+      caption={trip.source === 'admin' ? 'Hosted by GatherGo' : undefined}
       dateLabel={`${trip.startDate} – ${trip.endDate}`}
       members={trip.members}
       extraMembers={trip.extraMembers}
@@ -493,6 +495,7 @@ function TripCardPast({ trip, onPress, showMenu, onToggleMenu, onArchive, onDele
       imageFallback={trip.image}
       name={trip.name}
       location={trip.location}
+      caption={trip.source === 'admin' ? 'Hosted by GatherGo' : undefined}
       dateLabel={`${trip.fullStartDate} – ${trip.fullEndDate}`}
       members={trip.members}
       extraMembers={trip.extraMembers}
@@ -548,6 +551,7 @@ function mapApiTrip(t: any): Trip {
     image: require('../../assets/images/goa_beach.png'),
     bannerImageUrl: t.bannerImageUrl ?? null,
     bannerCropFraction: t.bannerCropFraction ?? null,
+    source: t.source === 'admin' ? 'admin' : 'user',
     members: (t.memberAvatars || []).slice(0, 2).map((av: any, idx: number) => {
       const rawUri = typeof av === 'string' ? av : (av.uri ?? av.avatarUrl ?? '');
       const memberId = typeof av === 'string' ? undefined : (av.id != null ? String(av.id) : undefined);
@@ -1238,6 +1242,7 @@ export default function HomeScreen({ navigation, route }: any) {
                   imageFallback={trip.image}
                   name={trip.name}
                   location={trip.location}
+                  caption={trip.source === 'admin' ? 'Hosted by GatherGo' : undefined}
                   dateLabel={`${trip.startDate} – ${trip.endDate}`}
                   members={trip.members}
                   extraMembers={trip.extraMembers}

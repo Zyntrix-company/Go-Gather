@@ -79,6 +79,22 @@ function getNotificationIcon(type: string, data?: Record<string, string>) {
         </Svg>
       );
 
+    case 'TRIP_ADDED':
+      return (
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+          <Path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="#0d9488" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M12 11v6M9 14h6" stroke="#0d9488" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+
+    case 'TRIP_DATES_CHANGED':
+      return (
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+          <Path d="M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" stroke="#0d9488" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M16 2v4M8 2v4M3 10h18" stroke="#0d9488" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+
     case 'DOCUMENT_UPLOADED':
       return (
         <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
@@ -449,7 +465,7 @@ export default function NotificationsScreen({ navigation, route }: any) {
     // Trip-scoped notifications
     if (data?.tripId && (
       type === 'TRIP_REMINDER' || type === 'TRIP_MEMBER_ADDED' || type === 'TRIP_INVITE_ACCEPTED' ||
-      type === 'TRIP_CANCELLED' || type === 'ITINERARY_UPDATED' || type === 'EXPENSE_ADDED' ||
+      type === 'TRIP_CANCELLED' || type === 'ITINERARY_UPDATED' || type === 'TRIP_DATES_CHANGED' || type === 'TRIP_ADDED' || type === 'EXPENSE_ADDED' ||
       type === 'NEW_MEMBER_JOINED' || type === 'TRIP_MILESTONE' ||
       type === 'GALLERY_LIKED' || type === 'GALLERY_COMMENT' ||
       (type === 'DOCUMENT_UPLOADED' && data.tripId)

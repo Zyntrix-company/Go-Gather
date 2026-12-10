@@ -2,7 +2,7 @@ export type InviteType = 'trip' | 'event' | 'friend';
 
 export type InvitePreview = {
   valid: boolean;
-  reason?: 'NOT_FOUND' | 'ALREADY_CLAIMED' | 'EXPIRED';
+  reason?: 'NOT_FOUND' | 'ALREADY_CLAIMED' | 'EXPIRED' | 'PAUSED';
   type?: InviteType;
   token?: string;
   /** null for a reusable trip/event share link — those never expire. */

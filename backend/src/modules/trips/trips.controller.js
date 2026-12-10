@@ -87,8 +87,50 @@ const getTripById = async (req, res, next) => {
 // ── PUT /trips/:id ────────────────────────────────────────────
 const updateTrip = async (req, res, next) => {
   try {
-    const trip = await tripsService.updateTrip(req.params.id, req.body);
-    res.status(200).json({ trip });
+    const trip = await tripsService.updateTrip(req.params.id, req.body, { actorId: req.user.id });
+    const dateChange = trip && trip.dateChange;
+    if (dateChange) delete trip.dateChange;
+    res.status(200).json(dateChange ? { trip, dateChange } : { trip });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const previewDates = async (req, res, next) => {
+  try {
+    const tripDates = require('./tripDates.service');
+    const preview = await tripDates.previewDateChange(req.params.id, req.body);
+    res.status(200).json(preview);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const applyDateChange = async (req, res, next) => {
+  try {
+    const tripDates = require('./tripDates.service');
+    const result = await tripDates.applyPendingDateChange(req.params.id, req.params.cid, req.body.mode);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const undoDateChange = async (req, res, next) => {
+  try {
+    const tripDates = require('./tripDates.service');
+    const result = await tripDates.undoDateChange(req.params.id, req.params.cid);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const dismissDateChange = async (req, res, next) => {
+  try {
+    const tripDates = require('./tripDates.service');
+    const result = await tripDates.dismissDateChange(req.params.id, req.params.cid, req.user.id);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -265,6 +307,10 @@ module.exports = {
   getTrips,
   getTripById,
   updateTrip,
+  previewDates,
+  applyDateChange,
+  undoDateChange,
+  dismissDateChange,
   deleteTrip,
   archiveTrip,
   unarchiveTrip,

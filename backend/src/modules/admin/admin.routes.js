@@ -31,7 +31,12 @@ router.use(authenticateJWT, requireAnyAdmin);
 /* ─── Current admin identity (role-aware nav on the frontend) ──── */
 
 router.get('/me', (req, res) => {
-  res.json({ id: req.user.id, email: req.user.email, role: req.adminRole });
+  res.json({
+    id: req.user.id,
+    email: req.user.email,
+    role: req.adminRole,
+    features: { adminTrips: config.featureFlags.adminTrips },
+  });
 });
 
 /* ─── Helpers ────────────────────────────────────────────────── */
@@ -907,5 +912,7 @@ router.get('/ai-usage/history', requireFullAdminRole, async (req, res, next) => 
     res.json({ history });
   } catch (err) { next(err); }
 });
+
+router.use(require('./adminTrips.routes'));
 
 module.exports = router;

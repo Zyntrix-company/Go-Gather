@@ -21,6 +21,7 @@ const REASON_COPY: Record<NonNullable<InvitePreview['reason']>, string> = {
   NOT_FOUND: "This invite link doesn't exist, or has already been used.",
   ALREADY_CLAIMED: 'This invite has already been accepted.',
   EXPIRED: 'This invite link has expired. Ask them to send you a new one.',
+  PAUSED: 'This invite link is paused. Ask the person who sent it to turn it back on.',
 };
 
 // Dates arrive as ISO strings (a bare date or a midnight timestamp). Read the calendar day
@@ -124,7 +125,7 @@ export default function Invite() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 bg-white px-6 text-center">
         <p className="text-[#1a1a1a] max-w-sm">
-          {preview.reason ? REASON_COPY[preview.reason] : 'This invite is no longer valid.'}
+          {(preview.reason && REASON_COPY[preview.reason]) || 'This invite is no longer valid.'}
         </p>
         <Link to="/" className="text-sm font-semibold text-teal-600 hover:underline inline-flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" />

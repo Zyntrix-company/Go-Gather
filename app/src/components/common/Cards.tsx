@@ -96,6 +96,8 @@ export type UnifiedCardProps = {
   imageFallback?: any;
   name: string;
   location: string;
+  /** Short line under the name, e.g. "Hosted by GatherGo". */
+  caption?: string;
   dateLabel: string;            // pre-formatted date string
   members: Member[];
   extraMembers?: number;
@@ -119,7 +121,7 @@ export type UnifiedCardProps = {
 
 export function UnifiedCard({
   imageUri, imageFallback,
-  name, location, dateLabel,
+  name, location, caption, dateLabel,
   members, extraMembers = 0,
   daysToGo,
   isActiveToday = false,
@@ -151,6 +153,7 @@ export function UnifiedCard({
         {/* Middle — info column */}
         <View style={s.info}>
           <Text style={s.name} numberOfLines={1} ellipsizeMode="tail">{name}</Text>
+          {!!caption && <Text style={s.caption} numberOfLines={1}>{caption}</Text>}
           <View style={s.infoRow}>
             <PinIcon color="#0d9488" size={12} />
             <Text style={[s.infoText, s.locationText]} numberOfLines={1} ellipsizeMode="tail">{location || 'Location TBD'}</Text>
@@ -378,6 +381,12 @@ const s = StyleSheet.create({
     lineHeight: 18,
     marginTop: -2,
     ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}),
+  },
+  caption: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#0d9488',
+    marginTop: -1,
   },
   infoRow: {
     flexDirection: 'row',

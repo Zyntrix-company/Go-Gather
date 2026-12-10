@@ -155,7 +155,28 @@ module.exports = {
     // With the search on: also report every later use of a cached photo to Unsplash's download-tracking
     // endpoint (1 API call per trip). Off = only the first use is reported. Needs the production rate limit.
     destinationPhotoTrackUses: process.env.DESTINATION_PHOTO_TRACK_USES === 'on',
+    // Date changes keep the itinerary in step (preview, shift/keep, undo, Swee reminder).
+    // Off = updateTrip behaves exactly as before: dates save, activities are not touched.
+    tripDateItinerarySync: process.env.TRIP_DATE_ITINERARY_SYNC === 'on',
+    // Admin panel can create a trip, read a document into a draft, and share one join link.
+    // Off = those /admin/trips routes respond 404 and invites behave exactly as before.
+    adminTrips: process.env.ADMIN_TRIPS === 'on',
   },
+
+  // How long a trip date change can be undone (minutes). Used only when TRIP_DATE_ITINERARY_SYNC=on.
+  tripDateUndoMinutes: (() => {
+    const n = parseInt(process.env.TRIP_DATE_UNDO_MINUTES, 10);
+    return Number.isFinite(n) && n > 0 ? n : 10;
+  })(),
+
+  // Host of every admin-created trip. Empty = the logged-in admin is the host.
+  adminTripHostUserId: (process.env.ADMIN_TRIP_HOST_USER_ID || '').trim(),
+
+  // Document parses per admin per hour. The Gemini key is free tier and shared with Swee.
+  adminParsePerHour: (() => {
+    const n = parseInt(process.env.ADMIN_PARSE_PER_HOUR, 10);
+    return Number.isFinite(n) && n > 0 ? n : 10;
+  })(),
 
   // ─── Unsplash (DESTINATION_PHOTO_SEARCH) — server-side only, never sent to clients ─
   unsplash: {

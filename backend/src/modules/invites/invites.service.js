@@ -151,6 +151,7 @@ const validateInvite = async (token) => {
   // A share link is reusable: never claimed or expired, only dead once the trip/event
   // is gone or the member who shared it has left.
   if (shareLink) {
+    if (await tripLinkPaused(type, row.parent_id)) return { valid: false, reason: 'PAUSED' };
     const [context, creatorIsMember] = await Promise.all([
       getParentContext(type, row.parent_id),
       isMember(type, row.parent_id, row.invited_by),
@@ -172,12 +173,36 @@ const validateInvite = async (token) => {
   let context = null;
   if (type !== 'friend') {
     try {
+      if (await tripLinkPaused(type, row[PARENT[type].col])) return { valid: false, reason: 'PAUSED' };
       context = await getParentContext(type, row[PARENT[type].col]);
     } catch (err) {
       logger.warn('Invite context lookup failed', { type, err: err.message });
     }
   }
   return buildValidResponse({ type, token, row, expiresAt: row.expires_at, context, parentName: row.context_name });
+};
+
+// Admin trips can pause the shared link. A missing column (flag off, migration
+// not applied) or a query the tests don't stub must not change today's result.
+const tripLinkPaused = async (type, parentId) => {
+  if (type !== 'trip' || !parentId) return false;
+  try {
+    const meta = await db('SELECT join_link_paused_at FROM trips WHERE id = $1', [parentId]);
+    return Boolean(meta?.rows?.[0]?.join_link_paused_at);
+  } catch (err) {
+    logger.warn('trip link pause lookup failed', { parentId, err: err.message });
+    return false;
+  }
+};
+
+const tripSource = async (parentId) => {
+  try {
+    const meta = await db('SELECT source FROM trips WHERE id = $1', [parentId]);
+    return meta?.rows?.[0]?.source || null;
+  } catch (err) {
+    logger.warn('trip source lookup failed', { parentId, err: err.message });
+    return null;
+  }
 };
 
 const buildValidResponse = ({ type, token, row, expiresAt, context, parentName }) => ({
@@ -728,6 +753,12 @@ const openParentInvite = async (found, userId) => {
     return { type, status: 'member', [cfg.idKey]: parentId };
   }
 
+  // New openers of a paused admin-trip link stop here. People already in the
+  // trip returned above and are not affected.
+  if (await tripLinkPaused(type, parentId)) {
+    throw httpError(404, 'INVALID_INVITE', 'This invite link is paused');
+  }
+
   if (inviterId === userId) {
     // They shared it, then left — the link is dead.
     throw httpError(404, 'INVALID_INVITE', 'This invite link is no longer active');
@@ -750,7 +781,10 @@ const openParentInvite = async (found, userId) => {
   if (!inviteId) inviteId = await upsertPendingRequest(type, parentId, inviterId, userId);
 
   // Joining never makes people friends, but the inviter also asks to connect — separately.
-  await ensureFriendRequestSafe(inviterId, userId);
+  // The host of an admin trip is the company, so opening that link does not ask to connect.
+  if (type !== 'trip' || (await tripSource(parentId)) !== 'admin') {
+    await ensureFriendRequestSafe(inviterId, userId);
+  }
 
   return { type, status: 'pending', inviteId, [cfg.idKey]: parentId };
 };
@@ -842,7 +876,15 @@ const linkPendingInvitesToUser = async (userId, { email = null, phone = null } =
 
     for (const row of trips.rows) {
       // Joining never makes friends, but the inviter also asks to connect — separately and quietly.
-      await ensureFriendRequestSafe(row.invited_by, userId);
+      // Admin-trip hosts are the company, so signing up from their invite does not ask to connect.
+      // Source is a separate lookup: a database without migration 081 must still attach invites.
+      let source = null;
+      try {
+        source = await tripSource(row.trip_id);
+      } catch (err) {
+        logger.warn('trip source lookup failed during signup matching', { tripId: row.trip_id, err: err.message });
+      }
+      if (source !== 'admin') await ensureFriendRequestSafe(row.invited_by, userId);
       notifySafely(() => createAndSendNotification(
         userId,
         {

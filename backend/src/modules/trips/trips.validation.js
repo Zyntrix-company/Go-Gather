@@ -88,6 +88,34 @@ const updateTripValidation = [
   body('locations.*.lng').optional().isFloat({ min: -180, max: 180 }),
   body('locations.*.sortOrder').optional().isInt({ min: 0 }),
   body('bannerImageUrl').optional({ nullable: true }).isURL().withMessage('bannerImageUrl must be a valid URL'),
+  body('itineraryMode').optional().isIn(['none', 'keep', 'shift']).withMessage('itineraryMode must be none, keep, or shift'),
+  body('expectedUpdatedAt').optional().isISO8601().withMessage('expectedUpdatedAt must be an ISO date'),
+];
+
+const withinOneYear = (val) => {
+  const maxDate = new Date();
+  maxDate.setFullYear(maxDate.getFullYear() + 1);
+  if (new Date(val) > maxDate) throw new Error('date cannot be more than 1 year from today');
+  return true;
+};
+
+const previewDatesValidation = [
+  param('id').isUUID().withMessage('Trip ID must be a valid UUID'),
+  body('startDate').isISO8601().withMessage('startDate must be a valid ISO 8601 date').custom(withinOneYear),
+  body('endDate').isISO8601().withMessage('endDate must be a valid ISO 8601 date').custom(withinOneYear).custom((val, { req }) => {
+    if (new Date(val) < new Date(req.body.startDate)) throw new Error('endDate must be on or after startDate');
+    return true;
+  }),
+];
+
+const dateChangeIdValidation = [
+  param('id').isUUID().withMessage('Trip ID must be a valid UUID'),
+  param('cid').isUUID().withMessage('Date change ID must be a valid UUID'),
+];
+
+const applyDateChangeValidation = [
+  ...dateChangeIdValidation,
+  body('mode').isIn(['keep', 'shift']).withMessage('mode must be keep or shift'),
 ];
 
 const tripIdParam = [
@@ -127,6 +155,9 @@ const tokenParam = [
 module.exports = {
   createTripValidation,
   updateTripValidation,
+  previewDatesValidation,
+  dateChangeIdValidation,
+  applyDateChangeValidation,
   tripIdParam,
   getTripsQuery,
   inviteValidation,

@@ -126,11 +126,14 @@ export type Trip = {
   bannerImageUrl?: string | null;
   bannerCropFraction?: { imgFracX: number; imgFracY: number; imgFracW: number; imgFracH: number } | null;
   createdBy: string;
+  source?: 'user' | 'admin';
   daysToGo?: number;
   memberCount?: number;
   photoVideoCount?: number;
   docCount?: number;
   totalExpenseAmount?: string;
+  updatedAt?: string;
+  itineraryNudge?: ItineraryNudge | null;
 };
 
 export type TripMember = {
@@ -155,6 +158,56 @@ export type Activity = {
   photoCount?: number;
   completed?: boolean;
   linkedExpense?: { id: string; description: string; amount: number } | null;
+  outsideTripDates?: boolean;
+};
+
+export type DateChangeMode = 'none' | 'keep' | 'shift';
+
+export type DateChangeOutside = {
+  id: string;
+  title: string;
+  date: string;
+  time?: string | null;
+};
+
+export type DateChangeOption = {
+  mode: 'keep' | 'shift';
+  stay: number;
+  outsideCount: number;
+  moveCount: number;
+  shiftDays: number;
+};
+
+export type DateChangePlan = {
+  enabled: boolean;
+  case?: 'none' | 'grow' | 'shift' | 'disjoint' | 'partial';
+  needsChoice?: boolean;
+  defaultMode?: DateChangeMode;
+  variant?: 'count' | 'once' | 'two' | null;
+  shiftDays?: number;
+  stay?: number;
+  outside?: DateChangeOutside[];
+  options?: DateChangeOption[];
+  blocked?: { code: string; message: string; activities?: DateChangeOutside[] } | null;
+};
+
+export type DateChangeResult = {
+  id: string;
+  moveCount: number;
+  outsideCount: number;
+  undoUntil: string;
+};
+
+export type ItineraryNudge = {
+  changeId: string;
+  type: 'A' | 'B' | 'C';
+  moveDays: number;
+  outsideCount: number;
+  oldStart: string;
+  oldEnd: string;
+  newStart: string;
+  newEnd: string;
+  plan: DateChangePlan;
 };
 
 export type Photo = {
@@ -280,9 +333,29 @@ export async function markTripSectionViewed(tripId: string, section: string) {
   await client.post(`/trips/${tripId}/sections/${section}/view`).catch(() => { /* non-critical */ });
 }
 
-export async function updateTrip(tripId: string, body: Partial<{ name: string; startDate: string; endDate: string; location: TripLocation; locations: LocationPoint[]; bannerImageUrl: string; bannerCropFraction: { imgFracX: number; imgFracY: number; imgFracW: number; imgFracH: number } | null }>) {
+export async function updateTrip(tripId: string, body: Partial<{ name: string; startDate: string; endDate: string; location: TripLocation; locations: LocationPoint[]; bannerImageUrl: string; bannerCropFraction: { imgFracX: number; imgFracY: number; imgFracW: number; imgFracH: number } | null; itineraryMode: DateChangeMode; expectedUpdatedAt: string }>) {
   const res = await client.put(`/trips/${tripId}`, body);
-  return res.data as { trip: Trip };
+  return res.data as { trip: Trip; dateChange?: DateChangeResult };
+}
+
+export async function previewTripDates(tripId: string, body: { startDate: string; endDate: string }) {
+  const res = await client.post(`/trips/${tripId}/dates/preview`, body);
+  return res.data as DateChangePlan;
+}
+
+export async function applyDateChange(tripId: string, changeId: string, mode: 'keep' | 'shift') {
+  const res = await client.post(`/trips/${tripId}/date-changes/${changeId}/apply`, { mode });
+  return res.data as { applied: boolean; moveCount: number; outsideCount: number };
+}
+
+export async function undoDateChange(tripId: string, changeId: string) {
+  const res = await client.post(`/trips/${tripId}/date-changes/${changeId}/undo`);
+  return res.data as { undone: boolean; datesRestored?: boolean };
+}
+
+export async function dismissDateNudge(tripId: string, changeId: string) {
+  const res = await client.post(`/trips/${tripId}/date-changes/${changeId}/dismiss`);
+  return res.data as { dismissed: boolean };
 }
 
 export async function deleteTrip(tripId: string) {

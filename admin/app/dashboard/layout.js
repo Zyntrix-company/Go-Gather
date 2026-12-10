@@ -11,6 +11,7 @@ const NAV = [
   { href: '/dashboard/health',       label: 'Health',             icon: ActivityIcon, roles: ['full'] },
   { href: '/dashboard/users',        label: 'Users',              icon: UsersIcon,    roles: ['full'] },
   { href: '/dashboard/trips-events', label: 'Trips & Events',     icon: MapIcon,      roles: ['full'] },
+  { href: '/dashboard/admin-trips',  label: 'Admin Trips',       icon: PlaneIcon,    roles: ['full'] },
   { href: '/dashboard/storage',      label: 'Storage & Capacity', icon: DatabaseIcon, roles: ['full'] },
   { href: '/dashboard/contact',      label: 'Feedback',           icon: MailIcon,     roles: ['full'] },
   { href: '/dashboard/ai-usage',     label: 'AI Usage',           icon: SweeIcon,     roles: ['full'] },
@@ -28,17 +29,23 @@ export default function DashboardLayout({ children }) {
   const [role, setRole] = useState(() => getAdminRole());
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [adminTripsOn, setAdminTripsOn] = useState(null);
 
   useEffect(() => {
     if (!getToken()) { router.replace('/login'); return; }
-    if (role) return;
-    // Refresh with no cached role (e.g. hard reload) — fetch it once.
+    // Role and the admin-trips flag both come from the server. The nav item
+    // stays hidden when ADMIN_TRIPS is off, even if a role was cached earlier.
     apiJSON('/admin/me').then((me) => {
       if (me?.role) { setAdminRole(me.role); setRole(me.role); }
-    });
-  }, [router, role]);
+      setAdminTripsOn(Boolean(me?.features?.adminTrips));
+    }).catch(() => {});
+  }, [router]);
 
-  const allowedNav = NAV.filter((n) => !role || n.roles.includes(role));
+  const allowedNav = NAV.filter((n) => {
+    if (role && !n.roles.includes(role)) return false;
+    if (n.href === '/dashboard/admin-trips' && adminTripsOn === false) return false;
+    return true;
+  });
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -50,7 +57,10 @@ export default function DashboardLayout({ children }) {
     if (!role) return;
     const current = NAV.find((n) => pathname === n.href || pathname.startsWith(n.href + '/'));
     if (current && !current.roles.includes(role)) router.replace('/dashboard/overview');
-  }, [role, pathname, router]);
+    if (adminTripsOn === false && pathname.startsWith('/dashboard/admin-trips')) {
+      router.replace('/dashboard/overview');
+    }
+  }, [role, pathname, router, adminTripsOn]);
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">
@@ -138,6 +148,12 @@ function MapIcon({ className }) {
   return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
     <line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" />
+  </svg>;
+}
+function PlaneIcon({ className }) {
+  return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M22 2l-7 20-4-9-9-4 20-7z" />
   </svg>;
 }
 function DatabaseIcon({ className }) {

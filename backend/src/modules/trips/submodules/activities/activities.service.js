@@ -1,4 +1,5 @@
 const { query: db } = require('../../../../config/database');
+const config = require('../../../../config');
 const { deleteFromS3 } = require('../../../../utils/s3.util');
 const { createAndSendNotifications } = require('../../../../utils/fcm.util');
 const { scheduleActivityReminders } = require('../../../../utils/reminders.cron');
@@ -35,7 +36,22 @@ const parseTime = (timeStr) => {
 
 // ── Format helpers ────────────────────────────────────────────────────────────
 
-const formatActivity = (a) => ({
+const calendarDate = (value) => {
+  if (value == null || value === '') return null;
+  if (typeof value === 'string') {
+    const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+    return match ? match[1] : null;
+  }
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, '0');
+    const d = String(value.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  return null;
+};
+
+const formatActivity = (a, tripRange = null) => ({
   id: a.id,
   tripId: a.trip_id,
   createdBy: a.created_by,
@@ -58,6 +74,15 @@ const formatActivity = (a) => ({
     : null,
   createdAt: a.created_at,
   updatedAt: a.updated_at,
+  // Computed, never stored. Omitted entirely when the flag is off.
+  ...(tripRange ? {
+    outsideTripDates: !a.is_completed && (() => {
+      const date = calendarDate(a.activity_date);
+      const start = calendarDate(tripRange.start_date);
+      const end = calendarDate(tripRange.end_date);
+      return Boolean(date && start && end && (date < start || date > end));
+    })(),
+  } : {}),
 });
 
 
@@ -92,7 +117,8 @@ const notifyItineraryUpdated = (tripId, userId, activityId, count = 1) => {
   })();
 };
 
-const createActivity = async (tripId, userId, body, { notify = true } = {}) => {
+const createActivity = async (tripId, userId, body, { notify = true, executor = null } = {}) => {
+  const run = executor ? (text, params) => executor.query(text, params) : db;
   const {
     title, date, time, locationName, description, expenseId, durationMinutes, kind,
   } = body;
@@ -109,7 +135,7 @@ const createActivity = async (tripId, userId, body, { notify = true } = {}) => {
 
   // Validate expenseId belongs to this trip
   if (expenseId) {
-    const expCheck = await db(
+    const expCheck = await run(
       "SELECT id FROM expenses WHERE id = $1 AND parent_type = 'trip' AND parent_id = $2",
       [expenseId, tripId],
     );
@@ -129,7 +155,7 @@ const createActivity = async (tripId, userId, body, { notify = true } = {}) => {
   }
   if (kind === 'activity' || kind === 'travel') { extraCols.push('kind'); extraVals.push(kind); }
   const params = [tripId, userId, title, date, timeToString(time), locationName || null, description || null, expenseId || null, ...extraVals];
-  const result = await db(
+  const result = await run(
     `INSERT INTO trip_activities
        (trip_id, created_by, title, activity_date, activity_time, location_name, description, expense_id${extraCols.map((c) => `, ${c}`).join('')})
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8${extraVals.map((_, i) => `, $${9 + i}`).join('')})
@@ -138,6 +164,10 @@ const createActivity = async (tripId, userId, body, { notify = true } = {}) => {
   );
 
   const activityId = result.rows[0].id;
+
+  // Inside a caller's transaction the row is not visible to the pool yet, and a
+  // reminder or a notification must not run before that transaction commits.
+  if (executor) return formatActivity(result.rows[0]);
 
   // Notify other trip members (bulk callers pass notify:false and send one summary)
   if (notify) notifyItineraryUpdated(tripId, userId, activityId);
@@ -263,7 +293,13 @@ const getActivities = async (tripId) => {
     [tripId],
   );
 
-  const activities = result.rows.map(formatActivity);
+  let tripRange = null;
+  if (config.featureFlags.tripDateItinerarySync) {
+    const trip = await db('SELECT start_date, end_date FROM trips WHERE id = $1', [tripId]);
+    tripRange = trip.rows[0] || null;
+  }
+
+  const activities = result.rows.map((row) => formatActivity(row, tripRange));
   return {
     upcoming: activities.filter((a) => !a.isCompleted),
     completed: activities.filter((a) => a.isCompleted),

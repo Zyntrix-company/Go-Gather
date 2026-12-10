@@ -1464,8 +1464,13 @@ const executeAction = async (userId, pendingAction, { conversationId = null, cha
       // TRIP_TIMEZONES: a destination renamed by Swee has no coordinates — pass its zone so the
       // trip and its unsent reminders move to it (updateTrip validates it, falls back as before).
       const timeZoneHint = config.featureFlags.tripTimezones && updates.location ? draft.timeZone : null;
-      if (typeof timeZoneHint === 'string' && timeZoneHint) {
-        await tripsService.updateTrip(targetTrip.id, updates, { timeZoneHint });
+      const opts = {};
+      if (typeof timeZoneHint === 'string' && timeZoneHint) opts.timeZoneHint = timeZoneHint;
+      // Date sync needs the actor so the pending change and the member notice are attributed.
+      // With the flag off the call stays exactly as before (no third argument, or only the zone).
+      if (config.featureFlags.tripDateItinerarySync) opts.actorId = userId;
+      if (Object.keys(opts).length > 0) {
+        await tripsService.updateTrip(targetTrip.id, updates, opts);
       } else {
         await tripsService.updateTrip(targetTrip.id, updates);
       }

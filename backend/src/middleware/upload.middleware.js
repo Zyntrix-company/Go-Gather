@@ -219,6 +219,27 @@ const createDealImageUpload = () => multer({
   },
 });
 
+// Admin trip import: PDF, DOCX or TXT, 10 MB. The extension is only a first
+// filter — the route also checks magic bytes, so a renamed file is rejected.
+const ADMIN_TRIP_DOC_MAX_BYTES = 10 * 1024 * 1024;
+
+const createAdminTripDocUpload = () => multer({
+  storage: memoryStorage,
+  limits: { fileSize: ADMIN_TRIP_DOC_MAX_BYTES },
+  fileFilter: (_req, file, cb) => {
+    const name = String(file.originalname || '').toLowerCase();
+    const ok = name.endsWith('.pdf') || name.endsWith('.docx') || name.endsWith('.txt');
+    if (ok) {
+      cb(null, true);
+    } else {
+      const err = new Error('Upload a PDF, Word (.docx) or text (.txt) file, up to 10 MB.');
+      err.statusCode = 400;
+      err.error = 'INVALID_FILE_TYPE';
+      cb(err, false);
+    }
+  },
+});
+
 const docUpload = createDocUpload();
 const photoUpload = createPhotoUpload();
 const avatarUpload = createAvatarUpload();
@@ -227,6 +248,7 @@ const tripFilesUpload = createTripFilesUpload();
 const blogImageUpload = createBlogImageUpload();
 const dealImageUpload = createDealImageUpload();
 const promoVideoUpload = createPromoVideoUpload();
+const adminTripDocUpload = createAdminTripDocUpload();
 
 module.exports = {
   docUpload,
@@ -237,6 +259,8 @@ module.exports = {
   blogImageUpload,
   dealImageUpload,
   promoVideoUpload,
+  adminTripDocUpload,
+  ADMIN_TRIP_DOC_MAX_BYTES,
   handleMulterError,
   validateMimeFromBuffer,
 };

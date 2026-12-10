@@ -14,6 +14,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import SweeIcon from '../../components/common/SweeIcon';
 import SweeFab from '../../components/details/SweeFab';
+import DateChangeDialog, { type DateChangeDialogPlan } from '../../components/trips/DateChangeDialog';
 import { openSweeChat } from '../../utils/openSweeChat';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import { pick as pickDocument, types as docTypes, keepLocalCopy, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
@@ -89,8 +90,13 @@ import {
   setPollStatus,
   getFriends,
   handleApiError,
+  parseError,
+  previewTripDates,
+  applyDateChange,
+  undoDateChange,
+  dismissDateNudge,
 } from '../../api/trips.api';
-import type { TripMember, Debt } from '../../api/trips.api';
+import type { TripMember, Debt, ItineraryNudge } from '../../api/trips.api';
 import { markTripSectionViewed } from '../../api/trips.api';
 import ExpenseTotalsTab from '../../components/common/ExpenseTotalsTab';
 import { ExpenseListSkeleton, TotalTabSkeleton, BalanceTabSkeleton } from '../../components/common/ExpenseTabSkeleton';
@@ -129,6 +135,8 @@ type Activity = {
   location?: string; description?: string; completed?: boolean;
   linkedExpense?: { id: string; description: string; amount: number } | null;
   photoCount?: number;
+  outsideTripDates?: boolean;
+  createdBy?: any;
 };
 type ActExistingPhoto = { id: string; uri: string };
 type DocItem = { id: string; name: string; uri: string; mimeType?: string; uploadedBy?: any; fileSizeBytes?: number; createdAt?: string };
@@ -329,6 +337,37 @@ function parseActivityTime(t: any): { hour: string; minute: string } {
   }
   const parts = String(t).split(':');
   return { hour: parts[0] ?? '', minute: parts[1] ?? '00' };
+}
+
+function mapActivity(a: any, completed: boolean): Activity {
+  const { hour, minute } = parseActivityTime(a.time);
+  return {
+    id: a.id,
+    title: a.title,
+    date: a.date ?? '',
+    hour,
+    minute,
+    location: a.location,
+    description: a.description,
+    completed,
+    linkedExpense: a.linkedExpense ?? null,
+    photoCount: a.photoCount ?? 0,
+    outsideTripDates: a.outsideTripDates === true,
+    createdBy: a.createdBy,
+  };
+}
+
+function isoOf(value?: string) {
+  if (!value) return '';
+  const match = String(value).match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : '';
+}
+
+function daySpan(from: string, to: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return 0;
+  const [ay, am, ad] = from.split('-').map(Number);
+  const [by, bm, bd] = to.split('-').map(Number);
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
 }
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -713,6 +752,9 @@ export default function TripDetailScreen({ route, navigation }: any) {
   const [showCompleted, setShowCompleted] = useState(false);
   const [showUpcoming, setShowUpcoming] = useState(true);
   const [tripDetailReady, setTripDetailReady] = useState(false);
+  const [itineraryNudge, setItineraryNudge] = useState<ItineraryNudge | null>(null);
+  const [datePlan, setDatePlan] = useState<DateChangeDialogPlan | null>(null);
+  const [dateDialogPurpose, setDateDialogPurpose] = useState<'save' | 'nudge'>('save');
 
   const tripId: string = trip?.id ?? '';
 
@@ -1001,6 +1043,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
           locations: detailRes.trip.locations ?? normalizeLocations(detailRes.trip),
         }));
         setRole(detailRes.role);
+        setItineraryNudge(detailRes.trip.itineraryNudge ?? null);
         if ((detailRes as any).stats) setApiStats((detailRes as any).stats);
         if ((detailRes as any).unreadCounts) setUnreadCounts((detailRes as any).unreadCounts);
         const freshUrl = useAuthStore.getState().user?.photoUrl || useAuthStore.getState().user?.avatarUrl || null;
@@ -1012,22 +1055,6 @@ export default function TripDetailScreen({ route, navigation }: any) {
         setBalances(balParsed.debts);
         setMyBalances(balParsed.myBalances);
         setTotalExpensesByCurrency(balParsed.totalExpensesByCurrency);
-        const mapActivity = (a: any, completed: boolean) => {
-          const { hour, minute } = parseActivityTime(a.time);
-          return {
-            id: a.id,
-            title: a.title,
-            date: a.date ?? '',
-            hour,
-            minute,
-            location: a.location,
-            description: a.description,
-            completed,
-            createdBy: a.createdBy,
-            linkedExpense: a.linkedExpense ?? null,
-            photoCount: a.photoCount ?? 0,
-          };
-        };
         setActivities([
           ...(activitiesRes.upcoming ?? []).map((a: any) => mapActivity(a, false)),
           ...(activitiesRes.completed ?? []).map((a: any) => mapActivity(a, true)),
@@ -1210,18 +1237,22 @@ export default function TripDetailScreen({ route, navigation }: any) {
     ? new Date(trip.endDateISO).setHours(23, 59, 59, 999) < Date.now()
     : days < 0;
   const _today = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+  const outsideActs = activities.filter((a) => a.outsideTripDates && !a.completed);
   const upcomingActs = activities.filter((a: any) => {
+    if (a.outsideTripDates) return false;
     if (a.completed) return false;
     if (!a.date) return true;
     const ad = new Date(a.date); ad.setHours(0, 0, 0, 0);
     return ad.getTime() >= _today;
   });
   const completed = activities.filter((a: any) => {
+    if (a.outsideTripDates) return false;
     if (a.completed) return true;
     if (!a.date) return false;
     const ad = new Date(a.date); ad.setHours(0, 0, 0, 0);
     return ad.getTime() < _today;
   });
+  const placedActs = activities.filter((a) => !(a.outsideTripDates && !a.completed));
   const expenseRoster = useMemo(
     () => buildExpenseMemberRoster(members, currentUserId, currentUserAvatar),
     [members, currentUserId, currentUserAvatar],
@@ -1365,6 +1396,9 @@ export default function TripDetailScreen({ route, navigation }: any) {
         });
         const { hour: updH, minute: updM } = parseActivityTime(res.activity.time);
         const updatedTitle = res.activity.title;
+        const tripStart = isoOf(trip?.startDateISO) || isoOf(trip?.startDate);
+        const tripEnd = isoOf(trip?.endDateISO) || isoOf(trip?.endDate);
+        const nextDate = isoOf(res.activity.date);
         setActivities(p => p.map(a => a.id === editingActivityId ? {
           ...a,
           title: updatedTitle,
@@ -1374,6 +1408,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
           location: res.activity.location,
           description: res.activity.description,
           photoCount: actExistingPhotos.length + actNewPhotos.length,
+          outsideTripDates: !a.completed && !!nextDate && !!tripStart && !!tripEnd && (nextDate < tripStart || nextDate > tripEnd),
         } : a));
         if (actNewPhotos.length > 0) {
           await uploadNewActivityPhotos(editingActivityId, updatedTitle, actNewPhotos);
@@ -2009,37 +2044,246 @@ export default function TripDetailScreen({ route, navigation }: any) {
     return `${y}-${m}-${day}`;
   }
 
+  function patchTripLocal(startDate: string, endDate: string, updatedAt?: string) {
+    const locationLabel = formatLocationsLabel(editLocations);
+    setTrip((prev: any) => ({
+      ...prev,
+      name: editName.trim(),
+      location: locationLabel,
+      locations: editLocations,
+      startDateISO: startDate,
+      endDateISO: endDate,
+      startDate: editStartDate.toLocaleString('default', { month: 'short', day: 'numeric' }),
+      endDate: editEndDate.toLocaleString('default', { month: 'short', day: 'numeric' }),
+      ...(updatedAt ? { updatedAt } : {}),
+    }));
+  }
+
+  async function reloadActivities() {
+    const activitiesRes = await getActivities(tripId);
+    setActivities([
+      ...(activitiesRes.upcoming ?? []).map((a: any) => mapActivity(a, false)),
+      ...(activitiesRes.completed ?? []).map((a: any) => mapActivity(a, true)),
+    ]);
+  }
+
+  async function saveTripAsToday(startDate: string, endDate: string) {
+    await apiUpdateTrip(tripId, {
+      name: editName.trim(),
+      locations: toLocationPayload(editLocations),
+      startDate,
+      endDate,
+    });
+    patchTripLocal(startDate, endDate);
+    setShowEditTrip(false);
+    Toast.show({ type: 'success', text1: 'Trip updated!' });
+  }
+
+  async function commitDateSave(startDate: string, endDate: string, mode?: 'keep' | 'shift') {
+    const currentStart = isoOf(trip?.startDateISO) || isoOf(trip?.startDate);
+    const currentEnd = isoOf(trip?.endDateISO) || isoOf(trip?.endDate);
+    try {
+      const res = await apiUpdateTrip(tripId, {
+        name: editName.trim(),
+        locations: toLocationPayload(editLocations),
+        startDate,
+        endDate,
+        ...(mode ? { itineraryMode: mode } : {}),
+        ...(trip?.updatedAt ? { expectedUpdatedAt: trip.updatedAt } : {}),
+      });
+      patchTripLocal(startDate, endDate, res.trip?.updatedAt);
+      setDatePlan(null);
+      setShowEditTrip(false);
+      if (res.dateChange) {
+        const changeId = res.dateChange.id;
+        // The dialog and the edit modal each mount their own toast. Showing
+        // this after they close keeps the undo action on the screen toast.
+        setTimeout(() => {
+          Toast.show({
+            type: 'success',
+            text1: 'Trip dates updated',
+            text2: 'Tap to undo',
+            visibilityTime: 8000,
+            onPress: () => { void undoSavedDates(changeId); },
+          });
+        }, 0);
+        setItineraryNudge(null);
+        await reloadActivities();
+      } else {
+        Toast.show({ type: 'success', text1: 'Trip updated!' });
+      }
+    } catch (err) {
+      const parsed = parseError(err);
+      if (parsed.error === 'STALE_TRIP') {
+        try {
+          const detail = await getTripDetail(tripId);
+          setTrip((prev: any) => ({ ...prev, updatedAt: detail.trip.updatedAt }));
+          const plan = await previewTripDates(tripId, { startDate, endDate });
+          if (plan.blocked) {
+            setDatePlan(null);
+            showAlert({ title: "Those dates don't work", message: plan.blocked.message });
+            return;
+          }
+          showAlert({ title: 'Review again', message: parsed.message });
+          if (plan.needsChoice) {
+            const freshStart = isoOf(detail.trip.startDate) || currentStart;
+            const freshEnd = isoOf(detail.trip.endDate) || currentEnd;
+            setDateDialogPurpose('save');
+            setDatePlan({ ...plan, oldStart: freshStart, oldEnd: freshEnd, newStart: startDate, newEnd: endDate });
+          } else {
+            setDatePlan(null);
+          }
+        } catch (refreshErr) {
+          handleApiError(refreshErr);
+        }
+        return;
+      }
+      if (parsed.error === 'DATES_CONFLICT_COMPLETED') {
+        setDatePlan(null);
+        showAlert({ title: "Those dates don't work", message: parsed.message });
+        return;
+      }
+      handleApiError(err);
+    }
+  }
+
+  async function beginDatePreview(startDate: string, endDate: string) {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const plan = await previewTripDates(tripId, { startDate, endDate });
+      if (!plan.enabled) {
+        await saveTripAsToday(startDate, endDate);
+        return;
+      }
+      if (plan.blocked) {
+        showAlert({ title: "Those dates don't work", message: plan.blocked.message });
+        return;
+      }
+      if (plan.needsChoice) {
+        const oldStart = isoOf(trip?.startDateISO) || isoOf(trip?.startDate);
+        const oldEnd = isoOf(trip?.endDateISO) || isoOf(trip?.endDate);
+        setDateDialogPurpose('save');
+        setDatePlan({ ...plan, oldStart, oldEnd, newStart: startDate, newEnd: endDate });
+        return;
+      }
+      await commitDateSave(startDate, endDate);
+    } catch (err) {
+      handleApiError(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   async function handleSaveTrip() {
     if (!editName.trim()) { showAlert({ title: 'Error', message: 'Trip name is required' }); return; }
     if (editLocations.length === 0) { showAlert({ title: 'Error', message: 'Add at least one location' }); return; }
     if (editEndDate < editStartDate) { showAlert({ title: 'Error', message: 'End date must be on or after the start date' }); return; }
     if (isSubmitting) return;
+    const startDate = toISODate(editStartDate);
+    const endDate = toISODate(editEndDate);
+    const prevStart = isoOf(trip?.startDateISO) || isoOf(trip?.startDate);
+    const prevEnd = isoOf(trip?.endDateISO) || isoOf(trip?.endDate);
+    const datesChanged = startDate !== prevStart || endDate !== prevEnd;
+    if (!datesChanged) {
+      setIsSubmitting(true);
+      try {
+        await saveTripAsToday(startDate, endDate);
+      } catch (err) {
+        handleApiError(err);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+    const jump = Math.max(Math.abs(daySpan(prevStart, startDate)), Math.abs(daySpan(prevEnd, endDate)));
+    if (jump > 365) {
+      showConfirm({
+        title: 'Check these dates',
+        message: 'This moves the trip by more than a year. That is usually a typo.',
+        confirmText: 'Use these dates',
+        onConfirm: () => { void beginDatePreview(startDate, endDate); },
+      });
+      return;
+    }
+    await beginDatePreview(startDate, endDate);
+  }
+
+  async function confirmDateDialog(mode: 'keep' | 'shift') {
+    if (dateDialogPurpose === 'nudge') {
+      if (!itineraryNudge || isSubmitting) return;
+      setIsSubmitting(true);
+      try {
+        await applyDateChange(tripId, itineraryNudge.changeId, mode);
+        setDatePlan(null);
+        setItineraryNudge(null);
+        await reloadActivities();
+        setTimeout(() => Toast.show({ type: 'success', text1: 'Itinerary updated' }), 0);
+      } catch (err) {
+        const parsed = parseError(err);
+        if (parsed.error === 'DATE_CHANGE_UNAVAILABLE') {
+          setDatePlan(null);
+          setItineraryNudge(null);
+        }
+        handleApiError(err);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+    if (!datePlan || isSubmitting) return;
     setIsSubmitting(true);
     try {
-      await apiUpdateTrip(tripId, {
-        name: editName.trim(),
-        locations: toLocationPayload(editLocations),
-        startDate: toISODate(editStartDate),
-        endDate: toISODate(editEndDate),
-      });
-      const locationLabel = formatLocationsLabel(editLocations);
-      // Refresh local trip state so header/UI reflects changes immediately
-      setTrip((prev: any) => ({
-        ...prev,
-        name: editName.trim(),
-        location: locationLabel,
-        locations: editLocations,
-        startDateISO: toISODate(editStartDate),
-        endDateISO: toISODate(editEndDate),
-        startDate: editStartDate.toLocaleString('default', { month: 'short', day: 'numeric' }),
-        endDate: editEndDate.toLocaleString('default', { month: 'short', day: 'numeric' }),
-      }));
-      setShowEditTrip(false);
-      Toast.show({ type: 'success', text1: 'Trip updated!' });
-    } catch (err) {
-      handleApiError(err);
+      await commitDateSave(datePlan.newStart, datePlan.newEnd, mode);
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function undoSavedDates(changeId: string) {
+    try {
+      await undoDateChange(tripId, changeId);
+      const detail = await getTripDetail(tripId);
+      const startDate = isoOf(detail.trip.startDate);
+      const endDate = isoOf(detail.trip.endDate);
+      setTrip((prev: any) => ({
+        ...prev,
+        ...detail.trip,
+        location: formatLocationsLabel(detail.trip),
+        locations: detail.trip.locations ?? normalizeLocations(detail.trip),
+        startDateISO: startDate,
+        endDateISO: endDate,
+        startDate: startDate ? fmtDateNoYear(startDate) : prev?.startDate,
+        endDate: endDate ? fmtDateNoYear(endDate) : prev?.endDate,
+      }));
+      setItineraryNudge(detail.trip.itineraryNudge ?? null);
+      await reloadActivities();
+      Toast.show({ type: 'success', text1: 'Dates restored' });
+    } catch (err) {
+      handleApiError(err);
+    }
+  }
+
+  function openNudgeDialog() {
+    if (!itineraryNudge?.plan) return;
+    setDateDialogPurpose('nudge');
+    setDatePlan({
+      ...itineraryNudge.plan,
+      oldStart: itineraryNudge.oldStart,
+      oldEnd: itineraryNudge.oldEnd,
+      newStart: itineraryNudge.newStart,
+      newEnd: itineraryNudge.newEnd,
+    });
+  }
+
+  async function dismissNudge() {
+    if (!itineraryNudge) return;
+    const changeId = itineraryNudge.changeId;
+    setItineraryNudge(null);
+    try {
+      await dismissDateNudge(tripId, changeId);
+    } catch (err) {
+      handleApiError(err);
     }
   }
 
@@ -2100,9 +2344,19 @@ export default function TripDetailScreen({ route, navigation }: any) {
             docCount={docs.length > 0 ? docs.length : (apiStats?.docCount ?? 0)}
             photoCount={media.items.length > 0 ? media.items.length : (apiStats?.photoVideoCount ?? 0)}
             totalExpenses={expenseLabel}
-            onEdit={openEditTrip}
+            onEdit={role === 'admin' ? openEditTrip : undefined}
             backgroundImage={require('../../assets/images/trip_hero_bg.png')}
           />
+          {trip?.source === 'admin' && (
+            <Text style={{ marginHorizontal: 16, marginTop: -6, marginBottom: 4, fontSize: 12, fontWeight: '600', color: '#0d9488' }}>
+              Hosted by GatherGo
+            </Text>
+          )}
+          {tripDetailReady && role !== 'admin' && (
+            <Text style={{ marginHorizontal: 16, marginBottom: 6, fontSize: 12, color: '#64748b' }}>
+              Only the trip host can change the dates.
+            </Text>
+          )}
           {role === 'admin' && (
             <TouchableOpacity
               onPress={() => showConfirm({
@@ -2165,6 +2419,20 @@ export default function TripDetailScreen({ route, navigation }: any) {
             </View>
           </View>
 
+          {outsideActs.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.outsideCard}>
+                <Text style={styles.outsideTitle}>Outside your dates · {outsideActs.length}</Text>
+                {outsideActs.map((act, index) => (
+                  <TouchableOpacity key={act.id} style={[styles.outsideRow, index === 0 && styles.outsideRowFirst]} onPress={() => startEditActivity(act)} activeOpacity={0.7}>
+                    <Text style={styles.outsideDate}>{fmtDateNoYear(act.date)}</Text>
+                    <Text style={styles.outsideName} numberOfLines={1}>{act.title}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          )}
+
           {/* ── Upcoming Activities — hidden for past trips ── */}
           {!isPastTrip && <View style={styles.section}>
             <TouchableOpacity style={styles.sectionHeaderRow} onPress={() => setShowUpcoming(p => !p)} activeOpacity={0.7}>
@@ -2213,12 +2481,12 @@ export default function TripDetailScreen({ route, navigation }: any) {
                 <View style={styles.activitiesLoading}>
                   <ActivityIndicator size="small" color="#0d9488" />
                 </View>
-              ) : activities.length === 0 ? (
+              ) : placedActs.length === 0 ? (
                 <Text style={styles.activitiesEmpty}>No activity</Text>
               ) : (
                 <View style={styles.activityCard}>
                   <ActivityGroupsList
-                    activities={activities}
+                    activities={placedActs}
                     collapsedDates={collapsedDates}
                     onToggleDate={toggleActivityDate}
                     onActivityPress={startEditActivity}
@@ -2272,6 +2540,21 @@ export default function TripDetailScreen({ route, navigation }: any) {
             memberCount: members?.length,
             contextType: 'trip' as const,
           })}
+          nudge={itineraryNudge ? {
+            type: itineraryNudge.type,
+            moveDays: itineraryNudge.moveDays,
+            outsideCount: itineraryNudge.outsideCount,
+          } : null}
+          onNudgePress={openNudgeDialog}
+          onNudgeDismiss={() => { void dismissNudge(); }}
+        />
+        <DateChangeDialog
+          visible={!!datePlan}
+          plan={datePlan}
+          submitting={isSubmitting}
+          confirmLabel={dateDialogPurpose === 'nudge' ? 'Update itinerary' : 'Save dates'}
+          onCancel={() => setDatePlan(null)}
+          onConfirm={(mode) => { void confirmDateDialog(mode); }}
         />
 
         <FloatingTabBar activeTab="trips" navigation={navigation} />
@@ -3898,6 +4181,12 @@ const styles = StyleSheet.create({
 
   // Sections
   section: { paddingHorizontal: 16, marginTop: 20, marginBottom: 4 },
+  outsideCard: { backgroundColor: '#fffbeb', borderWidth: 1, borderColor: '#fde68a', borderRadius: 12, paddingHorizontal: 11, paddingVertical: 8 },
+  outsideTitle: { fontSize: 12, fontWeight: '700', color: '#92400e', marginBottom: 4 },
+  outsideRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, borderTopWidth: 1, borderTopColor: '#fde68a' },
+  outsideRowFirst: { borderTopWidth: 0 },
+  outsideDate: { width: 52, fontSize: 11, color: '#92400e', fontWeight: '600' },
+  outsideName: { flex: 1, fontSize: 13, fontWeight: '500', color: '#0f172a' },
   activityCard: {
     backgroundColor: '#ffffff',
     borderRadius: 14,

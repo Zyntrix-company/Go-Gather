@@ -768,3 +768,137 @@ describe('friend invite email', () => {
     expect(sent.html).not.toContain('Gatherrgo');
   });
 });
+
+describe('admin trip share links', () => {
+  const { linkPendingInvitesToUser } = require('../../src/modules/invites/invites.service');
+  const shareRow = {
+    rows: [{
+      id: 'sl-1', parent_type: 'trip', parent_id: TRIP_ID, invited_by: INVITER,
+      inviter_name: 'GatherGo Team', inviter_avatar: null,
+    }],
+  };
+  const memberOf = (ids) => (_text, params) => (
+    ids.includes(params[1]) ? { rows: [{}], rowCount: 1 } : EMPTY
+  );
+
+  it('does not send a friend request when the trip was created by an admin', async () => {
+    install([
+      ['FROM share_links sl', shareRow],
+      ['SELECT 1 FROM trips WHERE id', { rows: [{}], rowCount: 1 }],
+      ['SELECT 1 FROM trip_members WHERE trip_id', memberOf([INVITER])],
+      ['SELECT join_link_paused_at FROM trips', { rows: [{ join_link_paused_at: null }], rowCount: 1 }],
+      ['SELECT source FROM trips', { rows: [{ source: 'admin' }], rowCount: 1 }],
+      ['INSERT INTO trip_invites', { rows: [{ id: INVITE_ID }], rowCount: 1 }],
+    ]);
+
+    const res = await open();
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ type: 'trip', status: 'pending', inviteId: INVITE_ID, tripId: TRIP_ID });
+    expect(ran('INSERT INTO friend_connections')).toHaveLength(0);
+  });
+
+  it('a paused link tells a new opener it is paused and creates no request', async () => {
+    install([
+      ['FROM share_links sl', shareRow],
+      ['SELECT 1 FROM trips WHERE id', { rows: [{}], rowCount: 1 }],
+      ['SELECT 1 FROM trip_members WHERE trip_id', memberOf([INVITER])],
+      ['SELECT join_link_paused_at FROM trips', { rows: [{ join_link_paused_at: new Date().toISOString() }], rowCount: 1 }],
+    ]);
+
+    const res = await open();
+
+    expect(res.statusCode).toBe(404);
+    expect(res.body.error).toBe('INVALID_INVITE');
+    expect(res.body.message).toMatch(/paused/i);
+    expect(ran('INSERT INTO trip_invites')).toHaveLength(0);
+    expect(ran('INSERT INTO friend_connections')).toHaveLength(0);
+  });
+
+  it('an existing member can still open a paused admin trip', async () => {
+    install([
+      ['FROM share_links sl', shareRow],
+      ['SELECT 1 FROM trips WHERE id', { rows: [{}], rowCount: 1 }],
+      ['SELECT 1 FROM trip_members WHERE trip_id', memberOf([INVITER, OPENER])],
+      ['SELECT join_link_paused_at FROM trips', { rows: [{ join_link_paused_at: new Date().toISOString() }], rowCount: 1 }],
+    ]);
+
+    const res = await open();
+
+    expect(res.body).toEqual({ type: 'trip', status: 'member', tripId: TRIP_ID });
+    expect(ran('SELECT join_link_paused_at FROM trips')).toHaveLength(0);
+  });
+
+  it('signup matching skips the friend request for an admin trip', async () => {
+    install([
+      ['UPDATE trip_invites ti', {
+        rows: [{
+          id: INVITE_ID, trip_id: TRIP_ID, invited_by: INVITER,
+          trip_name: 'Goa', inviter_name: 'GatherGo Team',
+        }],
+        rowCount: 1,
+      }],
+      ['SELECT source FROM trips', { rows: [{ source: 'admin' }], rowCount: 1 }],
+    ]);
+
+    const summary = await linkPendingInvitesToUser(OPENER, { email: 'bob@test.com' });
+
+    expect(summary.trips).toBe(1);
+    expect(ran('INSERT INTO friend_connections')).toHaveLength(0);
+    expect(pushTypes()).toEqual(['TRIP_REQUEST']);
+  });
+
+  it('still attaches a trip invite when the source column is not there yet', async () => {
+    install([
+      ['UPDATE trip_invites ti', {
+        rows: [{
+          id: INVITE_ID, trip_id: TRIP_ID, invited_by: INVITER,
+          trip_name: 'Goa', inviter_name: 'GatherGo Team',
+        }],
+        rowCount: 1,
+      }],
+      ['SELECT source FROM trips', () => { throw new Error('column "source" does not exist'); }],
+      ['INSERT INTO friend_connections', { rows: [{ id: 'fc-1' }], rowCount: 1 }],
+    ]);
+
+    const summary = await linkPendingInvitesToUser(OPENER, { email: 'bob@test.com' });
+
+    expect(summary.trips).toBe(1);
+    expect(ran('INSERT INTO friend_connections')).toHaveLength(1);
+  });
+
+  it('validate tells the landing page that a paused link is paused', async () => {
+    install([
+      ['FROM share_links sl', shareRow],
+      ['SELECT join_link_paused_at FROM trips', { rows: [{ join_link_paused_at: '2026-12-01T00:00:00Z' }], rowCount: 1 }],
+    ]);
+
+    const res = await request(app).get('/invites/validate/tok');
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toMatchObject({ valid: false, reason: 'PAUSED' });
+  });
+
+  it('an expired single-use trip invite stays expired', async () => {
+    install([
+      ['FROM trip_invites ti', {
+        rows: [{
+          id: INVITE_ID,
+          trip_id: TRIP_ID,
+          invited_by: INVITER,
+          expires_at: new Date(Date.now() - 86400000).toISOString(),
+          claimed_at: null,
+          claimed_by: null,
+          status: 'pending',
+          inviter_name: 'GatherGo Team',
+        }],
+        rowCount: 1,
+      }],
+    ]);
+
+    const res = await request(app).get('/invites/validate/old-token');
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toMatchObject({ valid: false, reason: 'EXPIRED' });
+  });
+});

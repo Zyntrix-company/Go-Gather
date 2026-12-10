@@ -64,6 +64,10 @@ export function failureForOpenError(err: any, invite: Pick<PendingInvite, 'type'
         retryable: false,
       };
     case 'INVALID_INVITE':
+      if (/paused/i.test(message)) {
+        return { toast: 'This invite link is paused', retryable: false };
+      }
+      return { toast: EXPIRED, retryable: false };
     default:
       return { toast: EXPIRED, retryable: false };
   }

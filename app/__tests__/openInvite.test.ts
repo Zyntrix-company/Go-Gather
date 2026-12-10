@@ -62,6 +62,11 @@ describe('failureForOpenError', () => {
       .toEqual({ toast: 'This event no longer exists', retryable: false });
   });
 
+  it('a paused admin-trip link says so', () => {
+    expect(failureForOpenError(http(404, 'INVALID_INVITE', 'This invite link is paused'), { type: 'trip' }))
+      .toEqual({ toast: 'This invite link is paused', retryable: false });
+  });
+
   it('an unknown token is just a dead link', () => {
     expect(failureForOpenError(http(404, 'NOT_FOUND', 'Invite not found'), { type: 'trip' }))
       .toEqual({ toast: 'This invite link has expired or was already used', retryable: false });

@@ -134,6 +134,46 @@ describe('Members Routes', () => {
       expect(res.statusCode).toBe(200);
     });
 
+    it('returns 422 when removing the host of an admin trip', async () => {
+      mockTripMemberAdmin();
+      db.query.mockImplementation(async (sql) => {
+        if (String(sql).includes('t.source')) {
+          return {
+            rowCount: 1,
+            rows: [{ role: 'admin', user_id: USER2_ID, source: 'admin', trip_created_by: USER2_ID }],
+          };
+        }
+        return { rowCount: 0, rows: [] };
+      });
+
+      const res = await request(app)
+        .delete(`/trips/${TRIP_ID}/members/${USER2_ID}`)
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.statusCode).toBe(422);
+      expect(res.body.error).toBe('HOST_REQUIRED');
+    });
+
+    it('returns 422 when the host of an admin trip tries to leave', async () => {
+      mockTripMemberAdmin();
+      db.query.mockImplementation(async (sql) => {
+        if (String(sql).includes('t.source')) {
+          return {
+            rowCount: 1,
+            rows: [{ role: 'admin', user_id: USER_ID, source: 'admin', trip_created_by: USER_ID }],
+          };
+        }
+        return { rowCount: 0, rows: [] };
+      });
+
+      const res = await request(app)
+        .delete(`/trips/${TRIP_ID}/members/${USER_ID}`)
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.statusCode).toBe(422);
+      expect(res.body.error).toBe('HOST_REQUIRED');
+    });
+
     it('does not touch the database when a non-admin targets another member', async () => {
       mockTripMember();
 

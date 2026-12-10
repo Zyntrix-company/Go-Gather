@@ -78,6 +78,10 @@ router.post(
 router.get('/', validators.getTripsQuery, validate, tripsController.getTrips);
 router.get('/:id', validators.tripIdParam, validate, tripMemberMW, tripsController.getTripById);
 router.put('/:id', validators.updateTripValidation, validate, tripMemberMW, tripAdminMW, tripsController.updateTrip);
+router.post('/:id/dates/preview', validators.previewDatesValidation, validate, tripMemberMW, tripAdminMW, tripsController.previewDates);
+router.post('/:id/date-changes/:cid/apply', validators.applyDateChangeValidation, validate, tripMemberMW, tripsController.applyDateChange);
+router.post('/:id/date-changes/:cid/undo', validators.dateChangeIdValidation, validate, tripMemberMW, tripAdminMW, tripsController.undoDateChange);
+router.post('/:id/date-changes/:cid/dismiss', validators.dateChangeIdValidation, validate, tripMemberMW, tripsController.dismissDateChange);
 router.post('/:id/confirm', validators.tripIdParam, validate, tripMemberMW, tripsController.confirmTrip);
 router.post('/:id/archive', validators.tripIdParam, validate, tripMemberMW, tripsController.archiveTrip);
 router.post('/:id/unarchive', validators.tripIdParam, validate, tripMemberMW, tripsController.unarchiveTrip);

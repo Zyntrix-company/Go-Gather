@@ -37,11 +37,22 @@ const removeMember = async (tripId, targetUserId, requesterId, requesterRole) =>
   }
 
   const memberResult = await db(
-    'SELECT * FROM trip_members WHERE trip_id = $1 AND user_id = $2',
+    `SELECT tm.*, t.source, t.created_by AS trip_created_by
+     FROM trip_members tm
+     JOIN trips t ON t.id = tm.trip_id
+     WHERE tm.trip_id = $1 AND tm.user_id = $2`,
     [tripId, targetUserId],
   );
   if (memberResult.rowCount === 0) {
     const e = new Error('Member not found in this trip'); e.statusCode = 404; e.error = 'NOT_FOUND'; throw e;
+  }
+
+  // The shared link only works while the host is still a member. Removing them
+  // would kill every join link for an admin-created trip.
+  const member = memberResult.rows[0];
+  if (member.source === 'admin' && member.trip_created_by === targetUserId) {
+    const e = new Error('The host of this trip cannot be removed. The join link only works while they are a member.');
+    e.statusCode = 422; e.error = 'HOST_REQUIRED'; throw e;
   }
 
   const adminCountResult = await db(

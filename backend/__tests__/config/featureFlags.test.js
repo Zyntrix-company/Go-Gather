@@ -6,6 +6,8 @@ const FLAGS = {
   PROFILE_TRAVEL_PREFS: 'profileTravelPrefs',
   DESTINATION_PHOTO_SEARCH: 'destinationPhotoSearch',
   DESTINATION_PHOTO_TRACK_USES: 'destinationPhotoTrackUses',
+  TRIP_DATE_ITINERARY_SYNC: 'tripDateItinerarySync',
+  ADMIN_TRIPS: 'adminTrips',
 };
 
 const loadConfig = () => {
@@ -28,6 +30,37 @@ describe('feature flags', () => {
   it('every flag defaults off when unset', () => {
     const { featureFlags } = loadConfig();
     for (const key of Object.values(FLAGS)) expect(featureFlags[key]).toBe(false);
+  });
+
+  it('ADMIN_PARSE_PER_HOUR defaults to 10 and ADMIN_TRIP_HOST_USER_ID defaults to empty', () => {
+    const savedLimit = process.env.ADMIN_PARSE_PER_HOUR;
+    const savedHost = process.env.ADMIN_TRIP_HOST_USER_ID;
+    delete process.env.ADMIN_PARSE_PER_HOUR;
+    delete process.env.ADMIN_TRIP_HOST_USER_ID;
+    expect(loadConfig().adminParsePerHour).toBe(10);
+    expect(loadConfig().adminTripHostUserId).toBe('');
+    process.env.ADMIN_PARSE_PER_HOUR = '4';
+    process.env.ADMIN_TRIP_HOST_USER_ID = '  host-1  ';
+    expect(loadConfig().adminParsePerHour).toBe(4);
+    expect(loadConfig().adminTripHostUserId).toBe('host-1');
+    process.env.ADMIN_PARSE_PER_HOUR = '0';
+    expect(loadConfig().adminParsePerHour).toBe(10);
+    if (savedLimit === undefined) delete process.env.ADMIN_PARSE_PER_HOUR;
+    else process.env.ADMIN_PARSE_PER_HOUR = savedLimit;
+    if (savedHost === undefined) delete process.env.ADMIN_TRIP_HOST_USER_ID;
+    else process.env.ADMIN_TRIP_HOST_USER_ID = savedHost;
+  });
+
+  it('TRIP_DATE_UNDO_MINUTES defaults to 10 and reads a positive integer', () => {
+    const saved = process.env.TRIP_DATE_UNDO_MINUTES;
+    delete process.env.TRIP_DATE_UNDO_MINUTES;
+    expect(loadConfig().tripDateUndoMinutes).toBe(10);
+    process.env.TRIP_DATE_UNDO_MINUTES = '15';
+    expect(loadConfig().tripDateUndoMinutes).toBe(15);
+    process.env.TRIP_DATE_UNDO_MINUTES = '0';
+    expect(loadConfig().tripDateUndoMinutes).toBe(10);
+    if (saved === undefined) delete process.env.TRIP_DATE_UNDO_MINUTES;
+    else process.env.TRIP_DATE_UNDO_MINUTES = saved;
   });
 
   it.each(Object.entries(FLAGS))('%s=on turns %s on; anything else keeps it off', (env, key) => {

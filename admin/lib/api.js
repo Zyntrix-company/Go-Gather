@@ -113,6 +113,43 @@ export async function apiFetch(path, options = {}) {
   return res;
 }
 
+/** Multipart upload. Do not set Content-Type — the browser adds the boundary. */
+export async function apiUpload(path, formData) {
+  const send = () => {
+    const token = getToken();
+    return fetch(`${API_URL}${path}`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+  };
+
+  let res = await send();
+  if (res.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) res = await send();
+    else {
+      clearToken();
+      if (typeof window !== 'undefined') window.location.href = '/login';
+      return null;
+    }
+  }
+  if (res.status === 401) {
+    clearToken();
+    if (typeof window !== 'undefined') window.location.href = '/login';
+    return null;
+  }
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    let message = text;
+    try { message = JSON.parse(text).message || JSON.parse(text).error || text; } catch { /* not JSON */ }
+    const err = new Error(message || `Request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
 export async function apiJSON(path, options = {}) {
   const res = await apiFetch(path, options);
   if (!res) return null;

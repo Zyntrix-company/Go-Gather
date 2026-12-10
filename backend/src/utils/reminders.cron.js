@@ -223,8 +223,35 @@ const REMINDER_MINUTES = [10, 30, 60];
  * @param {string} activityDate   ISO date string: "YYYY-MM-DD"
  * @param {string} activityTime   Time string: "HH:MM:00" (null = skip scheduling)
  */
+const calendarDate = (value) => {
+  if (value == null || value === '') return null;
+  if (typeof value === 'string') {
+    const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+    return match ? match[1] : null;
+  }
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, '0');
+    const d = String(value.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  return null;
+};
+
 const scheduleActivityReminders = async (activityId, tripId, activityDate, activityTime) => {
   if (!activityDate || !activityTime) return;
+
+  // Outside the trip range there is nothing to remind about. Sent rows stay.
+  if (config.featureFlags.tripDateItinerarySync) {
+    const tripResult = await db('SELECT start_date, end_date FROM trips WHERE id = $1', [tripId]);
+    const start = calendarDate(tripResult.rows[0]?.start_date);
+    const end = calendarDate(tripResult.rows[0]?.end_date);
+    const date = calendarDate(activityDate);
+    if (start && end && date && (date < start || date > end)) {
+      await db('DELETE FROM activity_reminders WHERE activity_id = $1 AND sent_at IS NULL', [activityId]);
+      return;
+    }
+  }
 
   let startMs;
   if (config.featureFlags.tripTimezones) {

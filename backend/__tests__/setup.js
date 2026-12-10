@@ -47,6 +47,8 @@ process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret';
 // ── Feature flags / third-party keys: pinned so a developer's shell or backend/.env can't change test behaviour ──
 process.env.DESTINATION_PHOTO_SEARCH = 'off';
 process.env.DESTINATION_PHOTO_TRACK_USES = 'off';
+process.env.TRIP_DATE_ITINERARY_SYNC = 'off';
+process.env.ADMIN_TRIPS = 'off';
 process.env.UNSPLASH_ACCESS_KEY = '';
 
 // ── App URLs ──────────────────────────────────────────────────────────────────

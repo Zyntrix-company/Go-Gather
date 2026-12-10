@@ -16,8 +16,9 @@ const buildShareUrl = (parentType, token) =>
  * The no-op DO UPDATE makes RETURNING hand back the existing row, so concurrent
  * first calls converge on one token.
  */
-const getOrCreateShareLink = async (parentType, parentId, userId) => {
-  const result = await db(
+const getOrCreateShareLink = async (parentType, parentId, userId, executor = null) => {
+  const run = executor ? (text, params) => executor.query(text, params) : db;
+  const result = await run(
     `INSERT INTO share_links (parent_type, parent_id, created_by, token)
      VALUES ($1, $2, $3, $4)
      ON CONFLICT (parent_type, parent_id, created_by)

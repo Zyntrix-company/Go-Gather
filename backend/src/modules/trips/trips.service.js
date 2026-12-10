@@ -23,6 +23,7 @@ const { normalizeAuthEmail } = require('../../utils/email.util');
 const { getOrCreateShareLink } = require('../invites/shareLinks.service');
 const { ensureFriendRequestSafe } = require('../friends/friends.service');
 const { scheduleTripReminders, scheduleActivityReminders } = require('../../utils/reminders.cron');
+const tripDates = require('./tripDates.service');
 const {
   DEFAULT_TIME_ZONE, isStorableZone, resolveTimeZone, toIsoDate,
 } = require('../../utils/localTime');
@@ -86,6 +87,7 @@ const formatTrip = (t, locations = null) => {
     bannerCropFraction: t.banner_crop_fraction || null,
     archivedAt: t.archived_at || null,
     createdBy: t.created_by,
+    source: t.source === 'admin' ? 'admin' : 'user',
     createdAt: t.created_at,
     updatedAt: t.updated_at,
     ...(config.featureFlags.tripTimezones ? { timezone: t.timezone || null } : {}),
@@ -135,7 +137,10 @@ const enrichTripWithLocations = async (t) => {
 
 // `timeZoneHint` (Swee only, not from the request body): the destination's IANA zone,
 // used with TRIP_TIMEZONES when the location has no coordinates.
-const createTrip = async (userId, body, { timeZoneHint = null } = {}) => {
+// `executor`: join a caller's open transaction (no BEGIN/COMMIT, no side effects).
+// The default path — no executor — is unchanged.
+const createTrip = async (userId, body, { timeZoneHint = null, executor = null } = {}) => {
+  const ownsTransaction = !executor;
   const {
     name, startDate, endDate, reminders,
     friendIds = [], emails = [], bannerImageUrl = null, bannerCropFraction = null,
@@ -159,9 +164,9 @@ const createTrip = async (userId, body, { timeZoneHint = null } = {}) => {
       { locationName: primary.name, tripName: name },
     );
 
-  const client = await getClient();
+  const client = executor || await getClient();
   try {
-    await client.query('BEGIN');
+    if (ownsTransaction) await client.query('BEGIN');
 
     // Insert trip
     const tripResult = await client.query(
@@ -184,6 +189,13 @@ const createTrip = async (userId, body, { timeZoneHint = null } = {}) => {
     // Start / 1-day / 3-day / 1-week reminders (09:00 IST today; trip-local with TRIP_TIMEZONES)
     if (reminders) {
       await scheduleTripReminders(client, trip.id, startDate, trip.timezone);
+    }
+
+    if (!ownsTransaction) {
+      return {
+        ...await enrichTrip(trip, normalizedLocations),
+        memberCount: 1,
+      };
     }
 
     await client.query('COMMIT');
@@ -251,11 +263,13 @@ const createTrip = async (userId, body, { timeZoneHint = null } = {}) => {
       memberCount: parseInt(countResult.rows[0].count, 10),
     };
   } catch (error) {
-    await client.query('ROLLBACK');
-    logger.error('createTrip failed', { error: error.message });
+    if (ownsTransaction) {
+      await client.query('ROLLBACK');
+      logger.error('createTrip failed', { error: error.message });
+    }
     throw error;
   } finally {
-    client.release();
+    if (ownsTransaction) client.release();
   }
 };
 
@@ -407,11 +421,16 @@ const getTripById = async (tripId, currentUserId) => {
 
   const locations = await loadTripLocations(db, tripId);
 
+  const trip = {
+    ...await enrichTrip(t, locations),
+    daysToGo: calcDaysToGo(t.start_date, t.timezone),
+  };
+  if (config.featureFlags.tripDateItinerarySync) {
+    trip.itineraryNudge = await tripDates.loadItineraryNudge(tripId, currentUserId);
+  }
+
   return {
-    trip: {
-      ...await enrichTrip(t, locations),
-      daysToGo: calcDaysToGo(t.start_date, t.timezone),
-    },
+    trip,
     members: membersResult.rows.map((m) => ({
       userId: m.user_id,
       name: m.name,
@@ -443,8 +462,43 @@ const getTripById = async (tripId, currentUserId) => {
 
 // ─── Update Trip ──────────────────────────────────────────────────────────────
 
+// Flag-on date changes: one transaction in tripDates, then the same time-zone tail as a normal save.
+const finishDateChange = async (tripId, updates, { timeZoneHint, actorId }) => {
+  const result = await tripDates.applyTripDateChange(tripId, updates, { actorId });
+  let trip = result.trip;
+  let timeZoneChanged = false;
+  if (config.featureFlags.tripTimezones && result.locationChanged && trip) {
+    const before = result.before;
+    const keepZone = before && before.location_name === trip.location_name ? before.timezone || timeZoneHint : timeZoneHint;
+    ({ trip, changed: timeZoneChanged } = await refreshTripTimeZone({ query: db }, trip, keepZone));
+  }
+  if (result.datesChanged && result.effects) {
+    tripDates.runDateChangeEffects({ ...result.effects, timezone: trip.timezone }).catch((err) =>
+      logger.error('date change follow-up failed', { tripId, error: err.message }));
+  } else if (updates.startDate) {
+    const client = await getClient();
+    try {
+      await client.query('BEGIN');
+      await scheduleTripReminders(client, trip.id, updates.startDate, trip.timezone);
+      await client.query('COMMIT');
+    } catch (e) {
+      await client.query('ROLLBACK');
+      throw e;
+    } finally {
+      client.release();
+    }
+  } else if (timeZoneChanged) {
+    await scheduleTripReminders({ query: db }, trip.id, trip.start_date, trip.timezone, { onlyExisting: true });
+  }
+  if (timeZoneChanged) rescheduleTripActivityReminders(trip.id);
+  const enriched = await enrichTripWithLocations(trip);
+  if (result.dateChange) enriched.dateChange = result.dateChange;
+  return enriched;
+};
+
 // `timeZoneHint` (Swee only): the new destination's IANA zone when Swee changes it by name.
-const updateTrip = async (tripId, updates, { timeZoneHint = null } = {}) => {
+// `actorId` is the member who changed the dates (notifications skip them). Ignored when the flag is off.
+const updateTrip = async (tripId, updates, { timeZoneHint = null, actorId = null } = {}) => {
   // Validate date ordering. Edits can be partial (only startDate or only endDate
   // sent), so resolve the effective start/end against the stored trip before
   // comparing — otherwise a new startDate after the existing endDate slips through.
@@ -463,6 +517,15 @@ const updateTrip = async (tripId, updates, { timeZoneHint = null } = {}) => {
       err.statusCode = 422;
       err.error = 'VALIDATION_ERROR';
       throw err;
+    }
+    if (config.featureFlags.tripDateItinerarySync) {
+      const oldStart = tripDates.toIsoDate(existing.rows[0].start_date);
+      const oldEnd = tripDates.toIsoDate(existing.rows[0].end_date);
+      const newStart = updates.startDate !== undefined ? tripDates.toIsoDate(updates.startDate) : oldStart;
+      const newEnd = updates.endDate !== undefined ? tripDates.toIsoDate(updates.endDate) : oldEnd;
+      if (newStart !== oldStart || newEnd !== oldEnd) {
+        return finishDateChange(tripId, updates, { timeZoneHint, actorId });
+      }
     }
   }
 
@@ -692,13 +755,20 @@ const inviteToTrip = async (tripId, invitedBy, { friendIds = [], emails = [], ph
  * Create a pending trip request for a user who already has an account.
  * They see it in their Requests tab and must approve it to become a member.
  */
-const createTripRequest = async ({ tripId, tripName, invitedBy, inviterName, userId, requested, skipped }) => {
+const createTripRequest = async ({
+  tripId, tripName, invitedBy, inviterName, userId, requested, skipped,
+  skipFriendRequest = false,
+  executor = null,
+  deferNotify = false,
+  pendingNotifies = null,
+}) => {
+  const run = executor ? (text, params) => executor.query(text, params) : db;
   if (userId === invitedBy) {
     skipped.push({ userId, reason: 'self' });
     return;
   }
 
-  const memberCheck = await db(
+  const memberCheck = await run(
     'SELECT 1 FROM trip_members WHERE trip_id = $1 AND user_id = $2',
     [tripId, userId],
   );
@@ -714,7 +784,7 @@ const createTripRequest = async ({ tripId, tripName, invitedBy, inviterName, use
   // re-inviting someone who already has a live open request a no-op. One that has
   // lapsed (expires_at passed) is still holding that slot but is invisible in the
   // Requests tab, so it is revived instead.
-  const insertResult = await db(
+  const insertResult = await run(
     `INSERT INTO trip_invites (trip_id, invited_by, user_id, token, expires_at, status)
      VALUES ($1, $2, $3, $4, $5, 'pending')
      ON CONFLICT (trip_id, user_id) WHERE status = 'pending' AND user_id IS NOT NULL
@@ -730,12 +800,17 @@ const createTripRequest = async ({ tripId, tripName, invitedBy, inviterName, use
   }
 
   // Joining never makes friends, but the inviter also asks to connect — separately and quietly.
-  await ensureFriendRequestSafe(invitedBy, userId);
+  // Admin trips skip this: the host is the company, not a person.
+  if (!skipFriendRequest) await ensureFriendRequestSafe(invitedBy, userId);
 
   const inviteId = insertResult.rows[0].id;
-  const profile = await db('SELECT full_name AS name FROM profiles WHERE user_id = $1', [userId]);
+  const profile = await run('SELECT full_name AS name FROM profiles WHERE user_id = $1', [userId]);
 
-  notifySafely(() => createAndSendNotification(
+  if (deferNotify) {
+    if (Array.isArray(pendingNotifies)) {
+      pendingNotifies.push({ userId, inviteId, tripId, tripName, inviterName });
+    }
+  } else notifySafely(() => createAndSendNotification(
     userId,
     {
       title: `${inviterName} invited you to "${tripName}"`,
@@ -964,6 +1039,7 @@ module.exports = {
   unarchiveTrip,
   confirmTrip,
   inviteToTrip,
+  createTripRequest,
   getInviteByToken,
   acceptInvite,
   markSectionViewed,
