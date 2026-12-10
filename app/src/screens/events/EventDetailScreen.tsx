@@ -39,6 +39,8 @@ import {
 } from '../../components/common/Icons';
 import {
   getEventDetail,
+  archiveEvent as apiArchiveEvent,
+  deleteEvent as apiDeleteEvent,
   updateEvent as apiUpdateEvent,
   getEventMembers,
   inviteToEvent,
@@ -1370,6 +1372,36 @@ export default function EventDetailScreen({ route, navigation }: any) {
     setShowEditEvent(false);
   }
 
+  function confirmArchiveEvent() {
+    showConfirm({
+      title: 'Archive Event',
+      message: `Archive "${event.name}"? You can restore it anytime.`,
+      confirmText: 'Archive',
+      onConfirm: async () => {
+        try {
+          await apiArchiveEvent(event.id);
+          Toast.show({ type: 'success', text1: 'Archived', text2: `"${event.name}" moved to archive.` });
+          navigation.goBack();
+        } catch (err) { handleApiError(err); }
+      },
+    });
+  }
+
+  function confirmDeleteEvent() {
+    showConfirm({
+      title: 'Delete Event?',
+      message: 'This action cannot be undone.',
+      destructive: true,
+      onConfirm: async () => {
+        try {
+          await apiDeleteEvent(event.id);
+          Toast.show({ type: 'success', text1: 'Deleted', text2: 'Event removed.' });
+          navigation.goBack();
+        } catch (err) { handleApiError(err); }
+      },
+    });
+  }
+
   function openEditEvent() {
     setEditName(event.name);
     setEditLocations(normalizeLocations(event));
@@ -1411,6 +1443,10 @@ export default function EventDetailScreen({ route, navigation }: any) {
             photoCount={media.items.length}
             totalExpenses={expenseLabel}
             onEdit={openEditEvent}
+            editLabel="Edit Event"
+            archiveLabel="Archive Event"
+            onArchive={confirmArchiveEvent}
+            onDelete={confirmDeleteEvent}
             imageUri={media.bannerImageUrl}
           />
 

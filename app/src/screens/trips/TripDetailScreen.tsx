@@ -46,6 +46,7 @@ import {
   getTripDetail,
   updateTrip as apiUpdateTrip,
   deleteTrip as apiDeleteTrip,
+  archiveTrip as apiArchiveTrip,
   getTripMembers,
   inviteToTrip,
   removeTripMember,
@@ -2022,6 +2023,33 @@ export default function TripDetailScreen({ route, navigation }: any) {
     setShowNoteCatDrop(false);
   }
 
+  function confirmArchiveTrip() {
+    showConfirm({
+      title: 'Archive Trip',
+      message: `Archive "${trip?.name ?? 'this trip'}"? You can restore it from Archived Trips anytime.`,
+      confirmText: 'Archive',
+      onConfirm: async () => {
+        try {
+          await apiArchiveTrip(tripId);
+          Toast.show({ type: 'success', text1: 'Archived', text2: 'Trip moved to archive.' });
+          navigation.goBack();
+        } catch (err) { handleApiError(err); }
+      },
+    });
+  }
+
+  function confirmDeleteTrip() {
+    showConfirm({
+      title: 'Delete Trip',
+      message: 'This will permanently delete the trip and all its data.',
+      destructive: true,
+      onConfirm: async () => {
+        try { await apiDeleteTrip(tripId); navigation.goBack(); }
+        catch (err) { handleApiError(err); }
+      },
+    });
+  }
+
   function openEditTrip() {
     setEditName(trip?.name || '');
     setEditLocations(normalizeLocations(trip ?? {}));
@@ -2345,6 +2373,10 @@ export default function TripDetailScreen({ route, navigation }: any) {
             photoCount={media.items.length > 0 ? media.items.length : (apiStats?.photoVideoCount ?? 0)}
             totalExpenses={expenseLabel}
             onEdit={role === 'admin' ? openEditTrip : undefined}
+            editLabel="Edit Trip"
+            archiveLabel="Archive Trip"
+            onArchive={confirmArchiveTrip}
+            onDelete={confirmDeleteTrip}
             imageUri={trip?.bannerImageUrl}
           />
           {trip?.source === 'admin' && (
@@ -2356,22 +2388,6 @@ export default function TripDetailScreen({ route, navigation }: any) {
             <Text style={{ marginHorizontal: 16, marginBottom: 6, fontSize: 12, color: '#64748b' }}>
               Only the trip host can change the dates.
             </Text>
-          )}
-          {role === 'admin' && (
-            <TouchableOpacity
-              onPress={() => showConfirm({
-                title: 'Delete Trip',
-                message: 'This will permanently delete the trip and all its data.',
-                destructive: true,
-                onConfirm: async () => {
-                  try { await apiDeleteTrip(tripId); navigation.goBack(); }
-                  catch (err) { handleApiError(err); }
-                },
-              })}
-              style={{ alignSelf: 'flex-end', marginRight: 16, marginBottom: 4, marginTop: -2 }}
-              activeOpacity={0.7}>
-              <Text style={{ fontSize: 11, color: '#ef4444', fontWeight: '500' }}>Delete Trip</Text>
-            </TouchableOpacity>
           )}
 
           {/* ── Action Buttons ── */}

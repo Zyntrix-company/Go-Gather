@@ -10,7 +10,8 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image, Platform, ImageSourcePropType } from 'react-native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { MoreVertical } from 'lucide-react-native';
-import { PinIcon, CalendarIcon } from './Icons';
+import { PinIcon, CalendarIcon, PenIcon } from './Icons';
+import { CardMenu } from './Cards';
 import StackedAvatars from './StackedAvatars';
 import CachedImage from './CachedImage';
 
@@ -36,7 +37,12 @@ export interface DetailHeroCardProps {
   typeBadge?: string;
   /** Background color for the type badge pill */
   typeBadgeColor?: string;
+  /** Kebab menu actions. The kebab button shows only when at least one is given. */
   onEdit?: () => void;
+  editLabel?: string;
+  onArchive?: () => void;
+  archiveLabel?: string;
+  onDelete?: () => void;
   /** Destination photo (e.g. trip.bannerImageUrl) */
   imageUri?: string | null;
   /** Shown when imageUri is missing or fails to load */
@@ -97,10 +103,17 @@ export default function DetailHeroCard({
   typeBadge,
   typeBadgeColor = '#fef3c7',
   onEdit,
+  editLabel = 'Edit',
+  onArchive,
+  archiveLabel = 'Archive',
+  onDelete,
   imageUri,
   imageFallback,
 }: DetailHeroCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const hasMenu = !!(onEdit || onArchive || onDelete);
+  const closeThen = (fn?: () => void) => () => { setMenuOpen(false); fn?.(); };
   useEffect(() => { setImgFailed(false); }, [imageUri]);
 
   const expenseDisplay = (() => {
@@ -113,6 +126,7 @@ export default function DetailHeroCard({
   })();
 
   return (
+    <View style={[styles.wrapper, menuOpen && { zIndex: 100 }]}>
     <View style={styles.card}>
       <View style={styles.topRow}>
         {/* Left — square photo */}
@@ -146,17 +160,17 @@ export default function DetailHeroCard({
 
         {/* Right — kebab (edit) on top, days to go below */}
         <View style={styles.right}>
-          {onEdit ? (
+          {hasMenu ? (
             <TouchableOpacity
-              onPress={onEdit}
+              onPress={() => setMenuOpen(o => !o)}
               style={styles.kebabBtn}
               activeOpacity={0.7}
-              accessibilityLabel="Edit"
+              accessibilityLabel="More options"
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <MoreVertical size={16} color="#475569" strokeWidth={2.2} />
             </TouchableOpacity>
           ) : <View />}
-          <View style={styles.daysRow}>
+          <View style={styles.daysArea}>
             {statusOnly ? (
               <Text style={styles.statusPillText}>{dayLabel}</Text>
             ) : (
@@ -199,15 +213,29 @@ export default function DetailHeroCard({
         </View>
       </View>
     </View>
+    {menuOpen && (
+      <CardMenu
+        extraItems={onEdit ? [{ label: editLabel, onPress: closeThen(onEdit), icon: <PenIcon color="#64748b" size={15} /> }] : undefined}
+        archiveLabel={archiveLabel}
+        onArchive={onArchive ? closeThen(onArchive) : undefined}
+        onDelete={onDelete ? closeThen(onDelete) : undefined}
+        containerStyle={{ top: 50, right: 24 }}
+      />
+    )}
+    </View>
   );
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  card: {
+  wrapper: {
     marginHorizontal: 16,
     marginBottom: 6,
+    position: 'relative',
+    zIndex: 1,
+  },
+  card: {
     backgroundColor: '#fff',
     borderRadius: 22,
     borderWidth: 1,
@@ -271,16 +299,16 @@ const styles = StyleSheet.create({
   right: {
     alignItems: 'flex-end',
     justifyContent: 'space-between',
+    minWidth: 64,
   },
-  daysRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 5,
+  daysArea: {
+    alignItems: 'flex-end',
   },
   daysNumber: {
     fontSize: 26,
     fontWeight: '600',
     color: '#009788',
+    lineHeight: 30,
   },
   daysLabel: {
     fontSize: 11,
