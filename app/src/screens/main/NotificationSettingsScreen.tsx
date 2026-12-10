@@ -59,7 +59,7 @@ export default function NotificationSettingsScreen({ navigation }: any) {
               <View style={styles.row}>
                 <View style={styles.rowTextWrap}>
                   <Text style={styles.rowLabel}>Activity Reminders</Text>
-                  <Text style={styles.rowSub}>Get reminded before each scheduled activity</Text>
+                  <Text style={styles.rowSub}>Get notified before each activity</Text>
                 </View>
                 <Switch
                   value={Boolean(settings.lock_screen_reminders)}
@@ -75,7 +75,7 @@ export default function NotificationSettingsScreen({ navigation }: any) {
                 <View style={styles.rowTextWrap}>
                   <Text style={styles.rowLabel}>Quiet Hours</Text>
                   <Text style={styles.rowSub}>
-                    Pause non-urgent notifications overnight ({settings.quiet_start} – {settings.quiet_end})
+                    Pause notifications from {settings.quiet_start} to {settings.quiet_end} Hrs
                   </Text>
                 </View>
                 <Switch
@@ -160,11 +160,13 @@ const styles = StyleSheet.create({
   },
 
   digestContainer: {
-    paddingVertical: 14,
+    paddingTop: 2,
+    paddingBottom: 14,
     paddingHorizontal: 14,
-    gap: 12,
+    gap: 10,
   },
-  digestSub: { fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
+  // Same size/line height as the other sub titles (rowSub) so the left edge and rhythm match.
+  digestSub: { fontSize: 12, color: colors.textSecondary, lineHeight: 16 },
   pillRow:   { flexDirection: 'row', gap: 8 },
   pill: {
     flex: 1,
