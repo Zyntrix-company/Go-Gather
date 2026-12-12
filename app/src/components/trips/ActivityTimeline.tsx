@@ -117,9 +117,10 @@ const styles = StyleSheet.create({
   actDateLabel: { fontSize: 13, fontWeight: '600', color: '#0d9488' },
   actItemsWrap: { marginTop: 2, paddingBottom: 4 },
   actItemRow: { flexDirection: 'row', alignItems: 'center', marginLeft: 2, paddingVertical: 5, paddingLeft: 4, paddingRight: 4, borderWidth: 1, borderColor: 'transparent', borderRadius: 10, backgroundColor: 'transparent', gap: 8, marginBottom: 2 },
-  actItemLine: { fontSize: 12, fontWeight: '400', color: '#0f172a' },
+  // Same type as the home-card location text (13px / 16 / normal), in black.
+  actItemLine: { fontSize: 13, lineHeight: 16, fontWeight: '400', color: '#000000' },
   actTimeLabel: { minWidth: 44 },
   actItemTitle: { flex: 1 },
   actDetailWrap: { marginLeft: 2, paddingLeft: 56, paddingRight: 4, paddingBottom: 4 },
-  actDetailLine: { fontSize: 11, color: '#64748b', marginTop: 1 },
+  actDetailLine: { fontSize: 13, lineHeight: 16, fontWeight: '400', color: '#000000', marginTop: 1 },
 });

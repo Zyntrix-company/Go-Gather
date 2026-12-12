@@ -53,7 +53,7 @@ export interface DetailHeroCardProps {
 
 function MembersIcon() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
       <Path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8z" stroke="#009788" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="#009788" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
@@ -61,7 +61,7 @@ function MembersIcon() {
 }
 function DocsIcon() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
       <Path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="#009788" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M14 2v6h6" stroke="#009788" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
@@ -69,7 +69,7 @@ function DocsIcon() {
 }
 function PhotosIcon() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
       <Rect x={3} y={3} width={18} height={18} rx={2} stroke="#009788" strokeWidth={2} />
       <Circle cx={8.5} cy={8.5} r={1.5} fill="#009788" />
       <Path d="M21 15l-5-5L5 21" stroke="#009788" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
@@ -79,7 +79,7 @@ function PhotosIcon() {
 
 function WalletIcon() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
       <Path d="M20 7H5a2 2 0 010-4h13v4zM3 5v14a2 2 0 002 2h15a1 1 0 001-1V8a1 1 0 00-1-1" stroke="#009788" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       <Path d="M16.5 14.5h.01" stroke="#009788" strokeWidth={3} strokeLinecap="round" />
     </Svg>
@@ -148,12 +148,12 @@ export default function DetailHeroCard({
           <Text style={styles.name} numberOfLines={2}>{name}</Text>
           {!!location && (
             <View style={styles.infoRow}>
-              <PinIcon color="#0d9488" size={13} />
-              <Text style={styles.infoText} numberOfLines={2}>{location}</Text>
+              <PinIcon color="#0d9488" size={12} />
+              <Text style={[styles.infoText, styles.locationText]} numberOfLines={2}>{location}</Text>
             </View>
           )}
           <View style={styles.infoRow}>
-            <CalendarIcon color="#f97316" size={13} />
+            <CalendarIcon color="#f97316" size={12} />
             <Text style={styles.infoText} numberOfLines={1}>{dateLine}</Text>
           </View>
         </View>
@@ -167,7 +167,7 @@ export default function DetailHeroCard({
               activeOpacity={0.7}
               accessibilityLabel="More options"
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <MoreVertical size={16} color="#475569" strokeWidth={2.2} />
+              <MoreVertical size={12} color="#64748b" strokeWidth={1.6} />
             </TouchableOpacity>
           ) : <View />}
           <View style={styles.daysArea}>
@@ -194,7 +194,7 @@ export default function DetailHeroCard({
             avatars={memberAvatars}
             totalCount={memberCount}
             maxVisible={3}
-            size={24}
+            size={22}
             overlap={8}
             showCounter={false}
           />
@@ -219,7 +219,7 @@ export default function DetailHeroCard({
         archiveLabel={archiveLabel}
         onArchive={onArchive ? closeThen(onArchive) : undefined}
         onDelete={onDelete ? closeThen(onDelete) : undefined}
-        containerStyle={{ top: 50, right: 24 }}
+        containerStyle={{ top: 40, right: 18 }}
       />
     )}
     </View>
@@ -237,11 +237,11 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#fff',
-    borderRadius: 22,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: '#EEF2F7',
-    paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingHorizontal: 11,
+    paddingVertical: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
@@ -251,11 +251,11 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    gap: 10,
+    gap: 8,
   },
   img: {
-    width: 92,
-    height: 92,
+    width: 60,
+    height: 60,
     borderRadius: 12,
     flexShrink: 0,
   },
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
     minWidth: 0,
-    gap: 4,
+    gap: 3,
     justifyContent: 'center',
   },
   typeBadge: {
@@ -281,9 +281,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   name: {
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '500',
     color: '#009788',
+    lineHeight: 18,
     ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}),
   },
   infoRow: {
@@ -293,34 +294,40 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 12,
+    lineHeight: 15,
+    color: '#64748b',
+    ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}),
+  },
+  locationText: {
+    fontSize: 13,
+    lineHeight: 16,
   },
   right: {
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    minWidth: 64,
+    minWidth: 56,
   },
   daysArea: {
     alignItems: 'flex-end',
   },
   daysNumber: {
-    fontSize: 26,
+    fontSize: 18,
     fontWeight: '600',
     color: '#009788',
-    lineHeight: 30,
+    lineHeight: 22,
   },
   daysLabel: {
-    fontSize: 11,
-    color: '#64748b',
-    fontWeight: '700',
-    letterSpacing: 0.4,
+    fontSize: 10,
+    color: '#94a3b8',
+    fontWeight: '600',
+    letterSpacing: 0.2,
   },
   kebabBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#EEF0F8',
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#f1f5f9',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -333,8 +340,8 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: '#EEF2F7',
-    marginTop: 12,
-    marginBottom: 10,
+    marginTop: 10,
+    marginBottom: 8,
   },
   statsRow: {
     flexDirection: 'row',
@@ -357,7 +364,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E2E8F0',
   },
   statTxt: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '600',
     color: '#0f172a',
   },
