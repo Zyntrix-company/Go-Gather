@@ -17,6 +17,7 @@ import SweeFab from '../../components/details/SweeFab';
 import DateChangeDialog, { type DateChangeDialogPlan } from '../../components/trips/DateChangeDialog';
 import { openSweeChat } from '../../utils/openSweeChat';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import ActivityTimeline, { type TimelineDay } from '../../components/trips/ActivityTimeline';
 import { pick as pickDocument, types as docTypes, keepLocalCopy, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import { WebView } from 'react-native-webview';
 // DocumentPicker loaded dynamically to avoid crash if native module not yet linked
@@ -439,54 +440,21 @@ function ActivityGroupsList({
   onActivityPress: (act: Activity) => void;
   collapseKeyPrefix?: string;
 }) {
-  const entries = useMemo(() => groupActivitiesByDate(activities), [activities]);
-
-  return (
-    <View>
-      {entries.map(([dateKey, acts], index) => {
-        const collapseKey = `${collapseKeyPrefix}${dateKey}`;
-        const isCollapsed = collapsedDates.has(collapseKey);
-        const isLast = index === entries.length - 1;
-        // Main dot sits on the date row; each activity row carries its own small dot on the
-        // same rail axis, so dots always match activities 1:1 (the last date included).
-        return (
-          <View key={collapseKey} style={!isLast && { paddingBottom: 8 }}>
-            <View style={styles.timelineRow}>
-              <View style={styles.timelineRail}>
-                <View style={styles.timelineDot} />
-              </View>
-              <TouchableOpacity style={[styles.timelineContent, styles.actDateRow]} onPress={() => onToggleDate(collapseKey)} activeOpacity={0.7}>
-                <Text style={styles.actDateLabel}>
-                  {formatActivityDate(dateKey === '__nodate__' ? '' : dateKey)}
-                </Text>
-                {isCollapsed ? <ChevDown color="#0d9488" /> : <ChevUp color="#0d9488" />}
-              </TouchableOpacity>
-            </View>
-            {!isCollapsed && (
-              <View style={styles.actItemsWrap}>
-                {acts.map((act, idx) => (
-                  <View key={act.id} style={styles.timelineRow}>
-                    <View style={styles.timelineRail}>
-                      <View style={styles.timelineConnectorDot} />
-                    </View>
-                    <TouchableOpacity
-                      style={[styles.timelineContent, styles.actItemRow, idx === acts.length - 1 && { marginBottom: 0 }]}
-                      onPress={() => onActivityPress(act)}
-                      activeOpacity={0.7}>
-                      <Text style={[styles.actItemLine, styles.actTimeLabel]}>
-                        {act.hour ? `${String(act.hour).padStart(2, '0')}:${(act.minute || '00').padStart(2, '0')}` : '     '}
-                      </Text>
-                      <Text style={[styles.actItemLine, styles.actItemTitle]} numberOfLines={1}>{act.title}</Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-        );
-      })}
-    </View>
+  // The timeline itself is shared with Swee's itinerary messages (ActivityTimeline).
+  const days = useMemo<TimelineDay[]>(
+    () => groupActivitiesByDate(activities).map(([dateKey, acts]) => ({
+      key: `${collapseKeyPrefix}${dateKey}`,
+      label: formatActivityDate(dateKey === '__nodate__' ? '' : dateKey),
+      items: acts.map((act) => ({
+        id: act.id,
+        time: act.hour ? `${String(act.hour).padStart(2, '0')}:${(act.minute || '00').padStart(2, '0')}` : '',
+        title: act.title,
+        onPress: () => onActivityPress(act),
+      })),
+    })),
+    [activities, collapseKeyPrefix, onActivityPress],
   );
+  return <ActivityTimeline days={days} collapsed={collapsedDates} onToggleDay={onToggleDate} />;
 }
 
 function ActionIcon({ path, color }: { path: string; color: string }) {
@@ -4227,19 +4195,6 @@ const styles = StyleSheet.create({
   activitiesLoading: { paddingVertical: 28, alignItems: 'center', justifyContent: 'center' },
   activitiesEmpty: { fontSize: 12, color: '#94a3b8', textAlign: 'center', paddingVertical: 12 },
 
-  timelineRow: { flexDirection: 'row', alignItems: 'center' },
-  timelineRail: { width: 16, alignItems: 'center', justifyContent: 'center' },
-  timelineDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#0d9488' },
-  timelineConnectorDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: '#0d9488' },
-  timelineContent: { flex: 1 },
-
-  actDateRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 4, marginBottom: 2 },
-  actDateLabel: { fontSize: 13, fontWeight: '600', color: '#0d9488' },
-  actItemsWrap: { marginTop: 2, paddingBottom: 4 },
-  actItemRow: { flexDirection: 'row', alignItems: 'center', marginLeft: 2, paddingVertical: 5, paddingLeft: 4, paddingRight: 4, borderWidth: 1, borderColor: 'transparent', borderRadius: 10, backgroundColor: 'transparent', gap: 8, marginBottom: 2 },
-  actItemLine: { fontSize: 12, fontWeight: '400', color: '#0f172a' },
-  actTimeLabel: { minWidth: 44 },
-  actItemTitle: { flex: 1 },
   doneBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: '#f0fdfa', marginLeft: 8 },
   doneTxt: { fontSize: 12, color: '#0d9488', fontWeight: '500' },
   trashBtn: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },

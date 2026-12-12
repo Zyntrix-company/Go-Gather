@@ -29,6 +29,8 @@ import {
 } from '@react-native-documents/picker';
 import AppScreenLayout, { TAB_BAR_BASE_HEIGHT } from '../../components/common/AppScreenLayout';
 import MarkdownText from '../../components/common/MarkdownText';
+import ActivityTimeline from '../../components/trips/ActivityTimeline';
+import { parseItineraryText } from '../../utils/parseItineraryText';
 import SweeIcon from '../../components/common/SweeIcon';
 import { TripPlanForm, EventPlanForm } from '../../components/chat/SweePlanForm';
 import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
@@ -683,6 +685,15 @@ export default function ChatDetailScreen({ route, navigation }: any) {
   }, [pushAttachment]);
 
   // ─── Voice input (speech-to-text into the composer) ───
+  const [collapsedItineraryDays, setCollapsedItineraryDays] = useState<Set<string>>(new Set());
+  const toggleItineraryDay = useCallback((key: string) => {
+    setCollapsedItineraryDays((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  }, []);
+
   const [isListening, setIsListening] = useState(false);
   const voiceBaseText = useRef('');
   const voiceMaxLen = useRef(sweeMessageMax);
@@ -866,6 +877,8 @@ export default function ChatDetailScreen({ route, navigation }: any) {
     }
 
     const hasTable = !isUser && /\|.+\|/.test(item.text);
+    // A finished itinerary preview is drawn as the same timeline Trip Detail uses.
+    const itinerary = !isUser && !item.streaming ? parseItineraryText(item.text) : null;
 
     const showConfirmChips = !isUser && !item.streaming && item.pendingAction?.readyToCreate === true;
     const showIdentifyChips = !isUser && !item.streaming && item.pendingAction?.intent === 'identify_update';
@@ -904,11 +917,25 @@ export default function ChatDetailScreen({ route, navigation }: any) {
           {isUser ? (
             item.text ? <Text style={textStyle}>{item.text}</Text> : null
           ) : (
-            <MarkdownText
-              text={item.text}
-              streaming={item.streaming}
-              baseStyle={textStyle}
-            />
+            itinerary ? (
+              <>
+                {!!itinerary.before && <MarkdownText text={itinerary.before} baseStyle={textStyle} />}
+                <View style={styles.itineraryWrap}>
+                  <ActivityTimeline
+                    days={itinerary.days.map((d) => ({ ...d, key: `${item.id}:${d.key}` }))}
+                    collapsed={collapsedItineraryDays}
+                    onToggleDay={toggleItineraryDay}
+                  />
+                </View>
+                {!!itinerary.after && <MarkdownText text={itinerary.after} baseStyle={textStyle} />}
+              </>
+            ) : (
+              <MarkdownText
+                text={item.text}
+                streaming={item.streaming}
+                baseStyle={textStyle}
+              />
+            )
           )}
           {!item.streaming && (
             <Text style={[styles.msgTime, isUser && styles.msgTimeUser]}>{item.time}</Text>
@@ -1397,6 +1424,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 10,
     gap: 10,
   },
+  itineraryWrap: { marginVertical: 8 },
   micBtn: {
     width: 44, height: 44, borderRadius: 22,
     backgroundColor: colors.bubbleSwee, borderWidth: 1.5, borderColor: colors.bubbleSweeBorder,
