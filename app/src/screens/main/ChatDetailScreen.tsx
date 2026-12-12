@@ -9,13 +9,17 @@ import {
   ScrollView,
   ActivityIndicator,
   Animated,
+  PermissionsAndroid,
+  Platform,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
+import Voice from '@react-native-voice/voice';
 import Modal from '../../components/common/StackedModal';
 import { useFocusEffect } from '@react-navigation/native';
 import { useChromeInsets } from '../../components/common/ChromeSafeAreaView';
 import Svg, { Path } from 'react-native-svg';
-import { Image as ImageIcon, FileText } from 'lucide-react-native';
-import { launchImageLibrary } from 'react-native-image-picker';
+import { Image as ImageIcon, FileText, Camera as CameraIcon } from 'lucide-react-native';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import {
   pick as pickDocument,
   types as docTypes,
@@ -74,19 +78,37 @@ type LocalAttachment = ChatAttachment & { id: string; kind: 'image' | 'file' };
 const MAX_CHAT_ATTACHMENTS = 4;
 
 /** Read a local file URI into base64 (no data: prefix). */
-async function fileUriToBase64(uri: string): Promise<string> {
-  const res = await fetch(uri);
-  const blob = await res.blob();
+function fileUriToBase64(uri: string): Promise<string> {
   return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('read failed'));
-    reader.onloadend = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      resolve(result.includes(',') ? result.split(',')[1] : result);
+    const xhr = new XMLHttpRequest();
+    xhr.onerror = () => reject(new Error('Could not read the file'));
+    xhr.onload = () => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read the file'));
+      reader.onloadend = () => {
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        resolve(result.includes(',') ? result.split(',')[1] : result);
+      };
+      reader.readAsDataURL(xhr.response);
     };
-    reader.readAsDataURL(blob);
+    xhr.responseType = 'blob';
+    xhr.open('GET', uri);
+    xhr.send();
   });
 }
+
+const MAX_ATTACHMENT_BYTES = 12 * 1024 * 1024;
+const MIME_BY_EXT: Record<string, string> = {
+  pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', txt: 'text/plain',
+};
+/** The picker's reported type can be null/generic; fall back to the extension. */
+function resolveMime(type: string | null | undefined, name: string): string {
+  if (type && /^(image\/(png|jpe?g|webp|heic|heif)|application\/pdf|text\/plain)$/i.test(type)) return type;
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  return MIME_BY_EXT[ext] ?? type ?? 'application/pdf';
+}
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 // ─── Welcome message variants (picked randomly, typed on screen open) ───────
 
@@ -212,6 +234,13 @@ const SendIcon = () => (
 const AttachIcon = () => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
     <Path d="M12 5v14M5 12h14" stroke="#0d9488" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+const MicIcon = ({ active }: { active?: boolean }) => (
+  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+    <Path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" stroke={active ? '#fff' : '#0d9488'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8" stroke={active ? '#fff' : '#0d9488'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
@@ -587,62 +616,130 @@ export default function ChatDetailScreen({ route, navigation }: any) {
     );
   }, [conversationId, tripContext, updateConversationInStore, prependConversationInStore]);
 
-  const addImageAttachment = useCallback(async () => {
-    setShowAttachMenu(false);
-    try {
-      const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1, includeBase64: true });
-      const asset = result.assets?.[0];
-      if (!asset?.base64) return;
-      setAttachments((prev) =>
-        prev.length >= MAX_CHAT_ATTACHMENTS
-          ? prev
-          : [...prev, {
-              id: `att_${Date.now()}`,
-              name: asset.fileName || 'photo.jpg',
-              mimeType: asset.type || 'image/jpeg',
-              data: asset.base64!,
-              kind: 'image',
-            }],
-      );
-    } catch {
-      // cancelled / failed — no-op
-    }
+  const pushAttachment = useCallback((att: Omit<LocalAttachment, 'id'>) => {
+    setAttachments((prev) =>
+      prev.length >= MAX_CHAT_ATTACHMENTS ? prev : [...prev, { ...att, id: `att_${Date.now()}_${prev.length}` }],
+    );
   }, []);
 
+  const addImageAttachment = useCallback(async () => {
+    setShowAttachMenu(false);
+    await wait(350); // let the sheet finish closing before opening the system UI
+    try {
+      const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1, includeBase64: true, maxWidth: 2000, maxHeight: 2000, quality: 0.8 });
+      if (result.errorCode) throw new Error(result.errorMessage || 'Could not open your photos');
+      const asset = result.assets?.[0];
+      if (!asset?.base64) return;
+      pushAttachment({ name: asset.fileName || 'photo.jpg', mimeType: asset.type || 'image/jpeg', data: asset.base64, kind: 'image' });
+    } catch (err: any) {
+      Toast.show({ type: 'error', text1: 'Could not add photo', text2: err?.message });
+    }
+  }, [pushAttachment]);
+
+  const addCameraAttachment = useCallback(async () => {
+    setShowAttachMenu(false);
+    await wait(350);
+    try {
+      const result = await launchCamera({ mediaType: 'photo', includeBase64: true, saveToPhotos: false, maxWidth: 2000, maxHeight: 2000, quality: 0.8 });
+      if (result.didCancel) return;
+      if (result.errorCode) {
+        throw new Error(result.errorCode === 'permission' ? 'Allow camera access in Settings to take a photo.' : result.errorMessage || 'Could not open the camera');
+      }
+      const asset = result.assets?.[0];
+      if (!asset?.base64) return;
+      pushAttachment({ name: asset.fileName || `camera_${Date.now()}.jpg`, mimeType: asset.type || 'image/jpeg', data: asset.base64, kind: 'image' });
+    } catch (err: any) {
+      Toast.show({ type: 'error', text1: 'Could not take photo', text2: err?.message });
+    }
+  }, [pushAttachment]);
+
+  const docPickInFlight = useRef(false);
   const addDocumentAttachment = useCallback(async () => {
     setShowAttachMenu(false);
+    if (docPickInFlight.current) return;
+    docPickInFlight.current = true;
     try {
+      await wait(350); // opening the picker while the sheet is still dismissing fails silently
       const [picked] = await pickDocument({ type: [docTypes.pdf, docTypes.images, docTypes.plainText] });
       if (!picked?.uri) return;
-      const [localCopy] = await keepLocalCopy({
-        files: [{ uri: picked.uri, fileName: picked.name ?? `file_${Date.now()}` }],
-        destination: 'cachesDirectory',
-      });
-      const uri = localCopy.status === 'success' ? localCopy.localUri : picked.uri;
+      const name = picked.name || `document_${Date.now()}`;
+      let uri = picked.uri;
+      try {
+        const [localCopy] = await keepLocalCopy({ files: [{ uri: picked.uri, fileName: name }], destination: 'cachesDirectory' });
+        if (localCopy.status === 'success') uri = localCopy.localUri;
+      } catch {
+        // fall back to reading the picked URI directly
+      }
       const base64 = await fileUriToBase64(uri);
-      if (!base64) return;
-      setAttachments((prev) =>
-        prev.length >= MAX_CHAT_ATTACHMENTS
-          ? prev
-          : [...prev, {
-              id: `att_${Date.now()}`,
-              name: picked.name || 'document',
-              mimeType: picked.type || 'application/pdf',
-              data: base64,
-              kind: 'file',
-            }],
-      );
+      if (!base64) throw new Error('The file looks empty.');
+      if ((base64.length * 3) / 4 > MAX_ATTACHMENT_BYTES) throw new Error('That file is too large (max 12 MB).');
+      pushAttachment({ name, mimeType: resolveMime(picked.type, name), data: base64, kind: 'file' });
     } catch (err: any) {
-      if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) return;
-      // other errors — silently ignore, user can retry
+      if (isErrorWithCode(err) && (err.code === errorCodes.OPERATION_CANCELED || err.code === errorCodes.IN_PROGRESS)) return;
+      Toast.show({ type: 'error', text1: 'Could not add document', text2: err?.message || 'Please try again.' });
+    } finally {
+      docPickInFlight.current = false;
     }
+  }, [pushAttachment]);
+
+  // ─── Voice input (speech-to-text into the composer) ───
+  const [isListening, setIsListening] = useState(false);
+  const voiceBaseText = useRef('');
+  const voiceMaxLen = useRef(sweeMessageMax);
+  voiceMaxLen.current = sweeMessageMax;
+
+  useEffect(() => {
+    Voice.onSpeechStart = () => setIsListening(true);
+    Voice.onSpeechEnd = () => setIsListening(false);
+    Voice.onSpeechError = (e: any) => {
+      setIsListening(false);
+      // Android reports "7/No match" in message (no code); iOS gives a numeric code.
+      const message = String(e?.error?.message ?? '');
+      const code = String(e?.error?.code ?? message.split('/')[0]);
+      // Benign outcomes: cancelled (5), no speech (6), no match (7), iOS no-speech/cancelled (1110, 301, 216, 203).
+      const benign = ['5', '6', '7', '1110', '301', '216', '203', '1101'];
+      if (!benign.includes(code) && message) {
+        Toast.show({ type: 'error', text1: 'Voice input unavailable', text2: 'Check your connection and microphone, then try again.' });
+      }
+    };
+    Voice.onSpeechResults = (e: any) => {
+      const heard: string = e?.value?.[0] ?? '';
+      if (!heard) return;
+      const base = voiceBaseText.current;
+      setInputText(((base ? `${base} ` : '') + heard).slice(0, voiceMaxLen.current));
+    };
+    return () => {
+      Voice.destroy().then(Voice.removeAllListeners).catch(() => {});
+    };
   }, []);
+
+  const toggleVoice = useCallback(async () => {
+    try {
+      if (isListening) {
+        await Voice.stop();
+        return;
+      }
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          Toast.show({ type: 'error', text1: 'Microphone blocked', text2: 'Allow microphone access in Settings to talk to Swee.' });
+          return;
+        }
+      }
+      voiceBaseText.current = inputText.trim();
+      await Voice.start('en-US');
+    } catch {
+      setIsListening(false);
+      Toast.show({ type: 'error', text1: 'Voice input unavailable', text2: 'Speech recognition is not available on this device.' });
+    }
+  }, [isListening, inputText]);
 
   const removeAttachment = useCallback((id: string) => {
     setAttachments((prev) => prev.filter((a) => a.id !== id));
   }, []);
 
   const sendMessage = useCallback((overrideText?: unknown) => {
+    Voice.stop().catch(() => {});
     const resolvedText = typeof overrideText === 'string' ? overrideText : inputText;
     const text = resolvedText.trim();
     const outgoing = attachments;
@@ -1028,6 +1125,15 @@ export default function ChatDetailScreen({ route, navigation }: any) {
             editable={!isTyping && !isWelcomeTyping}
           />
           <TouchableOpacity
+            style={[styles.micBtn, isListening && styles.micBtnActive]}
+            onPress={toggleVoice}
+            disabled={isTyping || isWelcomeTyping || isExecuting}
+            activeOpacity={0.7}
+            accessibilityLabel={isListening ? 'Stop voice input' : 'Start voice input'}
+          >
+            <MicIcon active={isListening} />
+          </TouchableOpacity>
+          <TouchableOpacity
             style={[styles.sendBtn, ((!inputText.trim() && attachments.length === 0) || isTyping || isWelcomeTyping || isExecuting) && styles.sendBtnDisabled]}
             onPress={sendMessage}
             disabled={(!inputText.trim() && attachments.length === 0) || isTyping || isWelcomeTyping || isExecuting}
@@ -1177,6 +1283,15 @@ export default function ChatDetailScreen({ route, navigation }: any) {
                 <Text style={styles.attachOptionDesc}>Pick an image from your gallery</Text>
               </View>
             </TouchableOpacity>
+            <TouchableOpacity style={styles.attachOption} onPress={addCameraAttachment} activeOpacity={0.8}>
+              <View style={styles.attachOptionIconWrap}>
+                <CameraIcon size={22} color="#0d9488" />
+              </View>
+              <View style={styles.attachOptionInfo}>
+                <Text style={styles.attachOptionTitle}>Camera</Text>
+                <Text style={styles.attachOptionDesc}>Take a photo now</Text>
+              </View>
+            </TouchableOpacity>
             <TouchableOpacity style={styles.attachOption} onPress={addDocumentAttachment} activeOpacity={0.8}>
               <View style={styles.attachOptionIconWrap}>
                 <FileText size={22} color="#0d9488" />
@@ -1282,6 +1397,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 10,
     gap: 10,
   },
+  micBtn: {
+    width: 44, height: 44, borderRadius: 22,
+    backgroundColor: colors.bubbleSwee, borderWidth: 1.5, borderColor: colors.bubbleSweeBorder,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  micBtnActive: { backgroundColor: '#ef4444', borderColor: '#ef4444' },
   attachBtn: {
     width: 44, height: 44, borderRadius: 22,
     backgroundColor: colors.bubbleSwee, borderWidth: 1.5, borderColor: colors.bubbleSweeBorder,

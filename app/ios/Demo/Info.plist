@@ -47,7 +47,9 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>GatherGo saves photos you download from a trip or event back to your photo library.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>GatherGo uses your microphone to record audio when you capture a video for a trip or event.</string>
+	<string>GatherGo uses your microphone to record audio when you capture a video, and to let you talk to Swee.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>GatherGo uses speech recognition to turn your voice into a message for Swee.</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
