@@ -738,10 +738,19 @@ export default function ChatDetailScreen({ route, navigation }: any) {
         }
       }
       voiceBaseText.current = inputText.trim();
-      await Voice.start('en-US');
-    } catch {
+      try {
+        await Voice.start('en-US');
+      } catch (firstErr) {
+        // Samsung phones often have no default recognition service picked, so the plain
+        // start fails. Ask for Google's recognizer explicitly before giving up.
+        if (Platform.OS !== 'android') throw firstErr;
+        await Voice.start('en-US', { RECOGNIZER_ENGINE: 'GOOGLE', EXTRA_PARTIAL_RESULTS: true } as any);
+      }
+    } catch (err: any) {
       setIsListening(false);
-      Toast.show({ type: 'error', text1: 'Voice input unavailable', text2: 'Speech recognition is not available on this device.' });
+      console.warn('[voice] start failed', err);
+      const detail = String(err?.message ?? err?.error?.message ?? '').slice(0, 80);
+      Toast.show({ type: 'error', text1: 'Voice input unavailable', text2: detail || 'Speech recognition is not available on this device.' });
     }
   }, [isListening, inputText]);
 

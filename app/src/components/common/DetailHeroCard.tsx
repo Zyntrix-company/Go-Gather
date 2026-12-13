@@ -6,8 +6,8 @@
  *   - Days counter + edit pencil button (right column)
  *   - Divider, then stats row: members | docs | photos | expenses
  */
-import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Image, Platform, ImageSourcePropType } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Image, Platform, Modal, Pressable, Dimensions, ImageSourcePropType } from 'react-native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { MoreVertical } from 'lucide-react-native';
 import { PinIcon, CalendarIcon, PenIcon } from './Icons';
@@ -112,6 +112,8 @@ export default function DetailHeroCard({
 }: DetailHeroCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState({ top: 0, right: 16 });
+  const kebabRef = useRef<View>(null);
   const hasMenu = !!(onEdit || onArchive || onDelete);
   const closeThen = (fn?: () => void) => () => { setMenuOpen(false); fn?.(); };
   useEffect(() => { setImgFailed(false); }, [imageUri]);
@@ -162,7 +164,15 @@ export default function DetailHeroCard({
         <View style={styles.right}>
           {hasMenu ? (
             <TouchableOpacity
-              onPress={() => setMenuOpen(o => !o)}
+              ref={kebabRef}
+              onPress={() => {
+                // Measure the button so the menu can open right under it in a full-screen
+                // overlay, which lets a tap anywhere else close it.
+                kebabRef.current?.measureInWindow((x, y, w, h) => {
+                  setMenuPos({ top: y + h + 4, right: Math.max(8, Dimensions.get('window').width - (x + w)) });
+                  setMenuOpen(true);
+                });
+              }}
               style={styles.kebabBtn}
               activeOpacity={0.7}
               accessibilityLabel="More options"
@@ -213,15 +223,17 @@ export default function DetailHeroCard({
         </View>
       </View>
     </View>
-    {menuOpen && (
-      <CardMenu
-        extraItems={onEdit ? [{ label: editLabel, onPress: closeThen(onEdit), icon: <PenIcon color="#64748b" size={15} /> }] : undefined}
-        archiveLabel={archiveLabel}
-        onArchive={onArchive ? closeThen(onArchive) : undefined}
-        onDelete={onDelete ? closeThen(onDelete) : undefined}
-        containerStyle={{ top: 40, right: 18 }}
-      />
-    )}
+    <Modal visible={menuOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuOpen(false)}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)}>
+        <CardMenu
+          extraItems={onEdit ? [{ label: editLabel, onPress: closeThen(onEdit), icon: <PenIcon color="#64748b" size={15} /> }] : undefined}
+          archiveLabel={archiveLabel}
+          onArchive={onArchive ? closeThen(onArchive) : undefined}
+          onDelete={onDelete ? closeThen(onDelete) : undefined}
+          containerStyle={{ top: menuPos.top, right: menuPos.right }}
+        />
+      </Pressable>
+    </Modal>
     </View>
   );
 }
