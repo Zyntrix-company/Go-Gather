@@ -2344,17 +2344,12 @@ export default function TripDetailScreen({ route, navigation }: any) {
             editLabel="Edit Trip"
             archiveLabel="Archive Trip"
             onArchive={confirmArchiveTrip}
-            onDelete={confirmDeleteTrip}
+            onDelete={role === 'admin' ? confirmDeleteTrip : undefined}
             imageUri={trip?.bannerImageUrl}
           />
           {trip?.source === 'admin' && (
             <Text style={{ marginHorizontal: 16, marginTop: -6, marginBottom: 4, fontSize: 12, fontWeight: '600', color: '#0d9488' }}>
               Hosted by GatherGo
-            </Text>
-          )}
-          {tripDetailReady && role !== 'admin' && (
-            <Text style={{ marginHorizontal: 16, marginBottom: 6, fontSize: 12, color: '#64748b' }}>
-              Only the trip host can change the dates.
             </Text>
           )}
 

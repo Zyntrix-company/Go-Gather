@@ -35,9 +35,15 @@ function toItem(dayKey: string, idx: number, time: string, body: string) {
   return { id: `${dayKey}_${idx}`, time: time.padStart(5, '0'), title, detail };
 }
 
-export function parseItineraryText(text: string): ParsedItinerary | null {
+/**
+ * `streaming: true` is for a message that is still being written. Its last line may be cut off
+ * mid-token ("- 09:0"), so that line is held back until its newline arrives. That lets the
+ * timeline be drawn live as tokens come in, without half-typed rows flickering in.
+ */
+export function parseItineraryText(text: string, opts?: { streaming?: boolean }): ParsedItinerary | null {
   if (!text || !text.includes('**')) return null;
   const lines = text.split('\n');
+  if (opts?.streaming && !text.endsWith('\n')) lines.pop();
 
   const days: TimelineDay[] = [];
   let first = -1;

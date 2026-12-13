@@ -239,11 +239,21 @@ const AttachIcon = () => (
   </Svg>
 );
 
-const MicIcon = ({ active }: { active?: boolean }) => (
+const MicIcon = () => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-    <Path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" stroke={active ? '#fff' : '#0d9488'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-    <Path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8" stroke={active ? '#fff' : '#0d9488'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" stroke="#0d9488" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8" stroke="#0d9488" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
+);
+
+// While dictating, the text box is replaced by a row of dots that rise and fall with the voice.
+const VOICE_DOTS = 32;
+const VoiceWave = ({ levels }: { levels: number[] }) => (
+  <View style={styles.voiceBar}>
+    {levels.map((l, i) => (
+      <View key={i} style={[styles.voiceDot, { height: 4 + l * 20, opacity: 0.4 + l * 0.6 }]} />
+    ))}
+  </View>
 );
 
 const CloseIcon = ({ size = 20 }: { size?: number }) => (
@@ -695,13 +705,19 @@ export default function ChatDetailScreen({ route, navigation }: any) {
   }, []);
 
   const [isListening, setIsListening] = useState(false);
+  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => new Array(VOICE_DOTS).fill(0));
   const voiceBaseText = useRef('');
   const voiceMaxLen = useRef(sweeMessageMax);
   voiceMaxLen.current = sweeMessageMax;
 
   useEffect(() => {
-    Voice.onSpeechStart = () => setIsListening(true);
+    Voice.onSpeechStart = () => { setVoiceLevels(new Array(VOICE_DOTS).fill(0)); setIsListening(true); };
     Voice.onSpeechEnd = () => setIsListening(false);
+    Voice.onSpeechVolumeChanged = (e: any) => {
+      // Android reports roughly -2..10; scale to 0..1 and scroll it through the dots.
+      const level = Math.max(0, Math.min(1, ((e?.value ?? 0) + 2) / 12));
+      setVoiceLevels((prev) => [...prev.slice(1), level]);
+    };
     Voice.onSpeechError = (e: any) => {
       setIsListening(false);
       // Android reports "7/No match" in message (no code); iOS gives a numeric code.
@@ -738,10 +754,19 @@ export default function ChatDetailScreen({ route, navigation }: any) {
         }
       }
       voiceBaseText.current = inputText.trim();
-      await Voice.start('en-US');
-    } catch {
+      try {
+        await Voice.start('en-US');
+      } catch (firstErr) {
+        // Samsung phones often have no default recognition service picked, so the plain
+        // start fails. Ask for Google's recognizer explicitly before giving up.
+        if (Platform.OS !== 'android') throw firstErr;
+        await Voice.start('en-US', { RECOGNIZER_ENGINE: 'GOOGLE', EXTRA_PARTIAL_RESULTS: true } as any);
+      }
+    } catch (err: any) {
       setIsListening(false);
-      Toast.show({ type: 'error', text1: 'Voice input unavailable', text2: 'Speech recognition is not available on this device.' });
+      console.warn('[voice] start failed', err);
+      const detail = String(err?.message ?? err?.error?.message ?? '').slice(0, 80);
+      Toast.show({ type: 'error', text1: 'Voice input unavailable', text2: detail || 'Speech recognition is not available on this device.' });
     }
   }, [isListening, inputText]);
 
@@ -877,8 +902,9 @@ export default function ChatDetailScreen({ route, navigation }: any) {
     }
 
     const hasTable = !isUser && /\|.+\|/.test(item.text);
-    // A finished itinerary preview is drawn as the same timeline Trip Detail uses.
-    const itinerary = !isUser && !item.streaming ? parseItineraryText(item.text) : null;
+    // An itinerary preview is drawn as the same timeline Trip Detail uses — live while it
+    // streams in, so the view doesn't swap from raw text to a timeline when it finishes.
+    const itinerary = !isUser ? parseItineraryText(item.text, { streaming: item.streaming }) : null;
 
     const showConfirmChips = !isUser && !item.streaming && item.pendingAction?.readyToCreate === true;
     const showIdentifyChips = !isUser && !item.streaming && item.pendingAction?.intent === 'identify_update';
@@ -1140,26 +1166,33 @@ export default function ChatDetailScreen({ route, navigation }: any) {
           >
             <AttachIcon />
           </TouchableOpacity>
-          <TextInput
-            style={styles.input}
-            placeholder="Ask Swee anything..."
-            placeholderTextColor="#94a3b8"
-            value={inputText}
-            onChangeText={setInputText}
-            multiline
-            maxLength={sweeMessageMax}
-            selectionColor="#0d9488"
-            editable={!isTyping && !isWelcomeTyping}
-          />
-          <TouchableOpacity
-            style={[styles.micBtn, isListening && styles.micBtnActive]}
-            onPress={toggleVoice}
-            disabled={isTyping || isWelcomeTyping || isExecuting}
-            activeOpacity={0.7}
-            accessibilityLabel={isListening ? 'Stop voice input' : 'Start voice input'}
-          >
-            <MicIcon active={isListening} />
-          </TouchableOpacity>
+          <View style={styles.inputField}>
+            {isListening ? (
+              <VoiceWave levels={voiceLevels} />
+            ) : (
+              <TextInput
+                style={styles.input}
+                placeholder="Ask Swee anything..."
+                placeholderTextColor="#94a3b8"
+                value={inputText}
+                onChangeText={setInputText}
+                multiline
+                maxLength={sweeMessageMax}
+                selectionColor="#0d9488"
+                editable={!isTyping && !isWelcomeTyping}
+              />
+            )}
+            <TouchableOpacity
+              style={styles.micBtn}
+              onPress={toggleVoice}
+              disabled={isTyping || isWelcomeTyping || isExecuting}
+              activeOpacity={0.6}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel={isListening ? 'Stop voice input' : 'Start voice input'}
+            >
+              <MicIcon />
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity
             style={[styles.sendBtn, ((!inputText.trim() && attachments.length === 0) || isTyping || isWelcomeTyping || isExecuting) && styles.sendBtnDisabled]}
             onPress={sendMessage}
@@ -1426,11 +1459,15 @@ const styles = StyleSheet.create({
   },
   itineraryWrap: { marginVertical: 8 },
   micBtn: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: colors.bubbleSwee, borderWidth: 1.5, borderColor: colors.bubbleSweeBorder,
+    width: 36, height: 38,
     alignItems: 'center', justifyContent: 'center',
   },
-  micBtnActive: { backgroundColor: '#ef4444', borderColor: '#ef4444' },
+  voiceBar: {
+    flex: 1, height: 38,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingLeft: 16, paddingRight: 6,
+  },
+  voiceDot: { width: 3, borderRadius: 2, backgroundColor: '#0d9488' },
   attachBtn: {
     width: 44, height: 44, borderRadius: 22,
     backgroundColor: colors.bubbleSwee, borderWidth: 1.5, borderColor: colors.bubbleSweeBorder,
@@ -1481,10 +1518,14 @@ const styles = StyleSheet.create({
   attachOptionInfo: { flex: 1 },
   attachOptionTitle: { fontSize: 15, fontWeight: '600', color: '#0f172a' },
   attachOptionDesc: { fontSize: 12, color: '#94a3b8', marginTop: 2 },
-  input: {
-    flex: 1, backgroundColor: '#f8fafc',
+  inputField: {
+    flex: 1, flexDirection: 'row', alignItems: 'flex-end',
+    backgroundColor: '#f8fafc',
     borderWidth: 1.5, borderColor: '#e2e8f0', borderRadius: 22,
-    paddingHorizontal: 16, paddingVertical: 10,
+    minHeight: 44, paddingRight: 6,
+  },
+  input: {
+    flex: 1, paddingLeft: 16, paddingRight: 4, paddingVertical: 10,
     fontSize: 14, color: '#0f172a', maxHeight: 100,
   },
   sendBtn: {

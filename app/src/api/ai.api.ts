@@ -1,5 +1,6 @@
 import client from './client';
-import { animateTextStream } from '../utils/animateTextStream';
+import { animateTextStream, animateLinesStream } from '../utils/animateTextStream';
+import { parseItineraryText } from '../utils/parseItineraryText';
 
 export type ConversationMessage = {
   role: 'user' | 'assistant';
@@ -205,7 +206,14 @@ export function sendMessageStream(
         return;
       }
 
-      cancelAnim = animateTextStream(
+      // Itineraries are drawn as a timeline, so reveal them a line at a time (smooth) rather
+      // than a character at a time (which makes the timeline stutter and jump a day at once).
+      const isItinerary = !!parseItineraryText(reply);
+      const animate = isItinerary
+        ? (text: string, cb: (partial: string, done: boolean) => void) => animateLinesStream(text, cb)
+        : (text: string, cb: (partial: string, done: boolean) => void) => animateTextStream(text, cb, REPLY_CHAR_MS);
+
+      cancelAnim = animate(
         reply,
         (partial, done) => {
           if (aborted) return;
@@ -214,7 +222,6 @@ export function sendMessageStream(
             onDone({ pendingAction, conversationId: resolvedConversationId, messageId });
           }
         },
-        REPLY_CHAR_MS,
       );
 
     } catch (err: any) {
