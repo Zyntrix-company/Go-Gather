@@ -50,3 +50,35 @@ export function animateTextStream(
     timers.forEach(clearTimeout);
   };
 }
+
+/**
+ * Reveal text one line at a time at a steady pace. Used for itineraries, which are drawn as a
+ * timeline: redrawing it on every character is slow enough that the typing stutters and rows
+ * arrive in bursts. A line per tick is cheap and reads as a smooth, even fill-in.
+ * The total time is capped so a long plan doesn't take forever.
+ */
+export function animateLinesStream(
+  fullText: string,
+  onUpdate: (partial: string, done: boolean) => void,
+  lineMs = 110,
+  maxTotalMs = 5000,
+): () => void {
+  let aborted = false;
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  const lines = fullText.split('\n');
+  const step = Math.max(30, Math.min(lineMs, maxTotalMs / Math.max(1, lines.length)));
+
+  lines.forEach((_, i) => {
+    const isLast = i === lines.length - 1;
+    timers.push(setTimeout(() => {
+      if (aborted) return;
+      // Keep the newline so the parser sees the line as finished.
+      onUpdate(isLast ? fullText : lines.slice(0, i + 1).join('\n') + '\n', isLast);
+    }, i * step));
+  });
+
+  return () => {
+    aborted = true;
+    timers.forEach(clearTimeout);
+  };
+}

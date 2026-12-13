@@ -367,7 +367,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   statColStart: {
-    justifyContent: 'flex-start',
+    // Centered like the photos/expenses columns; a little wider so the avatars fit.
+    justifyContent: 'center',
     flex: 1.3,
   },
   statSep: {
