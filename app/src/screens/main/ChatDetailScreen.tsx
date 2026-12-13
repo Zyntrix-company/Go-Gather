@@ -886,8 +886,9 @@ export default function ChatDetailScreen({ route, navigation }: any) {
     }
 
     const hasTable = !isUser && /\|.+\|/.test(item.text);
-    // A finished itinerary preview is drawn as the same timeline Trip Detail uses.
-    const itinerary = !isUser && !item.streaming ? parseItineraryText(item.text) : null;
+    // An itinerary preview is drawn as the same timeline Trip Detail uses — live while it
+    // streams in, so the view doesn't swap from raw text to a timeline when it finishes.
+    const itinerary = !isUser ? parseItineraryText(item.text, { streaming: item.streaming }) : null;
 
     const showConfirmChips = !isUser && !item.streaming && item.pendingAction?.readyToCreate === true;
     const showIdentifyChips = !isUser && !item.streaming && item.pendingAction?.intent === 'identify_update';
