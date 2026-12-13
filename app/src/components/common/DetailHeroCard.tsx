@@ -4,7 +4,7 @@
  * White card in the same style as the Home trip/event cards (UnifiedCard):
  *   - Square photo (left), name + location (pin) + dates (calendar) (middle)
  *   - Days counter + edit pencil button (right column)
- *   - Divider, then stats row: members | docs | photos | expenses
+ *   - Stats row (no divider lines): members | photos | expenses
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image, Platform, Modal, Pressable, Dimensions, ImageSourcePropType } from 'react-native';
@@ -151,7 +151,7 @@ export default function DetailHeroCard({
           {!!location && (
             <View style={styles.infoRow}>
               <PinIcon color="#0d9488" size={12} />
-              <Text style={[styles.infoText, styles.locationText]} numberOfLines={2}>{location}</Text>
+              <Text style={[styles.infoText, styles.locationText]} numberOfLines={1} ellipsizeMode="tail">{location}</Text>
             </View>
           )}
           <View style={styles.infoRow}>
@@ -186,16 +186,15 @@ export default function DetailHeroCard({
             ) : (
               <>
                 <Text style={styles.daysNumber}>{dayCount}</Text>
-                <Text style={styles.daysLabel}>{dayLabel.toUpperCase()}</Text>
+                <Text style={styles.daysLabel}>{(dayCount === 1 ? dayLabel.replace(/days/i, 'Day') : dayLabel).toUpperCase()}</Text>
               </>
             )}
           </View>
         </View>
       </View>
 
-      <View style={styles.divider} />
-
-      {/* Footer — members | photos | expenses, separated by thin lines */}
+      <View style={styles.footerGap} />
+      {/* Footer — members | photos | expenses (no divider lines) */}
       <View style={styles.statsRow}>
         <View style={[styles.statCol, styles.statColStart]}>
           <MembersIcon />
@@ -209,12 +208,10 @@ export default function DetailHeroCard({
             showCounter={false}
           />
         </View>
-        <View style={styles.statSep} />
         <View style={styles.statCol}>
           <PhotosIcon />
           <Text style={styles.statTxt}>{photoCount}</Text>
         </View>
-        <View style={styles.statSep} />
         <View style={styles.statCol}>
           <WalletIcon />
           <Text style={styles.statTxt} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
@@ -278,7 +275,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     gap: 3,
-    justifyContent: 'center',
+    // Same as the home card: photo height, lines spread evenly top to bottom.
+    minHeight: 60,
+    justifyContent: 'space-between',
   },
   typeBadge: {
     alignSelf: 'flex-start',
@@ -297,6 +296,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#009788',
     lineHeight: 18,
+    marginTop: -2,
     ...(Platform.OS === 'android' ? { includeFontPadding: false } : {}),
   },
   infoRow: {
@@ -318,16 +318,19 @@ const styles = StyleSheet.create({
   right: {
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    minWidth: 56,
+    minHeight: 60,
+    flexShrink: 0,
   },
   daysArea: {
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 16,
   },
   daysNumber: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '600',
-    color: '#009788',
-    lineHeight: 22,
+    color: '#0d9488',
   },
   daysLabel: {
     fontSize: 10,
@@ -349,11 +352,8 @@ const styles = StyleSheet.create({
     color: '#009788',
     letterSpacing: 0.2,
   },
-  divider: {
-    height: 1,
-    backgroundColor: '#EEF2F7',
-    marginTop: 10,
-    marginBottom: 8,
+  footerGap: {
+    height: 12,
   },
   statsRow: {
     flexDirection: 'row',
@@ -370,11 +370,6 @@ const styles = StyleSheet.create({
     // Centered like the photos/expenses columns; a little wider so the avatars fit.
     justifyContent: 'center',
     flex: 1.3,
-  },
-  statSep: {
-    width: 1,
-    height: 22,
-    backgroundColor: '#E2E8F0',
   },
   statTxt: {
     fontSize: 13,
