@@ -1166,30 +1166,33 @@ export default function ChatDetailScreen({ route, navigation }: any) {
           >
             <AttachIcon />
           </TouchableOpacity>
-          {isListening ? (
-            <VoiceWave levels={voiceLevels} />
-          ) : (
-          <TextInput
-            style={styles.input}
-            placeholder="Ask Swee anything..."
-            placeholderTextColor="#94a3b8"
-            value={inputText}
-            onChangeText={setInputText}
-            multiline
-            maxLength={sweeMessageMax}
-            selectionColor="#0d9488"
-            editable={!isTyping && !isWelcomeTyping}
-          />
-          )}
-          <TouchableOpacity
-            style={[styles.micBtn, isListening && styles.micBtnActive]}
-            onPress={toggleVoice}
-            disabled={isTyping || isWelcomeTyping || isExecuting}
-            activeOpacity={0.7}
-            accessibilityLabel={isListening ? 'Stop voice input' : 'Start voice input'}
-          >
-            <MicIcon />
-          </TouchableOpacity>
+          <View style={styles.inputField}>
+            {isListening ? (
+              <VoiceWave levels={voiceLevels} />
+            ) : (
+              <TextInput
+                style={styles.input}
+                placeholder="Ask Swee anything..."
+                placeholderTextColor="#94a3b8"
+                value={inputText}
+                onChangeText={setInputText}
+                multiline
+                maxLength={sweeMessageMax}
+                selectionColor="#0d9488"
+                editable={!isTyping && !isWelcomeTyping}
+              />
+            )}
+            <TouchableOpacity
+              style={styles.micBtn}
+              onPress={toggleVoice}
+              disabled={isTyping || isWelcomeTyping || isExecuting}
+              activeOpacity={0.6}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel={isListening ? 'Stop voice input' : 'Start voice input'}
+            >
+              <MicIcon />
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity
             style={[styles.sendBtn, ((!inputText.trim() && attachments.length === 0) || isTyping || isWelcomeTyping || isExecuting) && styles.sendBtnDisabled]}
             onPress={sendMessage}
@@ -1456,16 +1459,13 @@ const styles = StyleSheet.create({
   },
   itineraryWrap: { marginVertical: 8 },
   micBtn: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: colors.bubbleSwee, borderWidth: 1.5, borderColor: colors.bubbleSweeBorder,
+    width: 36, height: 38,
     alignItems: 'center', justifyContent: 'center',
   },
-  micBtnActive: { backgroundColor: '#ccfbf1', borderColor: '#99f6e4' },
   voiceBar: {
-    flex: 1, height: 44, borderRadius: 22,
-    backgroundColor: '#f8fafc', borderWidth: 1.5, borderColor: '#e2e8f0',
+    flex: 1, height: 38,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 18,
+    paddingLeft: 16, paddingRight: 6,
   },
   voiceDot: { width: 3, borderRadius: 2, backgroundColor: '#0d9488' },
   attachBtn: {
@@ -1518,10 +1518,14 @@ const styles = StyleSheet.create({
   attachOptionInfo: { flex: 1 },
   attachOptionTitle: { fontSize: 15, fontWeight: '600', color: '#0f172a' },
   attachOptionDesc: { fontSize: 12, color: '#94a3b8', marginTop: 2 },
-  input: {
-    flex: 1, backgroundColor: '#f8fafc',
+  inputField: {
+    flex: 1, flexDirection: 'row', alignItems: 'flex-end',
+    backgroundColor: '#f8fafc',
     borderWidth: 1.5, borderColor: '#e2e8f0', borderRadius: 22,
-    paddingHorizontal: 16, paddingVertical: 10,
+    minHeight: 44, paddingRight: 6,
+  },
+  input: {
+    flex: 1, paddingLeft: 16, paddingRight: 4, paddingVertical: 10,
     fontSize: 14, color: '#0f172a', maxHeight: 100,
   },
   sendBtn: {

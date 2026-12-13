@@ -4,7 +4,7 @@
  * White card in the same style as the Home trip/event cards (UnifiedCard):
  *   - Square photo (left), name + location (pin) + dates (calendar) (middle)
  *   - Days counter + edit pencil button (right column)
- *   - Stats row (no divider lines): members | photos | expenses
+ *   - Stats row (horizontal divider above, no vertical lines): members | photos | expenses
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image, Platform, Modal, Pressable, Dimensions, ImageSourcePropType } from 'react-native';
@@ -193,8 +193,8 @@ export default function DetailHeroCard({
         </View>
       </View>
 
-      <View style={styles.footerGap} />
-      {/* Footer — members | photos | expenses (no divider lines) */}
+      <View style={styles.divider} />
+      {/* Footer — members | photos | expenses (horizontal divider above, no vertical lines) */}
       <View style={styles.statsRow}>
         <View style={[styles.statCol, styles.statColStart]}>
           <MembersIcon />
@@ -352,8 +352,11 @@ const styles = StyleSheet.create({
     color: '#009788',
     letterSpacing: 0.2,
   },
-  footerGap: {
-    height: 12,
+  divider: {
+    height: 1,
+    backgroundColor: '#EEF2F7',
+    marginTop: 10,
+    marginBottom: 8,
   },
   statsRow: {
     flexDirection: 'row',
