@@ -182,11 +182,13 @@ function toApiHistory(messages: Message[]): ConversationMessage[] {
 // ─── Confirmation helpers ────────────────────────────────────────────────────
 
 function findPendingConfirmation(messages: Message[]): { action: PendingAction; msgId: string } | null {
+  // Only the newest Swee message can be confirmed by a typed "yes". An older,
+  // unresolved card must not hijack the answer to a later question
+  // (e.g. "Want local experiences?" -> "Yes" used to re-run a stale note save).
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
-    if (m.sender === 'swee' && m.pendingAction?.readyToCreate) {
-      return { action: m.pendingAction, msgId: m.id };
-    }
+    if (m.sender !== 'swee') continue;
+    return m.pendingAction?.readyToCreate ? { action: m.pendingAction, msgId: m.id } : null;
   }
   return null;
 }
@@ -359,6 +361,9 @@ export default function ChatDetailScreen({ route, navigation }: any) {
   const [reportSent, setReportSent] = useState(false);
 
   const flatListRef = useRef<FlatList>(null);
+  const stickToBottomRef = useRef(true);
+  const autoScrollingRef = useRef(false);
+  const autoScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<(() => void) | null>(null);
   const welcomeAnimRef = useRef<(() => void) | null>(null);
   const autoSentInitialRef = useRef<string | null>(null);
@@ -791,6 +796,7 @@ export default function ChatDetailScreen({ route, navigation }: any) {
         : undefined,
     };
 
+    stickToBottomRef.current = true; // sending always jumps to the newest message
     setInputText('');
     setAttachments([]);
     clearChatDraft(draftConversationKey);
@@ -1124,16 +1130,31 @@ export default function ChatDetailScreen({ route, navigation }: any) {
             // must reach that control instead of only dismissing the keyboard.
             keyboardShouldPersistTaps="handled"
             onScroll={(e) => {
-              if (e.nativeEvent.contentOffset.y < 48) loadOlderMessages();
+              const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+              // Ignore events from our own animated scrollToEnd: mid-animation the
+              // offset is far from the bottom and would wrongly turn following off.
+              if (!autoScrollingRef.current) {
+                stickToBottomRef.current =
+                  contentSize.height - (contentOffset.y + layoutMeasurement.height) < 120;
+              }
+              if (contentOffset.y < 48) loadOlderMessages();
             }}
-            scrollEventThrottle={200}
+            scrollEventThrottle={100}
             // Follow layout instead of racing it: the composer/keyboard resize
             // changes content size, so this fires after the relayout settles.
             // Deferred one frame: nested content (forms/cards) can report this
             // event before its own layout pass commits, so scrolling immediately
             // would land short of the true bottom.
+            // Only follow new content while the user is already at the bottom, so
+            // scrolling up to read history (or loading older pages) isn't yanked down.
             onContentSizeChange={() => {
-              requestAnimationFrame(() => flatListRef.current?.scrollToEnd({ animated: true }));
+              if (!stickToBottomRef.current) return;
+              requestAnimationFrame(() => {
+                autoScrollingRef.current = true;
+                flatListRef.current?.scrollToEnd({ animated: true });
+                if (autoScrollTimerRef.current) clearTimeout(autoScrollTimerRef.current);
+                autoScrollTimerRef.current = setTimeout(() => { autoScrollingRef.current = false; }, 450);
+              });
             }}
             ListHeaderComponent={
               loadingOlder ? (
