@@ -218,6 +218,9 @@ async function getDestinationPhoto({ locationName, tripName } = {}) {
   }
 }
 
+// True while Unsplash is backing off after a rate limit / auth error / timeout (lookups are being skipped).
+const isCoolingDown = () => Date.now() < cooldownUntil;
+
 const resetForTests = () => { cooldownUntil = 0; inflight.clear(); };
 
-module.exports = { getDestinationPhoto, buildDestinationQuery, buildPhotoUrl, pickBest, resetForTests };
+module.exports = { getDestinationPhoto, buildDestinationQuery, buildPhotoUrl, pickBest, isCoolingDown, resetForTests };

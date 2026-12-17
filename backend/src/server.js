@@ -8,6 +8,7 @@ const { startDigestCron } = require('./utils/digest.cron');
 const { startLegalNotificationCron } = require('./utils/legalNotifications.cron');
 const { startAdminDigestCron } = require('./utils/adminDigest.cron');
 const { startStorageSnapshotCron } = require('./utils/storageSnapshot.cron');
+const { startTripBannerCron } = require('./utils/tripBanner.cron');
 
 const PORT = config.port;
 
@@ -26,6 +27,7 @@ const startServer = async () => {
       if (config.nodeEnv !== 'test') startLegalNotificationCron();
       startAdminDigestCron();
       startStorageSnapshotCron();
+      startTripBannerCron();
       logger.info('Background cron jobs started');
     } else {
       logger.info('Background cron jobs disabled (set CRON_ENABLED=true to enable in dev)');

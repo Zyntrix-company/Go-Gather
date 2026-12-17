@@ -161,6 +161,8 @@ module.exports = {
     // Admin panel can create a trip, read a document into a draft, and share one join link.
     // Off = those /admin/trips routes respond 404 and invites behave exactly as before.
     adminTrips: process.env.ADMIN_TRIPS === 'on',
+    // Hourly job that gives trips with no banner a photo (fill-empty-only), which also becomes their gallery album cover.
+    tripBannerSweep: process.env.TRIP_BANNER_SWEEP === 'on',
   },
 
   // How long a trip date change can be undone (minutes). Used only when TRIP_DATE_ITINERARY_SYNC=on.

@@ -8,6 +8,7 @@ const FLAGS = {
   DESTINATION_PHOTO_TRACK_USES: 'destinationPhotoTrackUses',
   TRIP_DATE_ITINERARY_SYNC: 'tripDateItinerarySync',
   ADMIN_TRIPS: 'adminTrips',
+  TRIP_BANNER_SWEEP: 'tripBannerSweep',
 };
 
 const loadConfig = () => {

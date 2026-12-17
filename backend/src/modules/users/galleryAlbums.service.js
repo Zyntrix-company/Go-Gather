@@ -24,7 +24,8 @@ const presignBanner = async (rawUrl) => {
 const formatAlbumRow = async (row) => ({
   id: row.id,
   name: row.name,
-  bannerImageUrl: await presignBanner(row.banner_image_url),
+  // No cover chosen → fall back to the album's first image so the grid tile is never blank.
+  bannerImageUrl: await presignBanner(row.banner_image_url || row.first_photo_url || null),
   gallerySubtitle: row.subtitle ?? null,
   photoCount: row.photoCount ?? 0,
   section: row.section,
@@ -47,6 +48,10 @@ const listAlbumsForUser = async (userId, { archived = false } = {}) => {
        a.banner_image_url,
        a.subtitle,
        a.archived_at,
+       (SELECT p.file_url FROM photos p
+        WHERE p.parent_type = 'gallery_album' AND p.parent_id = a.id
+          AND p.mime_type LIKE 'image/%'
+        ORDER BY p.created_at ASC LIMIT 1) AS first_photo_url,
        (SELECT COUNT(*)::int FROM photos p
         WHERE p.parent_type = 'gallery_album' AND p.parent_id = a.id) AS "photoCount"
      FROM user_gallery_albums a

@@ -633,7 +633,7 @@ const getUserPhotos = async (targetId, parentType = null, parentId = null) => {
          WHEN 'event' THEN e.name
        END AS parent_name,
        CASE ph.parent_type
-         WHEN 'trip'  THEN t.cover_photo_url
+         WHEN 'trip'  THEN COALESCE(t.banner_image_url, t.cover_photo_url)
          WHEN 'event' THEN e.banner_image_url
        END AS parent_cover
      FROM photos ph
