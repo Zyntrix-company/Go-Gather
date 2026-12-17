@@ -6,7 +6,7 @@
  * Trip albums in the gallery read COALESCE(banner_image_url, cover_photo_url), so filling the trip
  * fills its album cover too.
  *
- * Runs hourly in small batches so a backlog drains without spending Unsplash's 50 requests/hour
+ * Runs every 6 hours (4x/day) in small batches so a backlog drains without spending Unsplash's 50 requests/hour
  * (the destination_photos cache makes repeat destinations free). Safe to re-run.
  */
 const cron = require('node-cron');
@@ -18,7 +18,7 @@ const { getDestinationPhoto, isCoolingDown } = require('./destinationPhoto.util'
 
 const BATCH_SIZE = 20;
 const PAUSE_MS = 500;
-// With destination search on, a trip is left empty (and retried next run) when Unsplash gave no photo,
+// With destination search on, a trip is left empty (and retried on the next run) when Unsplash gave no photo,
 // so an outage never stamps trips with a generic picture. After this many clean misses ("Unsplash has
 // nothing for this place") it settles for the keyword/generic photo. In memory: resets on restart.
 const MAX_MISSES = 3;
@@ -92,11 +92,11 @@ const startTripBannerCron = () => {
     logger.info('Trip banner sweep cron disabled (set TRIP_BANNER_SWEEP=on to enable)');
     return;
   }
-  cron.schedule('15 * * * *', () => { sweepTripBanners(); }, {
+  cron.schedule('15 */6 * * *', () => { sweepTripBanners(); }, {
     scheduled: true,
     timezone: 'Asia/Kolkata',
   });
-  logger.info('Trip banner sweep cron started (hourly at :15)');
+  logger.info('Trip banner sweep cron started (every 6 hours, 4x/day)');
 };
 
 const resetForTests = () => misses.clear();
