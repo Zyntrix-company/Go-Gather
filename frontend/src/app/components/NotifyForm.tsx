@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useInertUntilHydrated } from '../lib/useHydrated';
 
 /** "Tell me when it's out" form, shown until a store URL is configured. Uses the contact API. */
 export function NotifyForm() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const inertUntilHydrated = useInertUntilHydrated();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +39,7 @@ export function NotifyForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md mx-auto">
+    <form {...inertUntilHydrated} onSubmit={handleSubmit} className="max-w-md mx-auto">
       <div className="flex flex-col sm:flex-row gap-3">
         <label htmlFor="notify-email" className="sr-only">Email address</label>
         <input

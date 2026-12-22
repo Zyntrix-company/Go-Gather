@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import * as m from 'motion/react-m';
 import { Shield } from 'lucide-react';
-import SEO from '../components/SEO';
+import { buildMeta } from '../lib/meta';
 import { fetchLegalDocument, type LegalDocumentResponse } from '../lib/legalApi';
 
 function formatEffective(iso: string) {
@@ -11,6 +11,14 @@ function formatEffective(iso: string) {
     return iso;
   }
 }
+
+export const meta = () =>
+  buildMeta({
+    title: 'Privacy Policy — GatherrGo',
+    description:
+      "Read GatherrGo's Privacy Policy to understand how we collect, use, and protect your personal data. Your privacy and data security are our top priorities.",
+    path: '/privacy',
+  });
 
 export default function Privacy() {
   const [doc, setDoc] = useState<LegalDocumentResponse | null>(null);
@@ -38,11 +46,6 @@ export default function Privacy() {
 
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 md:pt-28 pb-20">
-      <SEO
-        title="Privacy Policy — GatherrGo"
-        description="Read GatherrGo's Privacy Policy to understand how we collect, use, and protect your personal data. Your privacy and data security are our top priorities."
-        canonical="/privacy"
-      />
       <m.div
         initial={{ y: 20 }}
         animate={{ y: 0 }}

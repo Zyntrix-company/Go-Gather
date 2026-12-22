@@ -1,53 +1,36 @@
 import React from 'react';
 import * as m from 'motion/react-m';
 import { BookOpen, ArrowRight, Calendar } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import SEO from '../components/SEO';
-import { fetchBlogs, formatBlogDate, type BlogListItem } from '../lib/blogsApi';
+import { Link, useLoaderData, type ClientLoaderFunctionArgs } from 'react-router';
+import { buildMeta } from '../lib/meta';
+import { fetchBlogs, formatBlogDate } from '../lib/blogsApi';
+
+export const meta = () =>
+  buildMeta({
+    title: 'Blog — GatherrGo | Group Travel Tips & Insights',
+    description:
+      'Travel tips, expense-splitting guides, and product insights from the GatherrGo team. Everything you need to plan better group trips.',
+    path: '/blogs',
+  });
+
+/** Runs at build time. ALLOW_NO_BLOGS: see react-router.config.ts. */
+export async function loader() {
+  try {
+    return await fetchBlogs();
+  } catch (error) {
+    if (process.env.ALLOW_NO_BLOGS === '1') return [];
+    throw error;
+  }
+}
+
+// Without this, React Router doesn't fetch the posts when the HTML it starts from is another page's.
+export const clientLoader = ({ serverLoader }: ClientLoaderFunctionArgs) => serverLoader<typeof loader>();
 
 export default function Blogs() {
-  const [posts, setPosts] = React.useState<BlogListItem[]>([]);
-  const [loading, setLoading] = React.useState(true);
-  const [error, setError] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    fetchBlogs()
-      .then((list) => {
-        if (!cancelled) {
-          setPosts(list);
-        }
-      })
-      .catch((e: Error) => {
-        if (!cancelled) {
-          setPosts([]);
-          setError(
-            e.message.includes('VITE_API_URL')
-              ? 'Blog feed is not configured (missing VITE_API_URL).'
-              : e.message || 'Could not load blogs.',
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const posts = useLoaderData<typeof loader>();
 
   return (
     <div className="pt-8 md:pt-16 pb-20 px-6 max-w-4xl mx-auto">
-      <SEO
-        title="Blog — GatherrGo | Group Travel Tips & Insights"
-        description="Travel tips, expense-splitting guides, and product insights from the GatherrGo team. Everything you need to plan better group trips."
-        canonical="/blogs"
-      />
-
       <m.section
         initial={{ y: 20 }}
         animate={{ y: 0 }}
@@ -66,15 +49,7 @@ export default function Blogs() {
         </p>
       </m.section>
 
-      {loading && (
-        <p className="text-center text-slate-500 text-sm py-12">Loading posts…</p>
-      )}
-
-      {error && !loading && (
-        <p className="text-center text-red-600 text-sm py-12 max-w-lg mx-auto">{error}</p>
-      )}
-
-      {!loading && !error && posts.length === 0 && (
+      {posts.length === 0 && (
         <p className="text-center text-slate-500 text-sm py-12">No posts yet.</p>
       )}
 
@@ -96,7 +71,9 @@ export default function Blogs() {
               <div className="md:w-2/5 shrink-0">
                 <img
                   src={post.image}
-                  alt=""
+                  alt={`Cover image for ${post.title}`}
+                  width={800}
+                  height={533}
                   className="h-48 md:h-full w-full object-cover"
                   loading="lazy"
                   decoding="async"

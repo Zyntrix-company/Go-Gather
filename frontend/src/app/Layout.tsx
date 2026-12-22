@@ -1,14 +1,13 @@
 import React from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import * as m from 'motion/react-m';
 import { Menu, X, Twitter, Linkedin, Heart, Instagram, Youtube } from 'lucide-react';
-import { RouteBoundary } from './components/RouteBoundary';
 import { DOWNLOAD_PATH } from './lib/links';
 import logoIcon from '../imports/logo-icon.svg';
 
 const Logo = () => (
   <div className="flex items-end gap-[6.4px] select-none font-sans">
-    <img src={logoIcon} alt="GatherrGo Icon" width={34} height={34} className="w-[34px] h-[34px]" />
+    <img src={logoIcon} alt="" aria-hidden width={34} height={34} className="w-[34px] h-[34px]" />
     <div className="flex items-center" style={{ fontFamily: 'Nunito, sans-serif' }}>
       <span className="text-[25.5px] font-extrabold text-teal-600 tracking-tight leading-none">Gatherr</span>
       <span className="text-[25.5px] font-extrabold text-teal-600 tracking-tight leading-none">Go</span>
@@ -18,7 +17,8 @@ const Logo = () => (
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = React.useState(false);
-  const location = useLocation();
+  // The pre-rendered file is served for both /about and /about/.
+  const pathname = useLocation().pathname.replace(/(.)\/$/, '$1');
 
   const links = [
     { name: 'Home', path: '/' },
@@ -43,11 +43,11 @@ const Navbar = () => {
                 key={link.path}
                 to={link.path}
                 className={`text-sm transition-colors hover:text-teal-600 relative ${
-                  location.pathname === link.path ? 'text-teal-700 font-semibold' : 'text-slate-600 font-medium'
+                  pathname === link.path ? 'text-teal-700 font-semibold' : 'text-slate-600 font-medium'
                 }`}
               >
                 {link.name}
-                {location.pathname === link.path && (
+                {pathname === link.path && (
                   <m.div
                     layoutId="navbar-indicator"
                     className="absolute -bottom-1 left-0 right-0 h-0.5 bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.4)]"
@@ -83,7 +83,7 @@ const Navbar = () => {
                 to={link.path}
                 onClick={() => setIsOpen(false)}
                 className={`py-2 px-3 rounded-lg hover:bg-teal-50 transition-colors text-center ${
-                  location.pathname === link.path ? 'text-teal-700 bg-teal-50 font-semibold' : 'text-slate-600'
+                  pathname === link.path ? 'text-teal-700 bg-teal-50 font-semibold' : 'text-slate-600'
                 }`}
               >
                 {link.name}
@@ -160,9 +160,7 @@ const Footer = () => {
   );
 };
 
-export default function Layout() {
-  const { pathname } = useLocation();
-
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 selection:bg-teal-200 selection:text-teal-900 font-sans flex flex-col overflow-hidden">
       <style>{`
@@ -188,14 +186,7 @@ export default function Layout() {
 
       <Navbar />
       
-      <main className="relative z-10 pt-24 flex-grow">
-        <RouteBoundary key={pathname}>
-          {/* Full-height fallback keeps the footer from jumping while a page chunk loads. */}
-          <React.Suspense fallback={<div className="min-h-screen" />}>
-            <Outlet />
-          </React.Suspense>
-        </RouteBoundary>
-      </main>
+      <main className="relative z-10 pt-24 flex-grow">{children}</main>
 
       <Footer />
     </div>

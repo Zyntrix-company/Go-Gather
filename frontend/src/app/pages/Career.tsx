@@ -1,8 +1,8 @@
 import React from 'react';
 import * as m from 'motion/react-m';
 import { MapPin, Briefcase, Clock } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import SEO from '../components/SEO';
+import { Link } from 'react-router';
+import { buildMeta } from '../lib/meta';
 
 const jobs = [
   {
@@ -21,15 +21,17 @@ const jobs = [
   }
 ];
 
+export const meta = () =>
+  buildMeta({
+    title: 'Careers at GatherrGo — Join Our Team',
+    description:
+      "Join GatherrGo — we're hiring for remote roles in Marketing, Design, and Engineering. Help us shape the future of group travel planning.",
+    path: '/careers',
+  });
+
 export default function Career() {
   return (
     <div className="pt-2 md:pt-8 pb-16 px-6 max-w-7xl mx-auto space-y-8 md:space-y-12">
-      <SEO
-        title="Careers at GatherrGo — Join Our Team"
-        description="Join GatherrGo — we're hiring for remote roles in Marketing, Design, and Engineering. Help us shape the future of group travel planning."
-        canonical="/careers"
-      />
-      
       {/* Hero */}
       <section className="text-center space-y-4 md:space-y-8 relative py-4 md:py-12">
         <div className="absolute inset-0 bg-teal-200/20 blur-[150px] rounded-full pointer-events-none" />

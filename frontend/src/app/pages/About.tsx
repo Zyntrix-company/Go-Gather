@@ -3,7 +3,7 @@ import * as m from 'motion/react-m';
 import { Linkedin, Twitter, Github, Users, Target, Heart, MapPin } from 'lucide-react';
 import ankanImage from '../../assets/images/team-ankan-nandi.webp';
 import akashImage from '../../assets/images/team-akash-yadav.webp';
-import SEO from '../components/SEO';
+import { buildMeta } from '../lib/meta';
 
 const teamMembers = [
   {
@@ -20,15 +20,17 @@ const teamMembers = [
   }
 ];
 
+export const meta = () =>
+  buildMeta({
+    title: 'About GatherrGo — Our Story, Mission & Team',
+    description:
+      "Meet the team behind GatherrGo. Founded by Ankan Nandi and Akash Yadav with 30+ years of combined MAANG experience, we're making group travel planning effortless.",
+    path: '/about',
+  });
+
 export default function About() {
   return (
     <div className="pt-8 pb-16 px-6 max-w-7xl mx-auto space-y-16">
-      <SEO
-        title="About GatherrGo — Our Story, Mission & Team"
-        description="Meet the team behind GatherrGo. Founded by Ankan Nandi and Akash Yadav with 30+ years of combined MAANG experience, we're making group travel planning effortless."
-        canonical="/about"
-      />
-      
       {/* Header Section */}
       <section className="text-center space-y-4">
         <m.h1 
@@ -105,7 +107,7 @@ export default function About() {
               <div className="aspect-[4/3] overflow-hidden">
                 <img
                   src={member.image}
-                  alt={member.name}
+                  alt={`${member.name}, ${member.role} of GatherrGo`}
                   width={860}
                   height={645}
                   loading="lazy"

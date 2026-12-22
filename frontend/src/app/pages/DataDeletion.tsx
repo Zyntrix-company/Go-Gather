@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import * as m from 'motion/react-m';
 import { Trash2, Mail, ShieldCheck, Clock, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, Send } from 'lucide-react';
-import SEO from '../components/SEO';
+import { buildMeta } from '../lib/meta';
+import { useInertUntilHydrated } from '../lib/useHydrated';
 
 const steps = [
   {
@@ -77,12 +78,22 @@ const faqs = [
   },
 ];
 
+export const meta = () =>
+  buildMeta({
+    title: 'Data Deletion Instructions — GatherrGo',
+    description:
+      'Learn how to request deletion of your personal data from GatherrGo. Submit a request by email and we will permanently delete your account data within 30 days.',
+    path: '/data-deletion',
+    noIndex: true,
+  });
+
 export default function DataDeletion() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [formData, setFormData] = useState({ email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const inertUntilHydrated = useInertUntilHydrated();
 
   // Sent through the contact API (stored in contact_submissions and emailed to the team).
   // The API requires all five fields; only the email and details come from the visitor.
@@ -114,13 +125,6 @@ export default function DataDeletion() {
 
   return (
     <div className="pt-8 pb-20 px-6 max-w-4xl mx-auto space-y-14">
-      <SEO
-        title="Data Deletion Instructions — GatherrGo"
-        description="Learn how to request deletion of your personal data from GatherrGo. Submit a request by email and we will permanently delete your account data within 30 days."
-        canonical="/data-deletion"
-        noIndex
-      />
-
       {/* Header */}
       <m.section
         initial={{ y: -20 }}
@@ -237,7 +241,7 @@ export default function DataDeletion() {
             <p className="text-slate-500 text-sm">We'll verify your identity by email, then delete your data within 30 days of verification.</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form {...inertUntilHydrated} onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="del-email" className="text-sm font-semibold text-slate-700">Email address on your account</label>
               <input

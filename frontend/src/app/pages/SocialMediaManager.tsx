@@ -1,18 +1,21 @@
 import React from 'react';
 import * as m from 'motion/react-m';
 import { Briefcase, MapPin, Clock, ArrowLeft, Send } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import SEO from '../components/SEO';
+import { Link } from 'react-router';
+import { buildMeta } from '../lib/meta';
+
+export const meta = () =>
+  buildMeta({
+    title: 'Social Media Manager — GatherrGo Careers',
+    description:
+      'Apply for the Social Media Manager role at GatherrGo. Remote contract position to lead our brand voice and grow our community across social platforms.',
+    path: '/careers/social-media-manager',
+    noIndex: true,
+  });
 
 export default function SocialMediaManager() {
   return (
     <div className="pt-8 pb-20 px-6 max-w-4xl mx-auto space-y-10">
-      <SEO
-        title="Social Media Manager — GatherrGo Careers"
-        description="Apply for the Social Media Manager role at GatherrGo. Remote contract position to lead our brand voice and grow our community across social platforms."
-        canonical="/careers/social-media-manager"
-        noIndex={true}
-      />
       {/* Back to careers */}
       <m.div 
         initial={{ x: -20 }}

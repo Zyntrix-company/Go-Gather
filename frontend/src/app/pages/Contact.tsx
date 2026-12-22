@@ -2,7 +2,16 @@ import React, { useState } from 'react';
 import * as m from 'motion/react-m';
 import { Mail, Send, MessageSquare, User, AtSign, Globe, ChevronDown, Tag, AlertCircle } from 'lucide-react';
 import countryList from 'country-list';
-import SEO from '../components/SEO';
+import { buildMeta } from '../lib/meta';
+import { useInertUntilHydrated } from '../lib/useHydrated';
+
+export const meta = () =>
+  buildMeta({
+    title: 'Contact GatherrGo — Get in Touch',
+    description:
+      "Have a question or feedback? Reach out to the GatherrGo team at Hello@GatherrGo.com. We're here to help you get the most out of group travel planning.",
+    path: '/contact',
+  });
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -15,6 +24,7 @@ export default function Contact() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const inertUntilHydrated = useInertUntilHydrated();
 
   const countries = countryList.getData();
 
@@ -58,11 +68,6 @@ export default function Contact() {
 
   return (
     <div className="pt-8 md:pt-28 pb-20 px-6 min-h-[calc(100vh-4rem)] flex flex-col justify-start">
-      <SEO
-        title="Contact GatherrGo — Get in Touch"
-        description="Have a question or feedback? Reach out to the GatherrGo team at Hello@GatherrGo.com. We're here to help you get the most out of group travel planning."
-        canonical="/contact"
-      />
       <div className="max-w-3xl mx-auto w-full">
         {/* Header Section */}
         <section className="mb-12 text-center">
@@ -105,7 +110,7 @@ export default function Contact() {
               <p className="text-slate-600">Thanks for reaching out. We'll be in touch soon.</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form {...inertUntilHydrated} onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="name" className="text-sm font-semibold text-slate-700 ml-1">Name</label>

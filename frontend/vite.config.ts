@@ -1,13 +1,11 @@
 import { defineConfig } from 'vite'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
+import { reactRouter } from '@react-router/dev/vite'
 
 export default defineConfig({
   plugins: [
-    // The React and Tailwind plugins are both required for Make, even if
-    // Tailwind is not being actively used – do not remove them
-    react(),
+    reactRouter(),
     tailwindcss(),
   ],
   resolve: {
@@ -19,6 +17,11 @@ export default defineConfig({
 
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
+
+  // Dev server only. Found late, these make Vite swap React in the middle of the first page load.
+  optimizeDeps: {
+    include: ['motion/react', 'motion/react-m', 'lucide-react', 'country-list'],
+  },
 
   build: {
     // Minimum browsers (keep in step with .browserslistrc). Tailwind v4's CSS (@layer, oklch,

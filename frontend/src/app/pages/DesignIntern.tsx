@@ -1,18 +1,21 @@
 import React from 'react';
 import * as m from 'motion/react-m';
 import { Briefcase, MapPin, Clock, ArrowLeft, Send } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import SEO from '../components/SEO';
+import { Link } from 'react-router';
+import { buildMeta } from '../lib/meta';
+
+export const meta = () =>
+  buildMeta({
+    title: 'Design Intern — GatherrGo Careers',
+    description:
+      'Apply for the Design Intern position at GatherrGo. Remote internship to work on UI/UX for a fast-growing group travel app built by an experienced founding team.',
+    path: '/careers/design-intern',
+    noIndex: true,
+  });
 
 export default function DesignIntern() {
   return (
     <div className="pt-8 pb-20 px-6 max-w-4xl mx-auto space-y-10">
-      <SEO
-        title="Design Intern — GatherrGo Careers"
-        description="Apply for the Design Intern position at GatherrGo. Remote internship to work on UI/UX for a fast-growing group travel app built by an experienced founding team."
-        canonical="/careers/design-intern"
-        noIndex={true}
-      />
       {/* Back to careers */}
       <m.div 
         initial={{ x: -20 }}

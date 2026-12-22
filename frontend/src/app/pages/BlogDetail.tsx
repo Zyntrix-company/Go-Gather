@@ -1,13 +1,18 @@
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import {
+  Link,
+  useLoaderData,
+  type ClientLoaderFunctionArgs,
+  type LoaderFunctionArgs,
+  type MetaArgs,
+} from 'react-router';
 import { ArrowLeft, Calendar, User } from 'lucide-react';
-import SEO from '../components/SEO';
+import { blogPostSchemas, buildMeta } from '../lib/meta';
 import { StoreBadges } from '../components/StoreBadges';
 import { DOWNLOAD_PATH, HAS_STORE_LINK } from '../lib/links';
 import {
   fetchBlogByIdOrSlug,
   formatBlogDate,
-  type BlogDetail as BlogDetailType,
 } from '../lib/blogsApi';
 
 /** Detect whether a string contains HTML tags (rich-text from admin editor). */
@@ -54,56 +59,44 @@ function renderPlainTextBlocks(content: string): React.ReactNode[] {
   });
 }
 
-export default function BlogDetail() {
-  const { id: idOrSlug } = useParams<{ id: string }>();
-  const [blog, setBlog] = React.useState<BlogDetailType | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(true);
+/** Runs at build time, once per post. ALLOW_NO_BLOGS: see react-router.config.ts. */
+export async function loader({ params }: LoaderFunctionArgs) {
+  if (process.env.ALLOW_NO_BLOGS === '1' && params.id === 'none') return null;
+  return fetchBlogByIdOrSlug(params.id!);
+}
 
-  React.useEffect(() => {
-    if (!idOrSlug) {
-      setError('Missing blog link');
-      setLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    fetchBlogByIdOrSlug(idOrSlug)
-      .then((data) => {
-        if (!cancelled) setBlog(data);
-      })
-      .catch((e: Error) => {
-        if (!cancelled) {
-          setBlog(null);
-          setError(e.message === 'NOT_FOUND' ? 'not_found' : e.message || 'load_failed');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [idOrSlug]);
-
-  if (loading) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center bg-white text-[#666] text-sm">
-        Loading article…
-      </div>
-    );
+/** For links clicked in the browser. A post newer than the last build isn't on S3 yet: ask the API. */
+export async function clientLoader({ params, serverLoader }: ClientLoaderFunctionArgs) {
+  try {
+    return await serverLoader<typeof loader>();
+  } catch {
+    return fetchBlogByIdOrSlug(params.id!).catch((error: Error) => {
+      if (error.message === 'NOT_FOUND') return null;
+      throw error;
+    });
   }
+}
 
-  if (error === 'not_found' || !blog) {
+export function meta({ loaderData: blog }: MetaArgs<typeof clientLoader>) {
+  if (!blog) {
+    return buildMeta({ title: 'Article not found', description: 'This article does not exist.', noIndex: true });
+  }
+  return buildMeta({
+    title: `${blog.title} — GatherrGo Blog`,
+    description: blog.excerpt,
+    path: `/blogs/${blog.slug}`,
+    ogType: 'article',
+    image: blog.image,
+    jsonLd: blogPostSchemas(blog),
+  });
+}
+
+export default function BlogDetail() {
+  const blog = useLoaderData<typeof clientLoader>();
+
+  if (!blog) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center gap-4 bg-white px-6">
-        {error === 'not_found' && (
-          <SEO title="Article not found" description="This article does not exist." noIndex />
-        )}
         <p className="text-[#1a1a1a]">We could not find that article.</p>
         <Link
           to="/blogs"
@@ -116,28 +109,8 @@ export default function BlogDetail() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center gap-4 bg-white px-6 text-center">
-        <p className="text-[#1a1a1a] max-w-md">{error}</p>
-        <Link to="/blogs" className="text-sm font-semibold text-[#008080] hover:underline">
-          Back to blog
-        </Link>
-      </div>
-    );
-  }
-
-  const canonicalPath = `/blogs/${blog.slug}`;
-
   return (
     <article className="bg-white min-h-screen pb-20">
-      <SEO
-        title={`${blog.title} — GatherrGo Blog`}
-        description={blog.excerpt}
-        canonical={canonicalPath}
-        ogImage={blog.image}
-      />
-
       <div className="max-w-[880px] mx-auto px-6 pt-8 md:pt-12">
         <Link
           to="/blogs"
@@ -168,7 +141,9 @@ export default function BlogDetail() {
 
         <img
           src={blog.image}
-          alt=""
+          alt={`Cover image for ${blog.title}`}
+          width={1600}
+          height={900}
           className="w-full rounded-md object-cover aspect-[16/9] mb-10 md:mb-12 shadow-sm"
           {...{ fetchpriority: 'high' }}
         />

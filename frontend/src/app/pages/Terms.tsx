@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import * as m from 'motion/react-m';
 import { Scale } from 'lucide-react';
-import SEO from '../components/SEO';
+import { buildMeta } from '../lib/meta';
 import { fetchLegalDocument, type LegalDocumentResponse } from '../lib/legalApi';
 
 function formatEffective(iso: string) {
@@ -11,6 +11,14 @@ function formatEffective(iso: string) {
     return iso;
   }
 }
+
+export const meta = () =>
+  buildMeta({
+    title: 'Terms & Conditions — GatherrGo',
+    description:
+      "Review GatherrGo's Terms and Conditions. Understand your rights and responsibilities when using our group travel planning platform.",
+    path: '/terms',
+  });
 
 export default function Terms() {
   const [doc, setDoc] = useState<LegalDocumentResponse | null>(null);
@@ -38,11 +46,6 @@ export default function Terms() {
 
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 md:pt-28 pb-20">
-      <SEO
-        title="Terms & Conditions — GatherrGo"
-        description="Review GatherrGo's Terms and Conditions. Understand your rights and responsibilities when using our group travel planning platform."
-        canonical="/terms"
-      />
       <m.div
         initial={{ y: 20 }}
         animate={{ y: 0 }}

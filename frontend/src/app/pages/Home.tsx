@@ -1,12 +1,13 @@
 import React from 'react';
 import * as m from 'motion/react-m';
 import { Zap, Plus, Smile, DollarSign, CheckCircle2, PlayCircle, Calendar, FileText, Users, MapPin, Bell, Image as ImageIcon, CheckSquare, StickyNote, LayoutGrid, Camera, Download, Lock, UserCircle, Globe, Volleyball, Music } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { PhoneMockup } from '../components/PhoneMockup';
 import { SweeIcon } from '../components/SweeIcon';
 import { NotifyForm } from '../components/NotifyForm';
 import { StoreBadges } from '../components/StoreBadges';
-import SEO from '../components/SEO';
+import { buildMeta, homeSchemas } from '../lib/meta';
+import { useHydrated } from '../lib/useHydrated';
 import { DEMO_VIDEO_URL, DOWNLOAD_PATH, HAS_STORE_LINK } from '../lib/links';
 import expensesImage from '../../assets/images/group-expense-split-screen.webp';
 import balancesImage from '../../assets/images/group-trip-balances-screen.webp';
@@ -32,29 +33,25 @@ const FloatingScrollButton = React.lazy(() =>
     .catch(() => ({ default: () => null })),
 );
 
-// Organization, WebSite and MobileApplication live in index.html, the single source for them.
-const homeSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  '@id': 'https://www.gatherrgo.com/#webpage',
-  url: 'https://www.gatherrgo.com/',
-  name: 'GatherrGo — Group Travel Planning App',
-  isPartOf: { '@id': 'https://www.gatherrgo.com/#website' },
-  about: { '@id': 'https://www.gatherrgo.com/#organization' },
-};
+export const meta = () =>
+  buildMeta({
+    title: 'GatherrGo - All-in-One Group Travel & Event Collaboration App',
+    description:
+      'Plan, organize, and experience trips with GatherrGo. Manage itineraries, store bookings, split expenses, share memories, and collaborate with your group.',
+    path: '/',
+    jsonLd: homeSchemas,
+  });
 
 export default function Home() {
+  const hydrated = useHydrated();
+
   return (
     <div className="relative flex flex-col gap-8 pb-16 overflow-x-hidden bg-transparent -mt-24 pt-24">
-      <SEO
-        title="GatherrGo - All-in-One Group Travel & Event Collaboration App"
-        description="Plan, organize, and experience trips with GatherrGo. Manage itineraries, store bookings, split expenses, share memories, and collaborate with your group."
-        canonical="/"
-        jsonLd={homeSchema}
-      />
-      <React.Suspense fallback={null}>
-        <FloatingScrollButton />
-      </React.Suspense>
+      {hydrated && (
+        <React.Suspense fallback={null}>
+          <FloatingScrollButton />
+        </React.Suspense>
+      )}
       
       {/* Background Blobs */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[#008E82]/15 blur-[120px] rounded-full pointer-events-none -z-10 translate-x-1/3 -translate-y-1/4" />

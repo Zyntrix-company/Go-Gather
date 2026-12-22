@@ -1,9 +1,8 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, type MetaArgs } from 'react-router';
 import * as m from 'motion/react-m';
 import { ArrowLeft, PartyPopper, Smartphone, Download, Calendar, MapPin, Users } from 'lucide-react';
-import SEO from '../components/SEO';
+import { buildMeta } from '../lib/meta';
 import { fetchInvitePreview, type InvitePreview, type InviteType } from '../lib/inviteApi';
 
 // Must match backend APP_DEEP_LINK_BASE_URL — the host the Universal Link is registered for.
@@ -67,6 +66,23 @@ function InviterBadge({ avatarUrl, name }: { avatarUrl?: string | null; name: st
   );
 }
 
+export function meta({ params: { type, token } }: MetaArgs) {
+  const path = `/invite/${type}/${token}`;
+  return [
+    ...buildMeta({
+      title: "You're invited to GatherrGo",
+      description: 'Open this invite in GatherrGo.',
+      path,
+      noIndex: true,
+    }),
+    // Smart App Banner. iOS has no deferred deep link, so this is the hand-off to the App Store.
+    // app-argument is the invite URL: "Open" on an installed app resolves it as a Universal Link.
+    ...(APP_STORE_ID
+      ? [{ name: 'apple-itunes-app', content: `app-id=${APP_STORE_ID}, app-argument=${INVITE_ORIGIN}${path}` }]
+      : []),
+  ];
+}
+
 export default function Invite() {
   const { type, token } = useParams<{ type: string; token: string }>();
   const [preview, setPreview] = React.useState<InvitePreview | null>(null);
@@ -106,7 +122,6 @@ export default function Invite() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center bg-white text-[#666] text-sm">
-        <SEO title="You're invited to GatherrGo" description="Open this invite in GatherrGo." noIndex />
         Loading invite…
       </div>
     );
@@ -115,7 +130,6 @@ export default function Invite() {
   if (error || !preview) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 bg-white px-6 text-center">
-        <SEO title="You're invited to GatherrGo" description="Open this invite in GatherrGo." noIndex />
         <p className="text-[#1a1a1a]">We couldn't load this invite. Please try the link again.</p>
         <Link to="/" className="text-sm font-semibold text-teal-600 hover:underline inline-flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" />
@@ -128,7 +142,6 @@ export default function Invite() {
   if (!preview.valid) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 bg-white px-6 text-center">
-        <SEO title="You're invited to GatherrGo" description="Open this invite in GatherrGo." noIndex />
         <p className="text-[#1a1a1a] max-w-sm">
           {(preview.reason && REASON_COPY[preview.reason]) || 'This invite is no longer valid.'}
         </p>
@@ -154,7 +167,6 @@ export default function Invite() {
       details.push({ icon: Users, text: `${count} ${count === 1 ? 'member' : 'members'}` });
     }
   }
-  const inviteUrl = `${INVITE_ORIGIN}/invite/${inviteType}/${token ?? ''}`;
   const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   const isIos = /iPad|iPhone|iPod/.test(userAgent);
   const isAndroid = /Android/i.test(userAgent);
@@ -172,20 +184,6 @@ export default function Invite() {
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-6 py-16 bg-white">
-      <SEO
-        title="You're invited to GatherrGo"
-        description={headline}
-        canonical={`/invite/${inviteType}/${token ?? ''}`}
-        noIndex
-      />
-      {/* iOS has no deferred deep link, so the banner is the hand-off to the App Store.
-          app-argument is the invite URL: "Open" on an installed app resolves it as a
-          Universal Link. Requires the App Store ID; omitted until it is configured. */}
-      {APP_STORE_ID && (
-        <Helmet>
-          <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}, app-argument=${inviteUrl}`} />
-        </Helmet>
-      )}
       <m.div
         initial={{ y: 16 }}
         animate={{ y: 0 }}
