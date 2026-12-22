@@ -67,7 +67,7 @@ export default function GroupPhotos() {
         />
       </Section>
 
-      <div className="flex justify-center gap-4 md:gap-8">
+      <div className="flex items-start justify-center gap-4 md:gap-8">
         <PhoneShot src={albumImage1} width={520} height={1120} alt="GatherrGo profile with albums from trips to Tokyo and Kyoto" />
         <PhoneShot src={albumImage2} width={520} height={1132} alt="GatherrGo profile with albums from trips to Dubai and Petra" />
       </div>

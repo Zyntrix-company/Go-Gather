@@ -56,7 +56,7 @@ export default function SplitExpenses() {
         />
       </Section>
 
-      <div className="flex justify-center gap-4 md:gap-8">
+      <div className="flex items-start justify-center gap-4 md:gap-8">
         <PhoneShot src={expensesImage} width={396} height={850} alt="GatherrGo expenses screen with dinner, surfing and car rental split between friends" />
         <PhoneShot src={balancesImage} width={405} height={850} alt="GatherrGo balances screen showing who owes whom on a group trip" />
       </div>
