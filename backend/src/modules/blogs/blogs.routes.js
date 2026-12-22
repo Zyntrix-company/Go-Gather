@@ -13,6 +13,7 @@ function mapBlog(row, includeContent = false) {
     category: row.category,
     author: row.author,
     publishedAt: row.published_at,
+    updatedAt: row.updated_at,
   };
   if (includeContent) out.content = row.content;
   return out;
@@ -32,7 +33,7 @@ router.get('/', async (req, res) => {
 
   try {
     const { rows } = await query(
-      `SELECT id, slug, image, title, excerpt, category, author, published_at
+      `SELECT id, slug, image, title, excerpt, category, author, published_at, updated_at
          FROM blogs ${filterClause} ${orderClause}`,
     );
     res.json(rows.map((r) => mapBlog(r)));
