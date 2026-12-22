@@ -15,11 +15,11 @@ Rules that apply to every page: trips first (A-004), global audience, brand spel
 
 | Query | What ranks now | Intent | What we publish |
 |---|---|---|---|
-| split travel expenses app group trip | App Store and Google Play listings ([TripMath](https://play.google.com/store/apps/details?id=app.tripmath), [Trip Splitter](https://apps.apple.com/us/app/id374395458), [TripSplit](https://apps.apple.com/us/app/id6745514555)) | Choose an app | Feature page: how splitting works, worked example, limits |
+| split travel expenses app group trip | App Store and Google Play listings ([TripMath](https://play.google.com/store/apps/details?id=app.tripmath), [TripSplit](https://apps.apple.com/us/app/id6745514555)) | Choose an app | Feature page: how splitting works, worked example, limits |
 | shared trip itinerary app for groups | Store listings ([TripLinq](https://apps.apple.com/us/app/triplinq-group-trip-planner/id6751021075), [Pilot](https://play.google.com/store/apps/details?id=com.pilotplans)) | Choose an app | Feature page |
 | travel document organizer, group | Store listings ([Voiaje](https://apps.apple.com/us/app/voiaje/id1592842270), [Travel Docs](https://apps.apple.com/us/app/id547532604)) | Choose an app. Most are for one traveler | Feature page that stresses "for the group" |
 | group trip photo sharing app | Store listings and how-tos ([Tripcast](https://apps.apple.com/us/app/id901563135), [WeTransfer](https://wetransfer.com/resources/albums/how-to-share-photos-from-a-trip)) | Choose an app or method | Feature page that is honest about no bulk download |
-| group trip poll app | [Troupe](https://apps.apple.com/us/app/troupe/id1610022190), [Kayak](https://www.kayak.com/news/mvplanner), student projects | Find a tool to decide together | Feature page plus how to write a good poll |
+| group trip poll app | [Kayak](https://www.kayak.com/news/mvplanner), student projects | Find a tool to decide together | Feature page plus how to write a good poll |
 | AI trip planner for groups | Roundups ([ClickUp](https://clickup.com/blog/ai-travel-planners/), [Jotform](https://www.jotform.com/ai/best-ai-trip-planner/)) and [TNW](https://thenextweb.com/news/ai-group-travel-planning-anywayr) | Compare tools | Feature page: what Swee can and can't do |
 | how to plan a bachelorette trip checklist | Checklists ([The Knot](https://www.theknot.com/content/bachelorette-parties-planning-checklist), [Zola](https://www.zola.com/expert-advice/the-ultimate-bachelorette-party-checklist), [WeddingWire](https://www.weddingwire.com/wedding-ideas/how-to-plan-a-destination-bachelorette-party)) | How-to | Timeline and steps first, app second |
 | how to plan a family reunion trip | [AAA](https://mwg.aaa.com/via/travel-tips/plan-family-reunion), [AARP](https://www.aarp.org/travel/vacation-ideas/family/family-reunion-planning-tips/), [Kiplinger](https://www.kiplinger.com/personal-finance/travel/how-to-plan-a-successful-family-reunion) | How-to | Steps by household, trip or event |
@@ -40,7 +40,7 @@ Not checked: search volumes. They need a paid tool or Search Console data.
 | `/features/shared-itinerary` | shared trip itinerary | group itinerary app; collaborative trip planner; day-by-day trip plan | Choose an app | Shared Trip Itinerary App – GatherrGo | Build a shared trip itinerary everyone can edit. Add activities with dates, times, places, photos and costs, and the whole group sees every change. | polls, trip-documents, swee-ai-assistant, compare/wanderlog | Home, footer, split-expenses, polls, swee, road trip, both compare pages |
 | `/features/trip-documents` | trip document organizer | travel document app; store trip tickets; share booking confirmations | Choose an app | Trip Document Organizer – GatherrGo | Keep tickets, bookings and PDFs with the trip they belong to. Upload files or import them from Gmail, Outlook and Google Drive for the group. | shared-itinerary, group-photos, plan/family-reunion, help | Home, footer, shared-itinerary, group-photos, reunion, road trip |
 | `/features/group-photos` | group trip photo sharing | shared trip album; collect photos from a trip | Choose an app | Group Trip Photo Sharing – GatherrGo | Collect everyone's trip photos and videos in one place, sorted by trip and activity, then look back on them in your gallery after you get home. | trip-documents, shared-itinerary, plan/bachelor-bachelorette-trip, help | Home, footer, trip-documents, bachelor |
-| `/features/polls` | group trip poll app | vote on trip destination; group decision app; trip date poll | Find a tool | Group Trip Poll App – GatherrGo | Settle dates, places and dinner with a group trip poll. Ask a question, add up to 10 options and see how everyone voted, inside your trip. | shared-itinerary, split-expenses, plan/bachelor-bachelorette-trip, help | Home, footer, shared-itinerary, swee, bachelor, reunion, compare/wanderlog |
+| `/features/polls` | group trip poll app | vote on trip destination; group decision app; trip date poll | Find a tool | Group Trip Poll App – GatherrGo | Settle dates, places and dinner with a group trip poll. Ask a question, add up to 10 options and watch the votes come in, inside your trip. | shared-itinerary, split-expenses, plan/bachelor-bachelorette-trip, help | Home, footer, shared-itinerary, swee, bachelor, reunion, compare/wanderlog |
 | `/features/swee-ai-assistant` | AI group trip planner | AI itinerary for a group; AI trip assistant app | Compare tools | AI Group Trip Planner – GatherrGo | Meet Swee, the AI assistant in GatherrGo. Describe your group trip and Swee drafts a day-by-day itinerary that you check before it's saved. | shared-itinerary, polls, compare/wanderlog, help | Home, footer, shared-itinerary, reunion, compare/wanderlog |
 | `/plan/bachelor-bachelorette-trip` | bachelorette trip planner | bachelor trip planning checklist; hen and stag trip; split bachelorette costs | How-to | Bachelor and Bachelorette Trip Planner – GatherrGo | Plan a bachelor or bachelorette trip step by step: agree the budget, vote on dates, book the stay, split the costs and keep the photos together. | polls, split-expenses, group-photos, plan/friends-road-trip | Home, footer, polls, group-photos |
 | `/plan/family-reunion` | family reunion trip planner | how to plan a family reunion; multi-generation trip | How-to | Family Reunion Trip Planner – GatherrGo | Plan a family reunion trip across households: choose dates by poll, share one itinerary, keep bookings together and split the costs fairly. | trip-documents, polls, split-expenses, swee-ai-assistant | Home, footer, trip-documents |
@@ -57,7 +57,7 @@ Not checked: search volumes. They need a paid tool or Search Console data.
 |---|---|---|---|---|---|
 | `/` | group trip planner app | group travel app; plan a trip with friends | Choose an app | Group Trip Planner App – GatherrGo | GatherrGo is a group trip planner app with a shared itinerary, split expenses, trip documents, polls and photos, so your group plans in one space. |
 | `/about` | about GatherrGo | GatherrGo team; GatherrGo founder | Navigational | About Us and Our Team – GatherrGo | GatherrGo is a group travel app built by a small team. Read why we started it, what we value, and who Ankan Nandi and Akash Yadav are. |
-| `/careers` | GatherrGo careers | remote travel startup jobs | Navigational | Careers and Remote Roles – GatherrGo | See open remote roles at GatherrGo in marketing and design, what it is like to work with our small team, and how to send us your application. |
+| `/careers` | GatherrGo careers | remote travel startup jobs | Navigational | Careers and Remote Roles – GatherrGo | See the open remote roles at GatherrGo in marketing and design, and how to apply to join the small team behind our group travel app. |
 | `/blogs` | group travel tips | group trip guides; travel with friends | Learn | Group Travel Tips and Guides – GatherrGo | Guides from the GatherrGo team on planning group trips: choosing a destination, agreeing on a budget, splitting costs and keeping plans together. |
 | `/contact` | contact GatherrGo | GatherrGo support | Navigational | Contact Us – GatherrGo | Contact the GatherrGo team with a question, a problem or feedback. Use the form or write to Hello@GatherrGo.com and we will reply by email. |
 | `/privacy` | GatherrGo privacy policy | – | Navigational | Privacy Policy – GatherrGo | Read the GatherrGo Privacy Policy: which personal data we collect in the app and on this website, why we use it, and the choices you have about it. |
@@ -110,7 +110,7 @@ Every product claim on the site and in the drafts. Paths are from the repository
 | 24 | Gallery of past trips and events, custom albums | `app/src/screens/home/GalleryTab.tsx` |
 | 25 | Only accepted friends can open your gallery | `backend/src/modules/users/galleryOverlay.service.js` |
 | 26 | Friends can like and comment on gallery items | `backend/src/modules/users/routes.js` |
-| 27 | Polls: 2–10 options, one vote each, vote can be changed or removed, counts and percentages, complete and reopen | `backend/src/modules/shared/polls/polls.service.js` |
+| 27 | Polls: 2–10 options, one vote each, vote can be changed or removed, counts and percentages without names, complete and reopen | `backend/src/modules/shared/polls/polls.service.js` |
 | 28 | Notes with categories (general, idea, important, to-do) and favorites | `backend/src/modules/shared/notes/notes.service.js` |
 | 29 | Invite friends in the app, or new people by SMS, email or WhatsApp link | `app/src/components/common/InviteViaChannels.tsx` |
 | 30 | People with an account accept an invite in Requests | `app/src/screens/main/NotificationsScreen.tsx` |
@@ -148,6 +148,7 @@ Every product claim on the site and in the drafts. Paths are from the repository
 | Sign-up with Facebook; "export your memories first" | Data deletion | Reworded | The app has Google sign-in and no export. |
 | Reminders 10, 30 and 60 minutes before an activity | Never published | Not claimed | They are calculated in India time while `TRIP_TIMEZONES` is off, so they are wrong for trips elsewhere. |
 | Upload counts (photos, documents) | Never published | Not claimed | The in-app FAQ and the server settings give different numbers. |
+| "Members can leave a trip on their own" | Never published | Not claimed | The server allows it, but the app has no button for it. |
 | Works offline, receipt scanning, currency conversion, ratings, user numbers, "no ads", "free forever" | Never published | Not claimed | Not true, or ruled out by the brief. |
 
 ## 6. Competitor facts
@@ -178,10 +179,40 @@ Left out because no official page we could read states it: prices of either Pro 
 Filled in from `npm run check:content` after the build.
 
 <!-- word-counts:start -->
+| Page | Words | Status |
+|---|---|---|
+| `/features/split-expenses` | 807 | Built, in the sitemap and llms.txt |
+| `/features/shared-itinerary` | 746 | Built, in the sitemap and llms.txt |
+| `/features/trip-documents` | 776 | Built, in the sitemap and llms.txt |
+| `/features/group-photos` | 719 | Built, in the sitemap and llms.txt |
+| `/features/polls` | 757 | Built, in the sitemap and llms.txt |
+| `/features/swee-ai-assistant` | 751 | Built, in the sitemap and llms.txt |
+| `/plan/bachelor-bachelorette-trip` | 840 | Built, in the sitemap and llms.txt |
+| `/plan/family-reunion` | 823 | Built, in the sitemap and llms.txt |
+| `/plan/friends-road-trip` | 819 | Built, in the sitemap and llms.txt |
+| `/compare/splitwise` | 833 | Built, in the sitemap and llms.txt |
+| `/compare/wanderlog` | 854 | Built, in the sitemap and llms.txt |
+| `/help` | 960 | Built, in the sitemap and llms.txt |
+| `/authors/ankan-nandi` | 73 | Built, in the sitemap and llms.txt |
+| `/authors/akash-yadav` | 61 | Built, in the sitemap and llms.txt |
+| `/` | 1043 | Built, in the sitemap and llms.txt |
+| `/about` | 263 | Built, in the sitemap and llms.txt |
+| `/careers` | 55 | Built, in the sitemap and llms.txt |
+| `/blogs` | 261 | Built, in the sitemap and llms.txt |
+| `/contact` | 487 | Built, in the sitemap and llms.txt |
+| `/privacy` | 914 | Built, in the sitemap and llms.txt |
+| `/terms` | 599 | Built, in the sitemap and llms.txt |
+| `/data-deletion` | 281 | Built, noindex |
+| `/careers/social-media-manager` | 161 | Built, noindex |
+| `/careers/design-intern` | 175 | Built, noindex |
+| `/blogs/group-trip-budget` | 1988 | Draft, to be published by a person |
+| `/blogs/group-trip-ideas` | 2185 | Draft, to be published by a person |
+| `/blogs/how-to-plan-a-group-trip` | 2008 | Draft, to be published by a person |
 <!-- word-counts:end -->
 
 ## 8. TODO for a person
 
 - Consent of Ankan Nandi and Akash Yadav to be named as authors, and their LinkedIn profile URLs (`frontend/src/app/lib/team.ts`). None is in the repo.
 - Real app screenshots for: shared itinerary, documents, polls, Swee (feature pages) and the three guides. The pages use existing images or none; each spot has a `TODO(person)` comment.
+- **Replace the two expense screenshots** used on Home and `/features/split-expenses`. They show an older app: tabs "All Expenses / Balances", a "Clear Dues" button and a "Feed" tab. The app now has Expense / Total / Balance, "Settle" and no feed.
 - Publish the guides, then switch on the redirects: `frontend/aws/RUNBOOK.md` section 9.
