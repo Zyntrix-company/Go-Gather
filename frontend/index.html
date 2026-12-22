@@ -4,6 +4,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- ── Self-healing reload ──────────────────────────────────────────── -->
+    <!-- A page kept open across a deploy can ask for a bundle that is gone.  -->
+    <!-- Reload once to get the current index.html. The timestamp stops a     -->
+    <!-- loop: no second reload within 5 minutes. Must stay above any asset.  -->
+    <script>
+      (function () {
+        var KEY = 'gg-asset-reload';
+        function reloadOnce() {
+          try {
+            if (Date.now() - Number(sessionStorage.getItem(KEY) || 0) < 300000) return;
+            sessionStorage.setItem(KEY, String(Date.now()));
+          } catch (e) {
+            return; // no storage, so no way to prevent a loop
+          }
+          location.reload();
+        }
+        window.addEventListener('vite:preloadError', reloadOnce);
+        window.addEventListener('error', function (event) {
+          var el = event.target;
+          var isModule = el && el.tagName === 'SCRIPT' && el.type === 'module';
+          var isStyles = el && el.tagName === 'LINK' && el.rel === 'stylesheet';
+          if (isModule || isStyles) reloadOnce();
+        }, true);
+      })();
+    </script>
+
+    <link rel="preload" href="/src/assets/fonts/nunito-latin-700-800.woff2" as="font" type="font/woff2" crossorigin />
+
     <!-- ── Favicon ──────────────────────────────────────────────────────── -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -20,24 +48,23 @@
     <!-- ── Primary Meta Tags ────────────────────────────────────────────── -->
     <!-- Static fallbacks — react-helmet-async overrides for JS clients.    -->
     <!-- Scrapers (WhatsApp, Slack, iMessage) read this raw HTML only.      -->
+    <!-- No canonical, og:url or robots here: this file serves every URL,   -->
+    <!-- so SEO.tsx sets those per page.                                    -->
     <title>GatherrGo - All-in-One Group Travel & Event Collaboration App</title>
     <meta name="description" content="Plan, organize, and experience trips with GatherrGo. Manage itineraries, store bookings, split expenses, share memories, and collaborate with your group." />
     <meta name="keywords" content="GatherrGo, group travel, travel planning, group trip planner, split expenses, group itinerary, travel app, trip organizer, group vacation planner" />
     <meta name="author" content="GatherrGo" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://www.gatherrgo.com/" />
 
     <!-- ── Open Graph (WhatsApp, Facebook, iMessage, Slack) ────────────── -->
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GatherrGo" />
-    <meta property="og:url" content="https://www.gatherrgo.com/" />
     <meta property="og:title" content="GatherrGo - All-in-One Group Travel & Event Collaboration App" />
     <meta property="og:description" content="Plan, organize, and experience trips together with GatherrGo. Manage itineraries, store bookings, split expenses, share memories, and collaborate seamlessly with your group." />
     <meta property="og:image" content="https://www.gatherrgo.com/og-image.png" />
     <meta property="og:image:secure_url" content="https://www.gatherrgo.com/og-image.png" />
-    <meta property="og:image:width" content="4800" />
-    <meta property="og:image:height" content="2520" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:alt" content="GatherrGo — Group Travel Planning App" />
 
@@ -89,14 +116,6 @@
       "description": "All-in-One Group Travel & Event Collaboration App — plan trips, manage itineraries, store bookings, split expenses, and share memories.",
       "publisher": {
         "@id": "https://www.gatherrgo.com/#organization"
-      },
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://www.gatherrgo.com/blogs?q={search_term_string}"
-        },
-        "query-input": "required name=search_term_string"
       }
     }
     </script>
@@ -118,22 +137,6 @@
       "publisher": {
         "@id": "https://www.gatherrgo.com/#organization"
       }
-    }
-    </script>
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      "name": "GatherrGo Site Navigation",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "About", "url": "https://www.gatherrgo.com/about" },
-        { "@type": "ListItem", "position": 2, "name": "Careers", "url": "https://www.gatherrgo.com/careers" },
-        { "@type": "ListItem", "position": 3, "name": "Blog", "url": "https://www.gatherrgo.com/blogs" },
-        { "@type": "ListItem", "position": 4, "name": "Contact", "url": "https://www.gatherrgo.com/contact" },
-        { "@type": "ListItem", "position": 5, "name": "Privacy Policy", "url": "https://www.gatherrgo.com/privacy" },
-        { "@type": "ListItem", "position": 6, "name": "Terms & Conditions", "url": "https://www.gatherrgo.com/terms" }
-      ]
     }
     </script>
   </head>

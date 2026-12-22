@@ -21,9 +21,9 @@ export default defineConfig({
   assetsInclude: ['**/*.svg', '**/*.csv'],
 
   build: {
-    // Target Safari 12+ / iOS 12+ — transpiles optional chaining (?.),
-    // nullish coalescing (??), and other ES2020+ syntax that older Safari
-    // versions do not support natively.
-    target: ['es2019', 'safari12'],
+    // Minimum browsers (keep in step with .browserslistrc). Tailwind v4's CSS (@layer, oklch,
+    // color-mix) sets the floor, so targeting anything older for JS alone gains nothing.
+    target: ['es2020', 'safari15.4', 'chrome111', 'firefox128'],
+    cssTarget: ['es2020', 'safari15.4', 'chrome111', 'firefox128'],
   },
 })

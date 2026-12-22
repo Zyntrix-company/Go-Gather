@@ -1,5 +1,7 @@
-> 0.5%
-last 2 versions
-not dead
-Safari >= 12
-iOS >= 12
+# Minimum supported browsers: Tailwind v4 CSS needs these (see build.target in vite.config.ts)
+Safari >= 15.4
+iOS >= 15.4
+Chrome >= 111
+Edge >= 111
+Firefox >= 128
+Samsung >= 22
