@@ -6,6 +6,18 @@ on:
       - main
     paths:
       - 'frontend/**'
+  # Blog posts are pre-rendered, so a new or edited post needs a new build. The backend can ask for
+  # one (see "Publish blog posts" in frontend/aws/RUNBOOK.md); the daily run picks up the rest.
+  repository_dispatch:
+    types: [blog-published]
+  schedule:
+    - cron: '30 1 * * *' # 01:30 UTC, 07:00 in India
+  workflow_dispatch:
+
+# One deploy at a time: two uploads at once could mix files from different builds.
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -14,6 +26,8 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v3
+      with:
+        fetch-depth: 0 # full history: sitemap.xml uses each page's last commit date
 
     - name: Setup Node.js
       uses: actions/setup-node@v4
@@ -26,7 +40,7 @@ jobs:
       working-directory: ./frontend
       run: npm install
 
-    - name: Build Vite app
+    - name: Build and pre-render
       working-directory: ./frontend
       env:
         VITE_API_URL: https://api.gatherrgo.com
@@ -41,6 +55,10 @@ jobs:
         VITE_DEMO_VIDEO_URL: ${{ vars.DEMO_VIDEO_URL }}
       run: npm run build
 
+    - name: Check the pre-rendered pages
+      working-directory: ./frontend
+      run: npm run check
+
     - name: Configure AWS credentials
       uses: aws-actions/configure-aws-credentials@v2
       with:
@@ -53,39 +71,39 @@ jobs:
         # Hashed assets — cache for 1 year (filename changes every build).
         # No --delete: pages opened before this deploy still need the previous bundles.
         # webp and woff2 get an explicit type because the AWS CLI may not know them.
-        aws s3 sync frontend/dist/assets s3://gatherrgo-frontend/assets \
+        aws s3 sync frontend/build/client/assets s3://gatherrgo-frontend/assets \
           --exclude "*.webp" --exclude "*.woff2" \
           --cache-control "public, max-age=31536000, immutable"
-        aws s3 sync frontend/dist/assets s3://gatherrgo-frontend/assets \
+        aws s3 sync frontend/build/client/assets s3://gatherrgo-frontend/assets \
           --exclude "*" --include "*.webp" --content-type "image/webp" \
           --cache-control "public, max-age=31536000, immutable"
-        aws s3 sync frontend/dist/assets s3://gatherrgo-frontend/assets \
+        aws s3 sync frontend/build/client/assets s3://gatherrgo-frontend/assets \
           --exclude "*" --include "*.woff2" --content-type "font/woff2" \
           --cache-control "public, max-age=31536000, immutable"
 
         # sitemap.xml — S3 defaults to octet-stream for .xml; must be set explicitly
-        aws s3 cp frontend/dist/sitemap.xml s3://gatherrgo-frontend/sitemap.xml \
+        aws s3 cp frontend/build/client/sitemap.xml s3://gatherrgo-frontend/sitemap.xml \
           --content-type "application/xml" \
           --cache-control "public, max-age=3600" \
           --metadata-directive REPLACE
 
         # robots.txt
-        aws s3 cp frontend/dist/robots.txt s3://gatherrgo-frontend/robots.txt \
+        aws s3 cp frontend/build/client/robots.txt s3://gatherrgo-frontend/robots.txt \
           --content-type "text/plain; charset=utf-8" \
           --cache-control "public, max-age=3600" \
           --metadata-directive REPLACE
 
         # Static images — 24 h cache (no content hash, may change between deploys)
         for file in og-image.png apple-touch-icon.png favicon.ico logo.png; do
-          if [ -f "frontend/dist/$file" ]; then
-            aws s3 cp "frontend/dist/$file" "s3://gatherrgo-frontend/$file" \
+          if [ -f "frontend/build/client/$file" ]; then
+            aws s3 cp "frontend/build/client/$file" "s3://gatherrgo-frontend/$file" \
               --content-type "image/png" \
               --cache-control "public, max-age=86400" \
               --metadata-directive REPLACE
           fi
         done
 
-        aws s3 cp frontend/dist/favicon.svg s3://gatherrgo-frontend/favicon.svg \
+        aws s3 cp frontend/build/client/favicon.svg s3://gatherrgo-frontend/favicon.svg \
           --content-type "image/svg+xml" \
           --cache-control "public, max-age=86400" \
           --metadata-directive REPLACE
@@ -93,25 +111,19 @@ jobs:
         # Universal Links / App Links verification — extensionless, must be application/json
         # or iOS/Android verification fails. Required for https://gatherrgo.com/invite/... to
         # open the app instead of a browser.
-        aws s3 cp frontend/dist/.well-known/apple-app-site-association s3://gatherrgo-frontend/.well-known/apple-app-site-association \
+        aws s3 cp frontend/build/client/.well-known/apple-app-site-association s3://gatherrgo-frontend/.well-known/apple-app-site-association \
           --content-type "application/json" \
           --cache-control "public, max-age=3600" \
           --metadata-directive REPLACE
-        aws s3 cp frontend/dist/.well-known/assetlinks.json s3://gatherrgo-frontend/.well-known/assetlinks.json \
+        aws s3 cp frontend/build/client/.well-known/assetlinks.json s3://gatherrgo-frontend/.well-known/assetlinks.json \
           --content-type "application/json" \
           --cache-control "public, max-age=3600" \
           --metadata-directive REPLACE
 
-        # 404 page — CloudFront returns it with status 404 (see frontend/aws/RUNBOOK.md)
-        aws s3 cp frontend/dist/404.html s3://gatherrgo-frontend/404.html \
-          --content-type "text/html; charset=utf-8" \
-          --cache-control "no-cache" \
-          --metadata-directive REPLACE
-
-        # Everything else (manifests, etc.)
-        aws s3 sync frontend/dist s3://gatherrgo-frontend \
-          --exclude "index.html" \
-          --exclude "404.html" \
+        # Everything else (images without a content hash, etc.)
+        aws s3 sync frontend/build/client s3://gatherrgo-frontend \
+          --exclude "*.html" \
+          --exclude "*.data" \
           --exclude "assets/*" \
           --exclude "sitemap.xml" \
           --exclude "robots.txt" \
@@ -121,18 +133,27 @@ jobs:
           --exclude "favicon.svg" \
           --exclude "logo.png" \
           --exclude ".well-known/*" \
-          --cache-control "public, max-age=86400" \
-          --delete
+          --cache-control "public, max-age=86400"
 
-        # index.html goes last, once every bundle it points to is uploaded.
-        # Never cached, so users always get fresh JS/CSS hashes.
-        aws s3 cp frontend/dist/index.html s3://gatherrgo-frontend/index.html \
+        # Pages and their data (blogs.data, used by links clicked in the browser) go last, once
+        # every bundle they point to is uploaded. Always revalidated, so users get fresh hashes.
+        aws s3 cp frontend/build/client s3://gatherrgo-frontend --recursive \
+          --exclude "*" --include "*.data" \
+          --content-type "text/x-script; charset=utf-8" \
+          --cache-control "no-cache"
+        aws s3 cp frontend/build/client s3://gatherrgo-frontend --recursive \
+          --exclude "*" --include "*.html" \
           --content-type "text/html; charset=utf-8" \
-          --cache-control "no-cache, no-store, must-revalidate" \
-          --metadata-directive REPLACE
+          --cache-control "no-cache"
+
+        # Remove pages that no longer exist (e.g. an unpublished post). Never touches assets/.
+        # --size-only: everything is uploaded already, so this must not upload it again.
+        aws s3 sync frontend/build/client s3://gatherrgo-frontend \
+          --exclude "assets/*" --exclude ".well-known/*" \
+          --size-only --delete
 
     - name: Invalidate CloudFront cache
       run: |
         aws cloudfront create-invalidation \
           --distribution-id ${{ secrets.CLOUDFRONT_FRONTEND_DISTRIBUTION_ID }} \
-          --paths "/index.html" "/404.html" "/robots.txt" "/sitemap.xml" "/*.png" "/*.ico" "/*.svg" "/.well-known/*"
+          --paths "/*"

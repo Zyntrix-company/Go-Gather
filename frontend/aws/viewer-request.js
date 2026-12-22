@@ -7,7 +7,8 @@
  *   1. /assets/* passes through untouched on every host, so a missing bundle is a real 404.
  *   2. gatherrgo.com → 301 www.gatherrgo.com, except /.well-known/* and /invite/*. iOS and
  *      Android verify app links on the apex and don't follow redirects.
- *   3. Page paths (no file extension) are served by /index.html, the single-page app.
+ *   3. /invite/* is served by the app shell, and pages (no file extension) by their pre-rendered
+ *      file: /about and /about/ → /about/index.html. A page that doesn't exist is a real 404.
  */
 var APEX = 'gatherrgo.com';
 var WWW = 'https://www.gatherrgo.com';
@@ -33,7 +34,7 @@ function handler(event) {
 
   // Always the app, even if a token contains a dot.
   if (uri.startsWith('/invite/')) {
-    request.uri = '/index.html';
+    request.uri = '/__spa-fallback.html';
     return request;
   }
 
@@ -52,7 +53,9 @@ function handler(event) {
   }
 
   var lastSegment = uri.substring(uri.lastIndexOf('/') + 1);
-  if (lastSegment.indexOf('.') === -1) request.uri = '/index.html';
+  if (lastSegment.indexOf('.') === -1) {
+    request.uri = uri + (uri.endsWith('/') ? '' : '/') + 'index.html';
+  }
 
   return request;
 }
