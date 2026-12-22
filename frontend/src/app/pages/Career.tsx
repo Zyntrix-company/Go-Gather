@@ -51,14 +51,21 @@ export default function Career() {
         </m.p>
         
         <div className="flex justify-center mt-8">
-           <button className="px-8 py-4 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-bold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:-translate-y-1">
+           <a
+             href="#open-positions"
+             onClick={(e) => {
+               e.preventDefault();
+               document.getElementById('open-positions')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+             }}
+             className="px-8 py-4 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-bold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:-translate-y-1"
+           >
              View Openings
-           </button>
+           </a>
         </div>
       </section>
 
       {/* Job Listings */}
-      <section className="max-w-4xl mx-auto w-full">
+      <section id="open-positions" className="max-w-4xl mx-auto w-full scroll-mt-28">
         <div className="flex justify-center items-center mb-10">
           <h2 className="text-2xl font-normal text-slate-900 text-center">Open Positions</h2>
         </div>

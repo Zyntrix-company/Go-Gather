@@ -81,14 +81,35 @@ export default function DataDeletion() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [formData, setFormData] = useState({ email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Sent through the contact API (stored in contact_submissions and emailed to the team).
+  // The API requires all five fields; only the email and details come from the visitor.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
+    setSending(true);
+    setError('');
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Data deletion request',
+          email: formData.email.trim(),
+          subject: 'Data Deletion Request',
+          country: 'Not provided',
+          message: formData.message.trim() || 'Full account deletion requested. No additional details given.',
+        }),
+      });
+      if (!res.ok) throw new Error();
+      setSubmitted(true);
       setFormData({ email: '', message: '' });
-    }, 3500);
+    } catch {
+      setError('We couldn’t send your request. Please try again, or email Support@GatherrGo.com with the subject "Data Deletion Request".');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -208,12 +229,12 @@ export default function DataDeletion() {
         </div>
 
         {submitted ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
+          <div role="status" className="flex flex-col items-center justify-center py-10 text-center">
             <div className="w-14 h-14 rounded-full bg-teal-100 flex items-center justify-center mb-4">
               <Send className="w-7 h-7 text-teal-600" />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-1">Request Received</h3>
-            <p className="text-slate-500 text-sm">We'll process your deletion request and confirm via email within 30 days.</p>
+            <p className="text-slate-500 text-sm">We'll verify your identity by email, then delete your data within 30 days of verification.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -236,16 +257,23 @@ export default function DataDeletion() {
                 rows={3}
                 value={formData.message}
                 onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
-                placeholder="e.g. delete only specific trips, or full account deletion"
+                placeholder="e.g. the phone number on your account, or anything that helps us find it"
                 className="w-full px-4 py-3 rounded-xl bg-white/50 border border-teal-100 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all outline-none text-slate-700 placeholder:text-slate-400 text-sm resize-none"
               />
             </div>
+            {error && (
+              <p role="alert" className="flex items-start gap-2 text-sm text-red-600">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                {error}
+              </p>
+            )}
             <button
               type="submit"
-              className="px-8 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold transition-all shadow-[0_4px_14px_0_rgba(239,68,68,0.3)] hover:-translate-y-0.5 flex items-center gap-2 text-sm"
+              disabled={sending}
+              className="px-8 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold transition-all shadow-[0_4px_14px_0_rgba(239,68,68,0.3)] hover:-translate-y-0.5 flex items-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
               <Trash2 className="w-4 h-4" />
-              Submit Deletion Request
+              {sending ? 'Sending…' : 'Submit Deletion Request'}
             </button>
           </form>
         )}
