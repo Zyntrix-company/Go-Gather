@@ -1,22 +1,19 @@
 import React from 'react';
 import * as m from 'motion/react-m';
-import { Zap, Plus, Smile, DollarSign, CheckCircle2, PlayCircle, Calendar, FileText, Users, MapPin, Bell, Image as ImageIcon, CheckSquare, StickyNote, LayoutGrid, Camera, Download, Lock, UserCircle, Globe, Volleyball, Music } from 'lucide-react';
+import { Zap, Plus, Smile, DollarSign, CheckCircle2, PlayCircle, Calendar, FileText, Users, MapPin, Bell, Image as ImageIcon, CheckSquare, StickyNote, LayoutGrid, Camera, UserCircle, Volleyball, Music } from 'lucide-react';
 import { Link } from 'react-router';
 import { PhoneMockup } from '../components/PhoneMockup';
 import { SweeIcon } from '../components/SweeIcon';
-import { NotifyForm } from '../components/NotifyForm';
-import { StoreBadges } from '../components/StoreBadges';
-import { buildMeta, homeSchemas } from '../lib/meta';
+import { DownloadSection } from '../components/DownloadSection';
+import { Faq } from '../components/Faq';
+import { homeFaqs } from '../content/homeFaqs';
+import { buildMeta, DEFINITION, faqSchema, homeSchemas } from '../lib/meta';
 import { useHydrated } from '../lib/useHydrated';
-import { DEMO_VIDEO_URL, DOWNLOAD_PATH, HAS_STORE_LINK } from '../lib/links';
+import { DEMO_VIDEO_URL, DOWNLOAD_PATH } from '../lib/links';
 import expensesImage from '../../assets/images/group-expense-split-screen.webp';
 import balancesImage from '../../assets/images/group-trip-balances-screen.webp';
 import profileImage1 from '../../assets/images/trip-album-profile-tokyo-kyoto.webp';
 import profileImage2 from '../../assets/images/trip-album-profile-dubai-petra.webp';
-import feed1 from '../../assets/images/travel-feed-bali-villa-post.webp';
-import feed2 from '../../assets/images/travel-feed-friends-sunset-post.webp';
-import feed3 from '../../assets/images/travel-feed-usa-road-trip-post.webp';
-import feed4 from '../../assets/images/travel-feed-canada-camping-post.webp';
 import uluwatuImage from '../../assets/images/bali-uluwatu-temple.webp';
 import seminyakImage from '../../assets/images/bali-seminyak-beach.webp';
 import tanahLotImage from '../../assets/images/bali-tanah-lot.webp';
@@ -33,13 +30,15 @@ const FloatingScrollButton = React.lazy(() =>
     .catch(() => ({ default: () => null })),
 );
 
+const textLink = 'font-semibold text-teal-700 hover:text-teal-600 transition-colors';
+
 export const meta = () =>
   buildMeta({
-    title: 'GatherrGo - All-in-One Group Travel & Event Collaboration App',
+    title: 'Group Trip Planner App – GatherrGo',
     description:
-      'Plan, organize, and experience trips with GatherrGo. Manage itineraries, store bookings, split expenses, share memories, and collaborate with your group.',
+      'GatherrGo is a group trip planner app with a shared itinerary, split expenses, trip documents, polls and photos, so your group plans in one space.',
     path: '/',
-    jsonLd: homeSchemas,
+    jsonLd: [...homeSchemas, faqSchema(homeFaqs)],
   });
 
 export default function Home() {
@@ -98,6 +97,16 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Definition */}
+      <section className="px-6 py-12 relative">
+        <div className="max-w-4xl mx-auto text-left md:text-center space-y-6">
+          <h2 className="text-3xl md:text-5xl font-bold text-slate-900">
+            What is <span className="text-teal-600">GatherrGo</span>?
+          </h2>
+          <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed">{DEFINITION}</p>
+        </div>
+      </section>
+
       {/* Feature 1: Create Trips */}
       <section className="px-6 py-12 relative">
         <div className="max-w-4xl mx-auto flex flex-col items-center text-center gap-12">
@@ -113,12 +122,12 @@ export default function Home() {
                   <Plus className="w-6 h-6" />
                 </div>
                 <h2 className="text-3xl md:text-5xl font-bold text-slate-900">
-                  Create trips in <span className="text-teal-600">Seconds</span>
+                  Start a trip in <span className="text-teal-600">One Form</span>
                 </h2>
               </div>
               <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed">
-                Kickstart your adventure effortlessly. Upload documents, invite your squad, set the location, 
-                and toggle reminders—all in one tap.
+                Name the trip and set the dates and places. Add documents, members and reminders in the same
+                form, or leave them for later.
               </p>
             </div>
 
@@ -126,7 +135,7 @@ export default function Home() {
               {[
                 { 
                   icon: <FileText className="w-5 h-5" />, 
-                  title: "Extract Details", 
+                  title: "Import from Email", 
                   color: "bg-orange-100 text-orange-600"
                 },
                 { 
@@ -175,23 +184,23 @@ export default function Home() {
               </h2>
             </div>
             <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed">
-              Planning a trip has never been easier. Swee learns your preferences and builds the perfect itinerary in seconds.
+              Tell Swee where you're going and who's coming. It drafts a day-by-day itinerary, and nothing is saved until you say so.
             </p>
              <div className="grid grid-cols-1 gap-6 mt-8">
               {[
                 { 
                   title: "Personalized Planning", 
-                  desc: "Ask Swee to plan your entire trip, from hotels to hidden gems.",
+                  desc: "Set the group, budget and focus, such as food or nature, and Swee plans around them.",
                   color: "bg-indigo-100 text-indigo-600"
                 },
                 { 
-                  title: "Group Chat Collaboration", 
-                  desc: "Add Swee to your group chat to suggest spots and settle debates.",
+                  title: "Saves to Your Trip", 
+                  desc: "Approve the plan and its activities appear in the itinerary your group shares.",
                   color: "bg-rose-100 text-rose-600"
                 },
                 { 
-                  title: "Smart Recommendations", 
-                  desc: "Get real-time suggestions based on your budget and style.",
+                  title: "Answers Along the Way", 
+                  desc: "Ask about the best season, local food, packing or how to get there.",
                   color: "bg-amber-100 text-amber-600"
                 }
               ].map((item, i) => (
@@ -208,6 +217,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
+            <p><Link to="/features/swee-ai-assistant" className={textLink}>What Swee can and can't do</Link></p>
           </m.div>
           <m.div 
             initial={{ x: 20 }}
@@ -274,7 +284,6 @@ export default function Home() {
                       </div>
                       <h3 className="font-bold text-slate-900 mb-1 text-sm">Uluwatu Temple</h3>
                       <p className="text-xs text-slate-600 mb-1.5">Monkey Forest • Rice Terraces • Traditional Dinner</p>
-                      <p className="text-sm text-teal-600 font-semibold">$450/group</p>
                     </div>
                   </div>
                 </div>
@@ -307,7 +316,6 @@ export default function Home() {
                       </div>
                       <h3 className="font-bold text-slate-900 mb-1 text-sm">Seminyak Beach</h3>
                       <p className="text-xs text-slate-600 mb-1.5">Beach Club • Snorkeling • Sunset Vibes</p>
-                      <p className="text-sm text-teal-600 font-semibold">$520/group</p>
                     </div>
                   </div>
                 </div>
@@ -338,7 +346,6 @@ export default function Home() {
                       </div>
                       <h3 className="font-bold text-xs text-slate-900">Tanah Lot</h3>
                       <p className="text-xs text-slate-600 mb-1.5">Ocean Temple</p>
-                      <p className="text-xs text-teal-600 font-semibold">$380/group</p>
                     </div>
                   </div>
                 </m.div>
@@ -366,7 +373,6 @@ export default function Home() {
                       </div>
                       <h3 className="font-bold text-xs text-slate-900">Waterfall Trek</h3>
                       <p className="text-xs text-slate-600 mb-1.5">Hidden Gem</p>
-                      <p className="text-xs text-teal-600 font-semibold">$200/group</p>
                     </div>
                   </div>
                 </m.div>
@@ -395,7 +401,7 @@ export default function Home() {
                 </h2>
               </div>
               <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed">
-                Upload docs, take notes, track expenses, and share moments—manage every detail exactly how you want.
+                Every trip has a place for its documents, photos, polls, activities, expenses and notes.
               </p>
             </div>
 
@@ -404,40 +410,46 @@ export default function Home() {
                 { 
                   icon: <FileText className="w-5 h-5" />, 
                   title: "Import Docs", 
+                  to: "/features/trip-documents",
                   color: "bg-orange-100 text-orange-600 group-hover:bg-orange-200"
                 },
                 { 
                   icon: <ImageIcon className="w-5 h-5" />, 
                   title: "Share Photos", 
+                  to: "/features/group-photos",
                   color: "bg-pink-100 text-pink-600 group-hover:bg-pink-200"
                 },
                 { 
                   icon: <CheckSquare className="w-5 h-5" />, 
                   title: "Group Polls", 
+                  to: "/features/polls",
                   color: "bg-violet-100 text-violet-600 group-hover:bg-violet-200"
                 },
                 { 
                   icon: <Plus className="w-5 h-5" />, 
                   title: "Add Activities", 
+                  to: "/features/shared-itinerary",
                   color: "bg-cyan-100 text-cyan-600 group-hover:bg-cyan-200"
                 },
                 { 
                   icon: <DollarSign className="w-5 h-5" />, 
                   title: "Track Expenses", 
+                  to: "/features/split-expenses",
                   color: "bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200"
                 },
                 { 
                   icon: <StickyNote className="w-5 h-5" />, 
                   title: "Keep Notes", 
+                  to: "/help",
                   color: "bg-yellow-100 text-yellow-600 group-hover:bg-yellow-200"
                 }
               ].map((card, i) => (
-                <div key={i} className="bg-white/60 p-4 sm:px-6 sm:py-4 rounded-xl border border-white/60 hover:border-teal-300 shadow-sm transition-all group flex flex-col sm:flex-row items-center sm:justify-start justify-center gap-3 h-24 sm:h-20">
+                <Link key={i} to={card.to} className="bg-white/60 p-4 sm:px-6 sm:py-4 rounded-xl border border-white/60 hover:border-teal-300 shadow-sm transition-all group flex flex-col sm:flex-row items-center sm:justify-start justify-center gap-3 h-24 sm:h-20">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${card.color}`}>
                     {card.icon}
                   </div>
                   <h3 className="font-bold text-slate-900 text-sm sm:text-base text-center sm:text-left leading-tight">{card.title}</h3>
-                </div>
+                </Link>
               ))}
             </div>
           </m.div>
@@ -494,12 +506,12 @@ export default function Home() {
               </h2>
             </div>
             <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed">
-              Add expenses to an activity or the trip. Split instantly. Zero awkwardness.
+              Add expenses to an activity or the trip, split them, and everyone sees who owes whom.
             </p>
              <ul className="space-y-4 pt-4">
               {[
-                "Multi-currency support", 
-                "Auto-balance calculation (who owes who)"
+                "Every currency tracked and settled separately", 
+                "Balances worked out for you, with fewer payments to settle up"
               ].map((item, i) => (
                 <li key={i} className="flex items-center gap-3 text-slate-700">
                   <div className="w-6 h-6 rounded-full bg-teal-100 flex items-center justify-center text-teal-600 text-xs">
@@ -529,27 +541,27 @@ export default function Home() {
               <h2 className="text-3xl md:text-5xl font-bold text-slate-900">Share <span className="text-teal-600">Memories</span></h2>
             </div>
              <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed">
-              Capture moments and upload photos directly to specific trip activities in seconds.
+              Add photos and videos to the trip, or put photos on the activity where you took them.
             </p>
             <div className="grid grid-cols-1 gap-6 mt-8">
               {[
                 { 
-                  title: "Snap & Sync Instantly", 
-                  desc: "No more chasing photos in group chats. Everything is organized by activity.",
+                  title: "One Place for the Group", 
+                  desc: "No more chasing photos in group chats. Everyone adds theirs to the same trip.",
                   color: "bg-indigo-100 text-indigo-600",
                   icon: <Camera className="w-3 h-3" />
                 },
                 { 
-                  title: "Export Your Way", 
-                  desc: "Download your entire journey or select specific collections.",
+                  title: "Kept in Your Gallery", 
+                  desc: "Past trips and events stay in your gallery, and you can make your own albums.",
                   color: "bg-rose-100 text-rose-600",
-                  icon: <Download className="w-3 h-3" />
+                  icon: <ImageIcon className="w-3 h-3" />
                 },
                 { 
-                  title: "Public or Private", 
-                  desc: "Keep memories intimate within the group or share your adventure with the world.",
+                  title: "Seen by Friends", 
+                  desc: "Your gallery is open to the friends you have accepted, not to the public.",
                   color: "bg-amber-100 text-amber-600",
-                  icon: <Lock className="w-3 h-3" />
+                  icon: <Users className="w-3 h-3" />
                 }
               ].map((item, i) => (
                 <div key={i} className="flex gap-4 p-4 rounded-xl bg-white/60 border border-white/60 hover:border-teal-300 shadow-sm transition-colors">
@@ -635,7 +647,7 @@ export default function Home() {
                 </h2>
               </div>
               <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed">
-                Maintain a beautifully organized profile containing albums of all your past trips and unforgettable events. Relive your favorite moments anytime.
+                Your profile keeps an album for every past trip and event, so you can look back on them whenever you like.
               </p>
             </div>
           </m.div>
@@ -677,58 +689,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Feature 5.75: Feeds */}
-      <section className="px-6 py-12 md:py-24 relative">
-        <div className="max-w-7xl mx-auto">
-          <m.div 
-            initial={{ y: 30 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col items-start lg:items-center text-left lg:text-center mb-16"
-          >
-            <div className="flex flex-row items-center justify-start lg:justify-center gap-4 mb-6 w-full">
-              <div className="w-12 h-12 rounded-2xl bg-teal-100 flex items-center justify-center text-teal-600 border border-teal-200 shrink-0">
-                <Globe className="w-6 h-6" />
-              </div>
-              <h2 className="text-3xl md:text-5xl font-bold text-slate-900">
-                <span className="text-teal-600">Explore</span> Adventures
-              </h2>
-            </div>
-            <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed max-w-3xl text-left lg:text-center lg:mx-auto">
-              Discover breathtaking journeys from travelers around the world. Explore their detailed itineraries, transparent expenses, and connect to follow their future adventures.
-            </p>
-          </m.div>
-
-          <div className="columns-2 lg:columns-4 gap-4 md:gap-6 lg:gap-8">
-            {[
-              { src: feed1, width: 351, height: 590, alt: 'Bali Bliss, a 7-day trip post with a villa pool seen from above' },
-              { src: feed2, width: 346, height: 613, alt: 'Golden Hour Vibes, a 4-day trip post from Spain with friends at sunset' },
-              { src: feed3, width: 347, height: 386, alt: 'Roadtrip to Nowhere, a 10-day USA trip post with a white convertible' },
-              { src: feed4, width: 352, height: 607, alt: 'Alpine Camping, a 2-day Canada trip post with a mountain view from a tent' },
-            ].map((feed, idx) => (
-              <m.div
-                key={idx}
-                initial={{ y: 40 }}
-                whileInView={{ y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1, duration: 0.5 }}
-                className="break-inside-avoid mb-4 md:mb-6 lg:mb-8 group relative rounded-2xl md:rounded-3xl overflow-hidden shadow-lg shadow-slate-200/50 border-[2px] md:border-[3px] border-white/80 bg-white hover:-translate-y-2 hover:shadow-2xl hover:shadow-teal-900/10 transition-all duration-300 cursor-pointer"
-              >
-                <img 
-                  src={feed.src}
-                  width={feed.width}
-                  height={feed.height}
-                  loading="lazy"
-                  decoding="async"
-                  alt={feed.alt} 
-                  className="w-full h-auto block transform group-hover:scale-[1.02] transition-transform duration-500" 
-                />
-              </m.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Feature 6: More Than Trips */}
        <section className="px-6 py-12 relative">
         <div className="max-w-7xl mx-auto mb-12 flex flex-col items-center text-center">
@@ -739,7 +699,7 @@ export default function Home() {
               <h2 className="text-3xl md:text-5xl font-bold text-slate-900">More Than <span className="text-teal-600">Trips</span></h2>
             </div>
             <p className="text-lg md:text-xl text-slate-600 font-normal max-w-2xl text-center mx-auto">
-              Plan, organize, split costs, and share memories. The same powerful tools that simplify your travels work perfectly for every celebration.
+              Events get the same documents, expenses, polls, notes and photos as a trip, for one date and place.
             </p>
         </div>
         <div className="max-w-4xl mx-auto grid grid-cols-2 gap-4 md:gap-6">
@@ -768,28 +728,31 @@ export default function Home() {
              </m.div>
            ))}
         </div>
+        <p className="mt-8 text-center text-slate-600">
+          Planning guides:{' '}
+          <Link to="/plan/bachelor-bachelorette-trip" className={textLink}>bachelor and bachelorette trips</Link>,{' '}
+          <Link to="/plan/family-reunion" className={textLink}>family reunions</Link> and{' '}
+          <Link to="/plan/friends-road-trip" className={textLink}>road trips with friends</Link>.
+        </p>
+      </section>
+
+      {/* FAQ */}
+      <section className="px-6 py-12 relative">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl md:text-5xl font-bold text-slate-900 text-left md:text-center mb-8 md:mb-12">
+            Frequently Asked <span className="text-teal-600">Questions</span>
+          </h2>
+          <Faq items={homeFaqs} />
+          <p className="mt-8 text-center text-slate-600">
+            More answers in <Link to="/help" className={textLink}>Help</Link>. Choosing between apps? Compare GatherrGo with{' '}
+            <Link to="/compare/splitwise" className={textLink}>Splitwise</Link> or{' '}
+            <Link to="/compare/wanderlog" className={textLink}>Wanderlog</Link>.
+          </p>
+        </div>
       </section>
 
       {/* CTA Section */}
-      <section id="download" className="px-6 py-12 scroll-mt-20">
-        <div className="max-w-5xl mx-auto text-center relative p-12 rounded-3xl overflow-hidden border border-teal-100 shadow-2xl shadow-teal-900/10">
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-50 to-white" />
-          
-          <div className="relative z-10">
-            <h2 className="text-[30px] sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4 md:mb-6 tracking-tight">Ready to <span className="text-teal-600">GatherrGo</span>?</h2>
-            <p className="text-sm md:text-lg text-slate-600 mb-8 mx-auto leading-relaxed max-w-[280px] md:max-w-none">
-              {HAS_STORE_LINK
-                ? 'Get the app and start your next trip with your group.'
-                : "Leave your email and we'll tell you when the app is ready to download."}
-            </p>
-            {HAS_STORE_LINK ? (
-              <StoreBadges className="flex flex-col sm:flex-row items-center justify-center gap-4" />
-            ) : (
-              <NotifyForm />
-            )}
-          </div>
-        </div>
-      </section>
+      <DownloadSection className="px-6 py-12" />
     </div>
   );
 }

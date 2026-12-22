@@ -7,9 +7,9 @@ import { useInertUntilHydrated } from '../lib/useHydrated';
 
 export const meta = () =>
   buildMeta({
-    title: 'Contact GatherrGo — Get in Touch',
+    title: 'Contact Us – GatherrGo',
     description:
-      "Have a question or feedback? Reach out to the GatherrGo team at Hello@GatherrGo.com. We're here to help you get the most out of group travel planning.",
+      'Contact the GatherrGo team with a question, a problem or feedback. Use the form or write to Hello@GatherrGo.com and we will reply by email.',
     path: '/contact',
   });
 

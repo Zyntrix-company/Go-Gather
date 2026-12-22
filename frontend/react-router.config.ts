@@ -1,6 +1,7 @@
 import type { Config } from '@react-router/dev/config';
 import { loadEnv } from 'vite';
 import { finishBuild } from './scripts/finish-build.mjs';
+import { team } from './src/app/lib/team';
 
 /**
  * Paths of every published post. A missing or empty list fails the build: deploying without the
@@ -30,7 +31,12 @@ export default {
   appDirectory: 'src/app',
   ssr: false,
   // getStaticPaths() is every route without a parameter. /404 matches the catch-all route.
-  prerender: async ({ getStaticPaths }) => [...getStaticPaths(), '/404', ...(await blogPaths())],
+  prerender: async ({ getStaticPaths }) => [
+    ...getStaticPaths(),
+    '/404',
+    ...team.map((member) => `/authors/${member.slug}`),
+    ...(await blogPaths()),
+  ],
   buildEnd: ({ buildManifest, reactRouterConfig }) =>
     finishBuild({
       clientDir: `${reactRouterConfig.buildDirectory}/client`,

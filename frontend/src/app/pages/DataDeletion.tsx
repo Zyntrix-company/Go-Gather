@@ -59,7 +59,7 @@ const faqs = [
   {
     question: 'Is the deletion permanent?',
     answer:
-      'Yes. Once your data is deleted, it cannot be recovered. We recommend exporting any trip memories or records you wish to keep before submitting your request.',
+      'Yes. Once your data is deleted, it cannot be recovered. Before submitting your request, make a note of anything you wish to keep. The app has no export.',
   },
   {
     question: 'Will my data be deleted from backups too?',
@@ -67,9 +67,9 @@ const faqs = [
       'Your data will be removed from active systems within 30 days. Encrypted backup copies are automatically purged within 90 days as part of our standard backup rotation policy.',
   },
   {
-    question: 'What if I signed up through a third-party (e.g. Google, Facebook)?',
+    question: 'What if I signed up with Google or Apple?',
     answer:
-      'Deleting your GatherrGo account removes the data we hold. You should also review and revoke app permissions directly within your Google or Facebook account settings.',
+      'Deleting your GatherrGo account removes the data we hold. You should also review and revoke app permissions directly within your Google or Apple account settings.',
   },
   {
     question: 'Can I delete only some of my data?',
@@ -80,9 +80,9 @@ const faqs = [
 
 export const meta = () =>
   buildMeta({
-    title: 'Data Deletion Instructions — GatherrGo',
+    title: 'Data Deletion Instructions – GatherrGo',
     description:
-      'Learn how to request deletion of your personal data from GatherrGo. Submit a request by email and we will permanently delete your account data within 30 days.',
+      'How to delete your GatherrGo account and personal data: do it in the app settings or send us a request, what is removed, and how long it takes.',
     path: '/data-deletion',
     noIndex: true,
   });

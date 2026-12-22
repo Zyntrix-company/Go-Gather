@@ -6,9 +6,9 @@ import { buildMeta } from '../lib/meta';
 
 export const meta = () =>
   buildMeta({
-    title: 'Design Intern — GatherrGo Careers',
+    title: 'Design Internship – GatherrGo',
     description:
-      'Apply for the Design Intern position at GatherrGo. Remote internship to work on UI/UX for a fast-growing group travel app built by an experienced founding team.',
+      'Apply for the remote Design Internship at GatherrGo: the UI and UX work you would do on our group travel app, what we look for, and how to apply.',
     path: '/careers/design-intern',
     noIndex: true,
   });

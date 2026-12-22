@@ -7,9 +7,9 @@ import { formatEffective, loadLegalDocument } from '../lib/legalApi';
 
 export const meta = () =>
   buildMeta({
-    title: 'Terms & Conditions — GatherrGo',
+    title: 'Terms and Conditions – GatherrGo',
     description:
-      "Review GatherrGo's Terms and Conditions. Understand your rights and responsibilities when using our group travel planning platform.",
+      'Read the GatherrGo Terms and Conditions: the rules for using our group travel app and website, your responsibilities, and how to contact us.',
     path: '/terms',
   });
 

@@ -7,9 +7,9 @@ import { formatEffective, loadLegalDocument } from '../lib/legalApi';
 
 export const meta = () =>
   buildMeta({
-    title: 'Privacy Policy — GatherrGo',
+    title: 'Privacy Policy – GatherrGo',
     description:
-      "Read GatherrGo's Privacy Policy to understand how we collect, use, and protect your personal data. Your privacy and data security are our top priorities.",
+      'Read the GatherrGo Privacy Policy: which personal data we collect in the app and on this website, why we use it, and the choices you have about it.',
     path: '/privacy',
   });
 

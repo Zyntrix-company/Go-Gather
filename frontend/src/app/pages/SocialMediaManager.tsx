@@ -6,9 +6,9 @@ import { buildMeta } from '../lib/meta';
 
 export const meta = () =>
   buildMeta({
-    title: 'Social Media Manager — GatherrGo Careers',
+    title: 'Social Media Manager Role – GatherrGo',
     description:
-      'Apply for the Social Media Manager role at GatherrGo. Remote contract position to lead our brand voice and grow our community across social platforms.',
+      'Apply for the remote Social Media Manager contract at GatherrGo: what you would do for our group travel app, what we look for, and how to apply.',
     path: '/careers/social-media-manager',
     noIndex: true,
   });
