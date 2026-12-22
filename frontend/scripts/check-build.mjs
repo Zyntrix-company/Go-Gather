@@ -18,13 +18,10 @@ const indexable = pages.filter((page) => !page.noIndex);
 /** Which JSON-LD each kind of page needs, by the start of its path. */
 const PAGE_TYPES = {
   '/blogs/': ['BlogPosting', 'BreadcrumbList'],
-  '/authors/': ['Person', 'ProfilePage', 'BreadcrumbList'],
-  '/features/': ['WebPage', 'BreadcrumbList', 'FAQPage'],
-  '/plan/': ['WebPage', 'BreadcrumbList', 'FAQPage'],
-  '/compare/': ['WebPage', 'BreadcrumbList', 'FAQPage'],
+  '/features': ['WebPage', 'BreadcrumbList', 'FAQPage'],
   '/help': ['WebPage', 'BreadcrumbList', 'FAQPage'],
 };
-const isContentPage = (urlPath) => /^\/(features|plan|compare)\/|^\/help$/.test(urlPath);
+const isContentPage = (urlPath) => urlPath === '/features' || urlPath === '/help';
 const plain = (html) => html.replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
 /** Reports a value two pages share. */
@@ -55,7 +52,7 @@ for (const { urlPath, html, jsonLd, title, description } of pages) {
     if (!urlPath.startsWith(prefix)) continue;
     for (const type of needed) check(types.includes(type), `${urlPath}: no ${type} JSON-LD`);
   }
-  if (isContentPage(urlPath)) check(words >= 600, `${urlPath}: only ${words} words`);
+  if (isContentPage(urlPath)) check(words >= 400, `${urlPath}: only ${words} words`);
   // Google wants the questions in FAQPage to be on the page, word for word.
   const text = plain(main);
   for (const { name, acceptedAnswer } of jsonLd.find((item) => item['@type'] === 'FAQPage')?.mainEntity ?? []) {

@@ -59,8 +59,8 @@ for (const name of drafts) {
   const old = [...frontMatter.matchAll(/^ {2}- (.+)$/gm)].map((m) => m[1]);
   check(old.length > 0, `${name}: replaces nothing`);
   for (const oldSlug of old) check(redirects.includes(`'/blogs/${oldSlug}': '/blogs/${slug}'`), `${name}: no redirect for ${oldSlug}`);
-  const links = [...body.matchAll(/\]\((https:\/\/www\.gatherrgo\.com)?(\/[^)#]*)\)/g)].map((m) => m[2]);
-  check(links.some((link) => link.startsWith('/features/')), `${name}: no link to a feature page`);
+  const links = [...body.matchAll(/\]\((https:\/\/www\.gatherrgo\.com)?(\/[^)#]*)(?:#[^)]*)?\)/g)].map((m) => m[2]);
+  check(links.some((link) => link === '/features'), `${name}: no link to /features`);
   // Guides also link to each other. Those pages exist once all three are published.
   const isDraft = (link) => drafts.includes(`${link.replace('/blogs/', '')}.md`);
   for (const link of links) check(isDraft(link) || pages.some((p) => p.urlPath === link), `${name}: dead link to ${link}`);

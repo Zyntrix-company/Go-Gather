@@ -1,7 +1,8 @@
 import React from 'react';
-import { ContentPage, contentPageMeta, Section, TextLink, type ContentPageInfo } from '../components/ContentPage';
+import { FileText, MapPin, MessageCircle, Settings, Wallet } from 'lucide-react';
+import { Link } from 'react-router';
 import { Faq } from '../components/Faq';
-import type { FaqItem } from '../lib/meta';
+import { buildMeta, webPageSchemas, type FaqItem } from '../lib/meta';
 
 const trips: FaqItem[] = [
   {
@@ -75,53 +76,68 @@ const more: FaqItem[] = [
   },
 ];
 
-const page: ContentPageInfo = {
+const topics = [
+  { id: 'trips', icon: <MapPin className="w-6 h-6" />, color: 'bg-cyan-100 text-cyan-600', title: 'Trips and invites', items: trips },
+  { id: 'expenses', icon: <Wallet className="w-6 h-6" />, color: 'bg-emerald-100 text-emerald-600', title: 'Expenses', items: money },
+  { id: 'files', icon: <FileText className="w-6 h-6" />, color: 'bg-orange-100 text-orange-600', title: 'Documents and photos', items: files },
+  { id: 'more', icon: <Settings className="w-6 h-6" />, color: 'bg-violet-100 text-violet-600', title: 'Polls, Swee and settings', items: more },
+];
+
+const page = {
   path: '/help',
   title: 'Help and How-To Answers – GatherrGo',
   description:
     'Step-by-step help for GatherrGo: create a trip, invite people, split and settle expenses, import documents, run polls, use Swee and more.',
   breadcrumb: 'Help',
-  related: [
-    { to: '/features/shared-itinerary', name: 'Shared itinerary', text: 'Build the plan together.' },
-    { to: '/features/split-expenses', name: 'Split expenses', text: 'Splits, balances and settling up.' },
-    { to: '/features/trip-documents', name: 'Trip documents', text: 'Uploads and email import.' },
-    { to: '/features/group-photos', name: 'Group photos', text: 'Albums and who can see them.' },
-    { to: '/features/polls', name: 'Polls', text: 'How to ask a question people answer.' },
-    { to: '/features/swee-ai-assistant', name: 'Swee AI assistant', text: 'What it can and can’t do.' },
-  ],
+  faqs: topics.flatMap((topic) => topic.items),
 };
 
-export const meta = () => contentPageMeta({ ...page, faqs: [...trips, ...money, ...files, ...more] });
+export const meta = () => buildMeta({ ...page, jsonLd: webPageSchemas(page) });
 
 export default function Help() {
   return (
-    <ContentPage
-      page={page}
-      heading={<>How can we <span className="text-teal-600">help</span>?</>}
-      intro="Here are short answers to the things people do most in GatherrGo: starting a trip, inviting the group, sharing costs, adding documents and photos, and planning with Swee."
-    >
-      <Section title="Trips, events and invites">
-        <p>Everything starts with a trip or an event. The rest of the app lives inside it.</p>
-        <Faq items={trips} />
-      </Section>
-      <Section title="Expenses">
-        <p>Any member can add expenses and record settlements.</p>
-        <Faq items={money} />
-      </Section>
-      <Section title="Documents and photos">
-        <p>Files and pictures belong to the trip, so every member can open them.</p>
-        <Faq items={files} />
-      </Section>
-      <Section title="Polls, Swee and settings">
-        <p>Decide together, get a first draft of the plan, and choose what the app tells you.</p>
-        <Faq items={more} />
-      </Section>
-      <Section title="Still stuck?">
-        <p>
-          Write to us through the <TextLink to="/contact">contact page</TextLink> and tell us what you were trying to do, which phone you use and
-          what you saw. In the app, you can also open Support in the menu.
-        </p>
-      </Section>
-    </ContentPage>
+    <div className="px-6 pt-10 md:pt-16 pb-16 max-w-4xl mx-auto space-y-16">
+      <header className="md:text-center space-y-5">
+        <h1 className="text-4xl md:text-6xl font-bold text-slate-900 tracking-tight">
+          How can we <span className="text-teal-600">help</span>?
+        </h1>
+        <p className="text-lg md:text-xl text-slate-600">Pick a topic, or scroll through the answers.</p>
+        <nav aria-label="Help topics" className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-5">
+          {topics.map(({ id, icon, color, title }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="flex flex-col items-center text-center gap-3 p-5 rounded-3xl bg-white/70 border border-white/60 hover:border-teal-300 shadow-sm hover:shadow-md transition-all"
+            >
+              <span className={`w-12 h-12 rounded-2xl flex items-center justify-center ${color}`}>{icon}</span>
+              <span className="font-bold text-sm md:text-base text-slate-900 leading-tight">{title}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      {topics.map(({ id, title, items }) => (
+        <section key={id} id={id} className="scroll-mt-24">
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-6">{title}</h2>
+          <Faq items={items} />
+        </section>
+      ))}
+
+      <section className="p-8 md:p-10 rounded-3xl bg-gradient-to-br from-teal-50 to-white border border-teal-100 shadow-sm flex flex-col md:flex-row md:items-center gap-6">
+        <span className="w-12 h-12 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center shrink-0">
+          <MessageCircle className="w-6 h-6" />
+        </span>
+        <div className="flex-1">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mb-1">Still stuck?</h2>
+          <p className="text-slate-600">Tell us what you were trying to do and which phone you use. We’ll reply by email.</p>
+        </div>
+        <Link
+          to="/contact"
+          className="text-center px-8 py-4 rounded-full bg-teal-500 hover:bg-teal-600 text-white font-bold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:-translate-y-0.5"
+        >
+          Contact us
+        </Link>
+      </section>
+    </div>
   );
 }

@@ -217,7 +217,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <p><Link to="/features/swee-ai-assistant" className={textLink}>What Swee can and can't do</Link></p>
+            <p><Link to="/features" className={textLink}>See all features</Link></p>
           </m.div>
           <m.div 
             initial={{ x: 20 }}
@@ -410,31 +410,31 @@ export default function Home() {
                 { 
                   icon: <FileText className="w-5 h-5" />, 
                   title: "Import Docs", 
-                  to: "/features/trip-documents",
+                  to: "/features#documents",
                   color: "bg-orange-100 text-orange-600 group-hover:bg-orange-200"
                 },
                 { 
                   icon: <ImageIcon className="w-5 h-5" />, 
                   title: "Share Photos", 
-                  to: "/features/group-photos",
+                  to: "/features#photos",
                   color: "bg-pink-100 text-pink-600 group-hover:bg-pink-200"
                 },
                 { 
                   icon: <CheckSquare className="w-5 h-5" />, 
                   title: "Group Polls", 
-                  to: "/features/polls",
+                  to: "/features#polls",
                   color: "bg-violet-100 text-violet-600 group-hover:bg-violet-200"
                 },
                 { 
                   icon: <Plus className="w-5 h-5" />, 
                   title: "Add Activities", 
-                  to: "/features/shared-itinerary",
+                  to: "/features#itinerary",
                   color: "bg-cyan-100 text-cyan-600 group-hover:bg-cyan-200"
                 },
                 { 
                   icon: <DollarSign className="w-5 h-5" />, 
                   title: "Track Expenses", 
-                  to: "/features/split-expenses",
+                  to: "/features#expenses",
                   color: "bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200"
                 },
                 { 
@@ -728,12 +728,6 @@ export default function Home() {
              </m.div>
            ))}
         </div>
-        <p className="mt-8 text-center text-slate-600">
-          Planning guides:{' '}
-          <Link to="/plan/bachelor-bachelorette-trip" className={textLink}>bachelor and bachelorette trips</Link>,{' '}
-          <Link to="/plan/family-reunion" className={textLink}>family reunions</Link> and{' '}
-          <Link to="/plan/friends-road-trip" className={textLink}>road trips with friends</Link>.
-        </p>
       </section>
 
       {/* FAQ */}
@@ -744,9 +738,7 @@ export default function Home() {
           </h2>
           <Faq items={homeFaqs} />
           <p className="mt-8 text-center text-slate-600">
-            More answers in <Link to="/help" className={textLink}>Help</Link>. Choosing between apps? Compare GatherrGo with{' '}
-            <Link to="/compare/splitwise" className={textLink}>Splitwise</Link> or{' '}
-            <Link to="/compare/wanderlog" className={textLink}>Wanderlog</Link>.
+            More answers in <Link to="/help" className={textLink}>Help</Link>.
           </p>
         </div>
       </section>

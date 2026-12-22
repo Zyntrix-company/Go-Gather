@@ -34,16 +34,13 @@ function catchFailedEntry(clientDir) {
   }
 }
 
-/** Whether a page is served by a route, e.g. /authors/ankan-nandi by authors/:slug. */
+/** Whether a page is served by a route, e.g. /blogs/some-post by blogs/:id. */
 const matches = (route, urlPath) =>
   route.parentId === 'root' &&
   route.path !== '*' &&
   new RegExp(`^/${(route.path ?? '').replace(/:[^/]+/g, '[^/]+')}$`).test(urlPath);
 
 const LLMS_SECTIONS = [
-  ['Features', '/features/'],
-  ['Planning a trip', '/plan/'],
-  ['Comparisons', '/compare/'],
   ['Guides', '/blogs'],
   ['GatherrGo', '/'],
 ];

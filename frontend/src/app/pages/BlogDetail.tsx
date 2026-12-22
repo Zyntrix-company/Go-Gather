@@ -135,7 +135,7 @@ export default function BlogDetail() {
             <span className="inline-flex items-center gap-1.5">
               <User className="w-4 h-4 shrink-0 opacity-80" aria-hidden />
               {author ? (
-                <Link to={`/authors/${author.slug}`} className="text-[#008080] hover:underline">{blog.author}</Link>
+                <Link to="/about" className="text-[#008080] hover:underline">{blog.author}</Link>
               ) : (
                 blog.author
               )}

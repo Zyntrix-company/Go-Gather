@@ -28,8 +28,9 @@ Images in `src/assets/images/` are resized WebP. Full-size originals are in `des
 Routes are listed in `src/app/routes.ts`. Each page is a route module: a component plus a `meta` export built with `buildMeta()` (`src/app/lib/meta.ts`: title, canonical, OG, Twitter, JSON-LD). Unknown paths get `NotFound`, pre-rendered to `404.html`.
 
 - `/` **Home** — hero, features, app download CTA
-- `/about` — team and product story; `/authors/:slug` — one page per team member (`src/app/lib/team.ts`)
-- `/features/*`, `/plan/*`, `/compare/*`, `/help` — content pages built with `ContentPage` (`src/app/components/`)
+- `/about` — team and product story (people: `src/app/lib/team.ts`)
+- `/features` — all features on one page; Home links to its cards (`/features#expenses`)
+- `/help` — how-to answers by topic
 - `/careers`, `/careers/social-media-manager`, `/careers/design-intern`
 - `/blogs`, `/blogs/:id` — posts from the backend `blogs` module, fetched at build time
 - `/contact` — inquiry form (posts to `VITE_API_URL/api/contact`)

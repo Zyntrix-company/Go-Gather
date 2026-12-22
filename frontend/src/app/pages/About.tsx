@@ -88,7 +88,7 @@ export default function About() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {team.map((member, index) => (
             <m.div
-              key={member.slug}
+              key={member.name}
               initial={{ scale: 0.9 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
@@ -107,9 +107,7 @@ export default function About() {
                 />
               </div>
               <div className="p-6 flex flex-col items-center text-center">
-                <h3 className="text-xl font-bold text-slate-900">
-                  <Link to={`/authors/${member.slug}`} className="hover:text-teal-700 transition-colors">{member.name}</Link>
-                </h3>
+                <h3 className="text-xl font-bold text-slate-900">{member.name}</h3>
                 <p className="text-teal-600 text-sm mb-1 font-medium">{member.role}</p>
                 <div className="flex items-center justify-center gap-1.5 text-slate-500 text-sm">
                   <MapPin size={14} className="text-teal-500" />

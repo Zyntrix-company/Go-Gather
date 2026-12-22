@@ -22,6 +22,7 @@ const Navbar = () => {
 
   const links = [
     { name: 'Home', path: '/' },
+    { name: 'Features', path: '/features' },
     { name: 'About', path: '/about' },
     { name: 'Careers', path: '/careers' },
     { name: 'Blogs', path: '/blogs' },
@@ -37,7 +38,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-4 lg:gap-8">
             {links.map((link) => (
               <Link
                 key={link.path}
@@ -55,7 +56,7 @@ const Navbar = () => {
                 )}
               </Link>
             ))}
-            <Link to={DOWNLOAD_PATH} className="px-5 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-semibold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.23)] hover:-translate-y-0.5">
+            <Link to={DOWNLOAD_PATH} className="px-4 lg:px-5 py-2 whitespace-nowrap rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-semibold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.23)] hover:-translate-y-0.5">
               Get Started
             </Link>
           </div>
@@ -99,65 +100,31 @@ const Navbar = () => {
   );
 };
 
-const footerLinks = {
-  features: [
-    ['Split expenses', '/features/split-expenses'],
-    ['Shared itinerary', '/features/shared-itinerary'],
-    ['Trip documents', '/features/trip-documents'],
-    ['Group photos', '/features/group-photos'],
-    ['Polls', '/features/polls'],
-    ['Swee AI assistant', '/features/swee-ai-assistant'],
-  ],
-  plan: [
-    ['Bachelor(ette) trip', '/plan/bachelor-bachelorette-trip'],
-    ['Family reunion', '/plan/family-reunion'],
-    ['Friends road trip', '/plan/friends-road-trip'],
-  ],
-  compare: [
-    ['vs Splitwise', '/compare/splitwise'],
-    ['vs Wanderlog', '/compare/wanderlog'],
-  ],
-  company: [
-    ['Help', '/help'],
-    ['Contact', '/contact'],
-    ['Privacy', '/privacy'],
-    ['Terms', '/terms'],
-    ['Data Deletion', '/data-deletion'],
-  ],
-};
-
-const FooterList = ({ title, links }: { title: string; links: string[][] }) => (
-  <div>
-    <h2 className="text-sm font-semibold text-slate-900 mb-3">{title}</h2>
-    <ul className="space-y-3 text-sm">
-      {links.map(([name, path]) => (
-        <li key={path}>
-          <Link to={path} className="text-slate-500 hover:text-teal-600 transition-colors flex items-center h-5">{name}</Link>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
-
 const Footer = () => {
   return (
     <footer className="relative z-10 border-t border-teal-100 bg-white/60 pt-10 pb-6 mt-auto">
       <div className="max-w-7xl mx-auto px-6">
-        <Link to="/" className="flex items-center gap-2 w-fit mb-8">
-          <Logo />
-        </Link>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-8 mb-8">
-          <FooterList title="Features" links={footerLinks.features} />
-          <div className="space-y-8">
-            <FooterList title="Plan a trip" links={footerLinks.plan} />
-            <FooterList title="Compare" links={footerLinks.compare} />
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-x-8 gap-y-6 md:gap-y-0 mb-8">
+          
+          <div className="col-span-2 md:col-span-4 md:col-start-2 flex mb-4 md:mb-4">
+            <Link to="/" className="flex items-center gap-2 w-fit">
+              <Logo />
+            </Link>
           </div>
-          <FooterList title="GatherrGo" links={footerLinks.company} />
 
-          <div>
+          <div className="col-span-1 md:col-span-2 md:col-start-2">
+            <ul className="space-y-3 text-sm">
+              <li><Link to="/features" className="text-slate-500 hover:text-teal-600 transition-colors flex items-center h-5">Features</Link></li>
+              <li><Link to="/help" className="text-slate-500 hover:text-teal-600 transition-colors flex items-center h-5">Help</Link></li>
+              <li><Link to="/contact" className="text-slate-500 hover:text-teal-600 transition-colors flex items-center h-5">Contact</Link></li>
+              <li><Link to="/privacy" className="text-slate-500 hover:text-teal-600 transition-colors flex items-center h-5">Privacy</Link></li>
+              <li><Link to="/terms" className="text-slate-500 hover:text-teal-600 transition-colors flex items-center h-5">Terms</Link></li>
+              <li><Link to="/data-deletion" className="text-slate-500 hover:text-teal-600 transition-colors flex items-center h-5">Data Deletion</Link></li>
+            </ul>
+          </div>
+
+          <div className="col-span-1 md:col-span-2 md:col-start-4 md:flex md:justify-end">
             <div className="w-fit">
-              <h2 className="text-sm font-semibold text-slate-900 mb-3">Follow us</h2>
               <ul className="space-y-3 text-sm">
                 <li>
                   <a href="https://www.instagram.com/GatherrGo" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 text-slate-500 hover:text-teal-600 transition-colors w-max h-5">

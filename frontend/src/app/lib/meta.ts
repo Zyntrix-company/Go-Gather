@@ -1,6 +1,6 @@
 import type { MetaDescriptor } from 'react-router';
 import { APP_STORE_URL, PLAY_STORE_URL } from './links';
-import { findAuthor, type TeamMember } from './team';
+import { findAuthor } from './team';
 
 const BASE_URL = 'https://www.gatherrgo.com';
 const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.png`;
@@ -176,32 +176,6 @@ export function webPageSchemas(page: {
   ];
 }
 
-const personId = (member: TeamMember) => `${BASE_URL}/authors/${member.slug}#person`;
-
-export function authorSchemas(member: TeamMember, photoUrl: string): JsonLd[] {
-  const url = `${BASE_URL}/authors/${member.slug}`;
-  return [
-    {
-      '@type': 'ProfilePage',
-      '@id': `${url}#webpage`,
-      url,
-      isPartOf: { '@id': WEBSITE_ID },
-      mainEntity: { '@id': personId(member) },
-    },
-    {
-      '@type': 'Person',
-      '@id': personId(member),
-      name: member.name,
-      jobTitle: member.role,
-      image: BASE_URL + photoUrl,
-      url,
-      worksFor: { '@id': ORGANIZATION_ID },
-      ...(member.linkedIn && { sameAs: [member.linkedIn] }),
-    },
-    breadcrumbs(['About', '/about'], [member.name, `/authors/${member.slug}`]),
-  ];
-}
-
 /** Dates and author are exactly what the blogs API returns. */
 export function blogPostSchemas(post: {
   slug: string;
@@ -227,7 +201,7 @@ export function blogPostSchemas(post: {
       author: {
         '@type': 'Person',
         name: post.author,
-        ...(author && { '@id': personId(author), url: `${BASE_URL}/authors/${author.slug}` }),
+        ...(author && { jobTitle: author.role, url: `${BASE_URL}/about`, worksFor: { '@id': ORGANIZATION_ID } }),
       },
       publisher: { '@id': ORGANIZATION_ID },
       isPartOf: { '@id': WEBSITE_ID },
