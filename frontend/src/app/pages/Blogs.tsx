@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { BookOpen, ArrowRight, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
@@ -48,9 +48,9 @@ export default function Blogs() {
         canonical="/blogs"
       />
 
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <m.section
+        initial={{ y: 20 }}
+        animate={{ y: 0 }}
         className="mb-12 text-center"
       >
         <div className="flex items-center justify-center gap-4 mb-6">
@@ -64,7 +64,7 @@ export default function Blogs() {
         <p className="text-base md:text-lg text-slate-600 max-w-2xl mx-auto">
           Travel tips, product updates, and stories from the GatherrGo team.
         </p>
-      </motion.section>
+      </m.section>
 
       {loading && (
         <p className="text-center text-slate-500 text-sm py-12">Loading posts…</p>
@@ -78,19 +78,19 @@ export default function Blogs() {
         <p className="text-center text-slate-500 text-sm py-12">No posts yet.</p>
       )}
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+      <m.div
+        initial={{ y: 8 }}
+        animate={{ y: 0 }}
         transition={{ delay: 0.1 }}
         className="space-y-6"
       >
         {posts.map((post, i) => (
-          <motion.article
+          <m.article
             key={post.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ delay: 0.1 + i * 0.06 }}
-            className="group relative rounded-3xl bg-white/60 backdrop-blur-xl border border-white/60 shadow-lg shadow-teal-900/5 overflow-hidden hover:shadow-xl hover:shadow-teal-900/10 transition-all"
+            className="group relative rounded-3xl bg-white/60 border border-white/60 shadow-lg shadow-teal-900/5 overflow-hidden hover:shadow-xl hover:shadow-teal-900/10 transition-all"
           >
             <div className="flex flex-col md:flex-row md:items-stretch gap-0">
               <div className="md:w-2/5 shrink-0">
@@ -99,6 +99,7 @@ export default function Blogs() {
                   alt=""
                   className="h-48 md:h-full w-full object-cover"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
               <div className="p-8 flex-1 flex flex-col">
@@ -128,9 +129,9 @@ export default function Blogs() {
                 </Link>
               </div>
             </div>
-          </motion.article>
+          </m.article>
         ))}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

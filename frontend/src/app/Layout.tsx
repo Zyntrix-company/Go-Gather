@@ -1,18 +1,14 @@
 import React from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Menu, X, Twitter, Linkedin, Heart, Instagram, Youtube } from 'lucide-react';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { RouteBoundary } from './components/RouteBoundary';
+import { DOWNLOAD_PATH } from './lib/links';
 import logoIcon from '../imports/logo-icon.svg';
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
 
 const Logo = () => (
   <div className="flex items-end gap-[6.4px] select-none font-sans">
-    <img src={logoIcon} alt="GatherrGo Icon" className="w-[34px] h-[34px]" />
+    <img src={logoIcon} alt="GatherrGo Icon" width={34} height={34} className="w-[34px] h-[34px]" />
     <div className="flex items-center" style={{ fontFamily: 'Nunito, sans-serif' }}>
       <span className="text-[25.5px] font-extrabold text-teal-600 tracking-tight leading-none">Gatherr</span>
       <span className="text-[25.5px] font-extrabold text-teal-600 tracking-tight leading-none">Go</span>
@@ -46,29 +42,29 @@ const Navbar = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className={cn(
-                  "text-sm font-medium transition-colors hover:text-teal-600 relative",
-                  location.pathname === link.path ? "text-teal-700 font-semibold" : "text-slate-600"
-                )}
+                className={`text-sm transition-colors hover:text-teal-600 relative ${
+                  location.pathname === link.path ? 'text-teal-700 font-semibold' : 'text-slate-600 font-medium'
+                }`}
               >
                 {link.name}
                 {location.pathname === link.path && (
-                  <motion.div
+                  <m.div
                     layoutId="navbar-indicator"
                     className="absolute -bottom-1 left-0 right-0 h-0.5 bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.4)]"
                   />
                 )}
               </Link>
             ))}
-            <button className="px-5 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-semibold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.23)] hover:-translate-y-0.5">
+            <Link to={DOWNLOAD_PATH} className="px-5 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-semibold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.23)] hover:-translate-y-0.5">
               Get Started
-            </button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
           <button
             className="md:hidden p-2 text-slate-600 hover:text-teal-700"
             onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
           >
             {isOpen ? <X /> : <Menu />}
           </button>
@@ -76,9 +72,9 @@ const Navbar = () => {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <m.div
+            initial={{ y: -20 }}
+            animate={{ y: 0 }}
             className="absolute top-[4.5rem] left-6 right-6 p-4 rounded-2xl bg-white/90 backdrop-blur-xl border border-white/60 md:hidden flex flex-col gap-2 shadow-xl shadow-teal-900/10 z-50"
           >
             {links.map((link) => (
@@ -86,18 +82,17 @@ const Navbar = () => {
                 key={link.path}
                 to={link.path}
                 onClick={() => setIsOpen(false)}
-                className={cn(
-                  "py-2 px-3 rounded-lg hover:bg-teal-50 transition-colors text-center",
-                  location.pathname === link.path ? "text-teal-700 bg-teal-50 font-semibold" : "text-slate-600"
-                )}
+                className={`py-2 px-3 rounded-lg hover:bg-teal-50 transition-colors text-center ${
+                  location.pathname === link.path ? 'text-teal-700 bg-teal-50 font-semibold' : 'text-slate-600'
+                }`}
               >
                 {link.name}
               </Link>
             ))}
-            <button className="w-full mt-2 py-2.5 rounded-xl bg-teal-500 text-white font-semibold shadow-lg shadow-teal-500/20">
+            <Link to={DOWNLOAD_PATH} onClick={() => setIsOpen(false)} className="w-full mt-2 py-2.5 text-center rounded-xl bg-teal-500 text-white font-semibold shadow-lg shadow-teal-500/20">
               Get Started
-            </button>
-          </motion.div>
+            </Link>
+          </m.div>
         )}
       </div>
     </nav>
@@ -106,7 +101,7 @@ const Navbar = () => {
 
 const Footer = () => {
   return (
-    <footer className="relative z-10 border-t border-teal-100 bg-white/60 backdrop-blur-xl pt-10 pb-6 mt-auto">
+    <footer className="relative z-10 border-t border-teal-100 bg-white/60 pt-10 pb-6 mt-auto">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-2 md:grid-cols-6 gap-x-8 gap-y-6 md:gap-y-0 mb-8">
           
@@ -166,6 +161,8 @@ const Footer = () => {
 };
 
 export default function Layout() {
+  const { pathname } = useLocation();
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 selection:bg-teal-200 selection:text-teal-900 font-sans flex flex-col overflow-hidden">
       <style>{`
@@ -192,7 +189,12 @@ export default function Layout() {
       <Navbar />
       
       <main className="relative z-10 pt-24 flex-grow">
-        <Outlet />
+        <RouteBoundary key={pathname}>
+          {/* Full-height fallback keeps the footer from jumping while a page chunk loads. */}
+          <React.Suspense fallback={<div className="min-h-screen" />}>
+            <Outlet />
+          </React.Suspense>
+        </RouteBoundary>
       </main>
 
       <Footer />

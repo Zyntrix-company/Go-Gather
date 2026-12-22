@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 
 export function FloatingScrollButton() {
@@ -36,33 +37,33 @@ export function FloatingScrollButton() {
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         {isNearBottom ? (
-          <motion.button
+          <m.button
             key="up"
             initial={{ opacity: 0, scale: 0.8, rotate: 180 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, scale: 0.8, rotate: -180 }}
             transition={{ duration: 0.3 }}
             onClick={scrollToTop}
-            className="w-14 h-14 rounded-full bg-teal-500 hover:bg-teal-600 text-white flex items-center justify-center shadow-lg shadow-teal-500/30 hover:-translate-y-1 transition-transform border border-teal-400 backdrop-blur-md"
+            className="w-14 h-14 rounded-full bg-teal-500 hover:bg-teal-600 text-white flex items-center justify-center shadow-lg shadow-teal-500/30 hover:-translate-y-1 transition-transform border border-teal-400"
             aria-label="Scroll to top"
           >
             <ArrowUp className="w-6 h-6" />
-          </motion.button>
+          </m.button>
         ) : (
-          <motion.button
+          <m.button
             key="down"
             initial={{ opacity: 0, scale: 0.8, rotate: -180 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, scale: 0.8, rotate: 180 }}
             transition={{ duration: 0.3 }}
             onClick={scrollToBottom}
-            className="w-14 h-14 rounded-full bg-teal-500 hover:bg-teal-600 text-white flex items-center justify-center shadow-lg shadow-teal-500/30 hover:translate-y-1 transition-transform border border-teal-400 backdrop-blur-md"
+            className="w-14 h-14 rounded-full bg-teal-500 hover:bg-teal-600 text-white flex items-center justify-center shadow-lg shadow-teal-500/30 hover:translate-y-1 transition-transform border border-teal-400"
             aria-label="Scroll to bottom"
           >
             <ArrowDown className="w-6 h-6" />
-          </motion.button>
+          </m.button>
         )}
       </AnimatePresence>
     </div>

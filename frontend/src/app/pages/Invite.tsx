@@ -1,7 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { ArrowLeft, PartyPopper, Smartphone, Download, Calendar, MapPin, Users } from 'lucide-react';
 import SEO from '../components/SEO';
 import { fetchInvitePreview, type InvitePreview, type InviteType } from '../lib/inviteApi';
@@ -53,6 +53,8 @@ function InviterBadge({ avatarUrl, name }: { avatarUrl?: string | null; name: st
       <img
         src={avatarUrl}
         alt={name}
+        width={80}
+        height={80}
         onError={() => setFailed(true)}
         className="w-20 h-20 rounded-full object-cover border-2 border-teal-100 shadow-md mx-auto"
       />
@@ -104,6 +106,7 @@ export default function Invite() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center bg-white text-[#666] text-sm">
+        <SEO title="You're invited to GatherrGo" description="Open this invite in GatherrGo." noIndex />
         Loading invite…
       </div>
     );
@@ -112,6 +115,7 @@ export default function Invite() {
   if (error || !preview) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 bg-white px-6 text-center">
+        <SEO title="You're invited to GatherrGo" description="Open this invite in GatherrGo." noIndex />
         <p className="text-[#1a1a1a]">We couldn't load this invite. Please try the link again.</p>
         <Link to="/" className="text-sm font-semibold text-teal-600 hover:underline inline-flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" />
@@ -124,6 +128,7 @@ export default function Invite() {
   if (!preview.valid) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 bg-white px-6 text-center">
+        <SEO title="You're invited to GatherrGo" description="Open this invite in GatherrGo." noIndex />
         <p className="text-[#1a1a1a] max-w-sm">
           {(preview.reason && REASON_COPY[preview.reason]) || 'This invite is no longer valid.'}
         </p>
@@ -181,9 +186,9 @@ export default function Invite() {
           <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}, app-argument=${inviteUrl}`} />
         </Helmet>
       )}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
+      <m.div
+        initial={{ y: 16 }}
+        animate={{ y: 0 }}
         className="w-full max-w-md rounded-3xl bg-white/60 border border-white/60 shadow-lg shadow-teal-900/5 p-8 md:p-10 text-center space-y-6"
       >
         <InviterBadge avatarUrl={preview.invitedBy?.avatarUrl} name={inviterName} />
@@ -231,7 +236,7 @@ export default function Invite() {
             again — it will open the app and take you straight to your invite.
           </p>
         )}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

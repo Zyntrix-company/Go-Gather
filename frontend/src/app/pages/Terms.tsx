@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Scale } from 'lucide-react';
 import SEO from '../components/SEO';
 import { fetchLegalDocument, type LegalDocumentResponse } from '../lib/legalApi';
@@ -43,9 +43,9 @@ export default function Terms() {
         description="Review GatherrGo's Terms and Conditions. Understand your rights and responsibilities when using our group travel planning platform."
         canonical="/terms"
       />
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <m.div
+        initial={{ y: 20 }}
+        animate={{ y: 0 }}
         transition={{ duration: 0.5 }}
         className="mb-12 text-center"
       >
@@ -68,13 +68,13 @@ export default function Terms() {
           )}
           {!loading && error && <span className="text-red-600">{error}</span>}
         </p>
-      </motion.div>
+      </m.div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <m.div
+        initial={{ y: 20 }}
+        animate={{ y: 0 }}
         transition={{ duration: 0.5 }}
-        className="p-8 md:p-12 rounded-3xl bg-white/70 backdrop-blur-md border border-white/60 shadow-xl shadow-teal-900/5"
+        className="p-8 md:p-12 rounded-3xl bg-white/70 border border-white/60 shadow-xl shadow-teal-900/5"
       >
         {loading && <p className="text-slate-500 text-center py-12">Loading terms…</p>}
         {error && !loading && (
@@ -88,7 +88,7 @@ export default function Terms() {
             dangerouslySetInnerHTML={{ __html: doc.contentHtml }}
           />
         )}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

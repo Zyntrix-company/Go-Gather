@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Briefcase, MapPin, Clock, ArrowLeft, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
@@ -14,20 +14,20 @@ export default function DesignIntern() {
         noIndex={true}
       />
       {/* Back to careers */}
-      <motion.div 
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
+      <m.div 
+        initial={{ x: -20 }}
+        animate={{ x: 0 }}
       >
         <Link to="/careers" className="inline-flex items-center text-teal-600 hover:text-teal-700 font-medium transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Careers
         </Link>
-      </motion.div>
+      </m.div>
 
       {/* Header */}
-      <motion.section 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <m.section 
+        initial={{ y: 20 }}
+        animate={{ y: 0 }}
         className="space-y-6"
       >
         <h1 className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
@@ -48,14 +48,14 @@ export default function DesignIntern() {
             <span>Internship</span>
           </div>
         </div>
-      </motion.section>
+      </m.section>
 
       {/* Content */}
-      <motion.section 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+      <m.section 
+        initial={{ y: 20 }}
+        animate={{ y: 0 }}
         transition={{ delay: 0.1 }}
-        className="p-8 md:p-12 rounded-3xl bg-white/70 backdrop-blur-md border border-white/60 shadow-xl shadow-teal-900/5 space-y-8"
+        className="p-8 md:p-12 rounded-3xl bg-white/70 border border-white/60 shadow-xl shadow-teal-900/5 space-y-8"
       >
         <div className="space-y-4">
           <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-3">
@@ -114,7 +114,7 @@ export default function DesignIntern() {
             <Send className="w-4 h-4" />
           </Link>
         </div>
-      </motion.section>
+      </m.section>
 
     </div>
   );

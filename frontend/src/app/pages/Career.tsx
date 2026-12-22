@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { MapPin, Briefcase, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
@@ -33,22 +33,22 @@ export default function Career() {
       {/* Hero */}
       <section className="text-center space-y-4 md:space-y-8 relative py-4 md:py-12">
         <div className="absolute inset-0 bg-teal-200/20 blur-[150px] rounded-full pointer-events-none" />
-        <motion.h1 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <m.h1 
+          initial={{ y: -20 }}
+          animate={{ y: 0 }}
           className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight"
         >
           Join Our <span className="text-teal-600">Team</span>
-        </motion.h1>
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+        </m.h1>
+        <m.p 
+          initial={{ y: 8 }}
+          animate={{ y: 0 }}
           transition={{ delay: 0.2 }}
           className="text-base md:text-lg text-slate-600 font-normal max-w-2xl mx-auto"
         >
           We're looking for brilliant minds to help us build the future of travel and event coordination.
           If you're passionate about innovation, we want to hear from you.
-        </motion.p>
+        </m.p>
         
         <div className="flex justify-center mt-8">
            <button className="px-8 py-4 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-bold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:-translate-y-1">
@@ -66,9 +66,9 @@ export default function Career() {
         <div className="space-y-4">
           {jobs.map((job, index) => (
             <Link key={index} to={`/careers/${job.slug}`} className="block">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
+              <m.div
+                initial={{ x: -20 }}
+                whileInView={{ x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
                 className="group py-4 px-6 rounded-2xl bg-white/60 border border-white/60 hover:border-teal-200 hover:bg-white/90 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:shadow-md"
@@ -83,7 +83,7 @@ export default function Career() {
                     <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {job.type}</span>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             </Link>
           ))}
         </div>
