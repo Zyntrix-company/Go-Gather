@@ -45,7 +45,7 @@ function handler(event) {
       headers: {
         location: { value: WWW + uri + queryString(request.querystring) },
         'cache-control': { value: 'public, max-age=3600' },
-        // Set here because the viewer-response function doesn't run for this response.
+        // Set here too: the viewer-response function may not run for a generated response.
         'strict-transport-security': { value: 'max-age=31536000; includeSubDomains' },
       },
     };
