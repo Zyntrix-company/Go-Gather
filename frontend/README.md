@@ -11,22 +11,21 @@ Vite + React + TypeScript public site for **GatherGo / GatherrGo** (landing, leg
 | Purpose | Technology |
 |---------|-----------|
 | Build tool | Vite 6.3.5 |
-| Framework | React 19 + TypeScript |
-| Routing | react-router-dom v7 |
-| UI components | Material UI v7, Radix UI primitives |
+| Framework | React 18 + TypeScript |
+| Routing | react-router-dom v7 (every page except Home is lazy-loaded) |
 | Styling | Tailwind CSS 4 (Vite plugin) |
-| Forms | React Hook Form + Zod |
+| Animation | motion (`LazyMotion`; use `m.div`, not `motion.div`) |
 | Icons | lucide-react |
-| Charts | recharts |
-| Carousel | Embla Carousel, react-slick |
-| Toasts | Sonner |
-| Date utils | date-fns |
+
+Minimum browsers: Safari / iOS 15.4, Chrome / Edge 111, Firefox 128, Samsung Internet 22 (`.browserslistrc`, `vite.config.ts`).
+
+Images in `src/assets/images/` are resized WebP. Full-size originals are in `design-originals/`, which is not part of the build.
 
 ---
 
 ## Pages
 
-Routes (see `src/app/App.tsx`; unknown paths fall back to Home):
+Routes (see `src/app/App.tsx`; unknown paths show the `NotFound` page):
 
 - `/` **Home** — hero, features, app download CTA
 - `/about` — team and product story
@@ -55,12 +54,15 @@ Build-time env (see also GitHub Actions `frontend-deploy.yml`):
 
 - `VITE_API_URL` — public API base URL (e.g. `https://api.gatherrgo.com`)
 - `VITE_CONTACT_RECEIVER_EMAIL` — set by the deploy workflow (not currently read in `src/`)
+- `VITE_APP_STORE_URL`, `VITE_PLAY_STORE_URL` — store badges; each shows only when set. With neither set, the download section shows a notify-me form
+- `VITE_DEMO_VIDEO_URL` — shows the "Watch Demo" button when set
+- `VITE_APP_STORE_ID` — Smart App Banner on invite pages
 
 ---
 
 ## Deploy
 
-On **push to `main`** with changes under `frontend/**`, `.github/workflows/frontend-deploy.yml` builds and uploads **`dist/`** to **S3** (`gatherrgo-frontend`) and invalidates **CloudFront**. Details: repo root **`README.md`** → *CI/CD & GitHub Actions*.
+On **push to `main`** with changes under `frontend/**`, `.github/workflows/frontend-deploy.yml` builds and uploads **`dist/`** to **S3** (`gatherrgo-frontend`) and invalidates **CloudFront**. Details: repo root **`README.md`** → *CI/CD & GitHub Actions*. CloudFront functions, error responses and post-deploy checks: **`aws/RUNBOOK.md`**.
 
 ---
 
