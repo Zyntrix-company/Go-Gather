@@ -32,7 +32,7 @@ Routes are listed in `src/app/routes.ts`. Each page is a route module: a compone
 - `/careers`, `/careers/social-media-manager`, `/careers/design-intern`
 - `/blogs`, `/blogs/:id` — posts from the backend `blogs` module, fetched at build time
 - `/contact` — inquiry form (posts to `VITE_API_URL/api/contact`)
-- `/privacy`, `/terms` — legal; the text is fetched from the API in the browser
+- `/privacy`, `/terms` — legal; the text comes from the backend `legal` module, fetched at build time
 - `/data-deletion` — account/data deletion instructions
 - `/invite/:type/:token` — invite landing page (trip / event / friend); validates the token and shows install links. Not pre-rendered: served by the app shell `__spa-fallback.html`
 
@@ -51,13 +51,13 @@ npm run check    # checks the built HTML: headings, canonicals, JSON-LD, sitemap
 npm run preview  # serves build/client like production, using aws/viewer-request.js
 ```
 
-The build reads the blog posts from `VITE_API_URL` and **fails if it can't**. To build or run without them: `ALLOW_NO_BLOGS=1 npm run dev` (never for a deploy).
+The build reads the blog posts and the legal text from `VITE_API_URL` and **fails if it can't**. To build or run without them: `ALLOW_NO_BLOGS=1 npm run dev` (never for a deploy).
 
 Pages render at build time, so don't use `window`, `document`, `localStorage`, the current date or random values during render; use them in effects. The first render in the browser must match the HTML.
 
 Build-time env (see also GitHub Actions `frontend-deploy.yml`):
 
-- `VITE_API_URL` — public API base URL (e.g. `https://api.gatherrgo.com`); also where the build reads the blog posts
+- `VITE_API_URL` — public API base URL (e.g. `https://api.gatherrgo.com`); also where the build reads the blog posts and legal text
 - `VITE_CONTACT_RECEIVER_EMAIL` — set by the deploy workflow (not currently read in `src/`)
 - `VITE_APP_STORE_URL`, `VITE_PLAY_STORE_URL` — store badges; each shows only when set. With neither set, the download section shows a notify-me form
 - `VITE_DEMO_VIDEO_URL` — shows the "Watch Demo" button when set

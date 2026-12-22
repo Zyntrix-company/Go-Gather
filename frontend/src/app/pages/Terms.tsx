@@ -1,16 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { useLoaderData, type ClientLoaderFunctionArgs } from 'react-router';
 import * as m from 'motion/react-m';
 import { Scale } from 'lucide-react';
 import { buildMeta } from '../lib/meta';
-import { fetchLegalDocument, type LegalDocumentResponse } from '../lib/legalApi';
-
-function formatEffective(iso: string) {
-  try {
-    return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  } catch {
-    return iso;
-  }
-}
+import { formatEffective, loadLegalDocument } from '../lib/legalApi';
 
 export const meta = () =>
   buildMeta({
@@ -20,29 +13,14 @@ export const meta = () =>
     path: '/terms',
   });
 
-export default function Terms() {
-  const [doc, setDoc] = useState<LegalDocumentResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+/** Runs at build time. */
+export const loader = () => loadLegalDocument('terms');
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-    fetchLegalDocument('terms')
-      .then((d) => {
-        if (!cancelled) setDoc(d);
-      })
-      .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+// See Blogs.tsx: needed when the HTML the browser starts from is another page's.
+export const clientLoader = ({ serverLoader }: ClientLoaderFunctionArgs) => serverLoader<typeof loader>();
+
+export default function Terms() {
+  const doc = useLoaderData<typeof loader>();
 
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 md:pt-28 pb-20">
@@ -61,15 +39,13 @@ export default function Terms() {
           </h1>
         </div>
         <p className="text-base text-slate-600 font-normal">
-          {loading && 'Loading…'}
-          {!loading && doc && (
+          {doc && (
             <>
               Version <span className="font-semibold text-slate-800">{doc.version}</span>
               {' · '}
               Effective {formatEffective(doc.effectiveAt)}
             </>
           )}
-          {!loading && error && <span className="text-red-600">{error}</span>}
         </p>
       </m.div>
 
@@ -79,15 +55,9 @@ export default function Terms() {
         transition={{ duration: 0.5 }}
         className="p-8 md:p-12 rounded-3xl bg-white/70 border border-white/60 shadow-xl shadow-teal-900/5"
       >
-        {loading && <p className="text-slate-500 text-center py-12">Loading terms…</p>}
-        {error && !loading && (
-          <p className="text-red-600 text-center py-8">
-            {error}
-          </p>
-        )}
-        {doc && !loading && (
+        {doc && (
           <div
-            className="legal-html prose prose-slate max-w-none text-base text-slate-600 [&_a]:text-teal-600 [&_a:hover]:text-teal-700 [&_p]:mb-3 [&_h1]:text-2xl [&_h2]:text-xl [&_h3]:text-lg [&_h1,&_h2,&_h3]:font-bold [&_h1,&_h2,&_h3]:text-slate-900"
+            className="legal-html prose prose-slate max-w-none text-base text-slate-600 [&_a]:text-teal-600 [&_a:hover]:text-teal-700 [&_p]:mb-3 [&_h1]:text-2xl [&_h2]:text-xl [&_h2:first-child]:text-2xl [&_h3]:text-lg [&_h1,&_h2,&_h3]:font-bold [&_h1,&_h2,&_h3]:text-slate-900"
             dangerouslySetInnerHTML={{ __html: doc.contentHtml }}
           />
         )}

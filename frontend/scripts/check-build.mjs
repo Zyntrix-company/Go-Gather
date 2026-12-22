@@ -6,8 +6,8 @@ import { listPages, readPage } from './pages.mjs';
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../build/client');
 const SITE = 'https://www.gatherrgo.com';
-// Their text comes from the legal API in the browser, so the file has the heading only.
-const TEXT_LOADED_LATER = ['/privacy', '/terms'];
+// A local build without the API has no posts and no legal text.
+const NO_API = process.env.ALLOW_NO_BLOGS === '1';
 
 const problems = [];
 const check = (ok, message) => ok || problems.push(message);
@@ -23,7 +23,7 @@ for (const { urlPath, html, jsonLd } of pages) {
   const types = jsonLd.map((item) => item['@type']);
 
   check(count(main, /<h1[ >]/g) === 1, `${urlPath}: needs exactly one <h1>`);
-  check(words >= 40 || TEXT_LOADED_LATER.includes(urlPath), `${urlPath}: only ${words} words of text`);
+  check(words >= 40 || NO_API, `${urlPath}: only ${words} words of text`);
   check(canonicals.length === 1 && canonicals[0] === SITE + urlPath, `${urlPath}: canonical is ${canonicals}`);
   check(count(html, /<title>/g) === 1, `${urlPath}: needs exactly one <title>`);
   check(types.includes('Organization') && types.includes('WebSite'), `${urlPath}: missing site JSON-LD`);
@@ -41,7 +41,7 @@ check(
   JSON.stringify([...sitemap].sort()) === JSON.stringify(expected.sort()),
   'sitemap.xml does not match the indexable pages',
 );
-check(indexable.some((page) => page.urlPath.startsWith('/blogs/')) || process.env.ALLOW_NO_BLOGS === '1', 'no blog posts');
+check(indexable.some((page) => page.urlPath.startsWith('/blogs/')) || NO_API, 'no blog posts');
 for (const file of ['404.html', '__spa-fallback.html']) {
   check(readPage(path.join(dir, file)).noIndex, `${file}: must be noindex`);
 }

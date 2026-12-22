@@ -163,7 +163,9 @@ To make the admin's Publish button do it (not built yet; needs a backend change)
 
    Success is status 204. A failed call must not block saving the post; the daily run catches up.
 
-The build fails on purpose if the blogs API is down or returns no posts. The live site stays as it was.
+The Privacy and Terms text is pre-rendered too, so a new version also needs a deploy to show on the site.
+
+The build fails on purpose if the blogs or legal API is down, or if there are no posts. The live site stays as it was.
 
 The API doesn't return when a post was last edited. Once both blog endpoints include `updatedAt`, the build uses it for `dateModified` and the sitemap with no further change here.
 

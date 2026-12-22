@@ -4,7 +4,8 @@ import { finishBuild } from './scripts/finish-build.mjs';
 
 /**
  * Paths of every published post. A missing or empty list fails the build: deploying without the
- * posts would drop them from the site and the sitemap. ALLOW_NO_BLOGS=1 skips them (local work only).
+ * posts would drop them from the site and the sitemap. ALLOW_NO_BLOGS=1 skips them, and the legal
+ * text (local work only).
  */
 async function blogPaths(): Promise<string[]> {
   // Shell variables win over .env files.
