@@ -21,21 +21,13 @@ npm run build
 
 echo "▶ Uploading to s3://${S3_BUCKET}..."
 
-# ── index.html — MUST NOT be cached ─────────────────────────────────────────
-# Browsers and CloudFront must always fetch the latest index.html so that
-# updated JS/CSS chunk hashes are picked up immediately after a deploy.
-aws s3 cp "${DIST_DIR}/index.html" "s3://${S3_BUCKET}/index.html" \
-  --content-type "text/html; charset=utf-8" \
-  --cache-control "no-cache, no-store, must-revalidate" \
-  --metadata-directive REPLACE
-
 # ── Hashed JS / CSS assets — cache forever ───────────────────────────────────
 # Vite appends a content hash to every chunk filename (e.g. index.a1b2c3d4.js).
 # The filename changes on every build, so it's safe to cache for 1 year.
+# No --delete: pages opened before this deploy still need the previous bundles.
 aws s3 sync "${DIST_DIR}/assets" "s3://${S3_BUCKET}/assets" \
   --cache-control "public, max-age=31536000, immutable" \
-  --exclude "*.html" \
-  --delete
+  --exclude "*.html"
 
 # ── sitemap.xml — short cache, correct MIME type ─────────────────────────────
 # S3 defaults to application/octet-stream for .xml — must be set explicitly
@@ -83,11 +75,13 @@ aws s3 sync "${DIST_DIR}" "s3://${S3_BUCKET}" \
   --cache-control "public, max-age=86400" \
   --delete
 
-# ── Remove raw design-export files (not meant to be served) ──────────────────
-# Vite copies everything in /public to dist, including the original Frame files.
-# og-image.png and apple-touch-icon.png are the correctly-named copies.
-aws s3 rm "s3://${S3_BUCKET}/Frame 84.png" --quiet || true
-aws s3 rm "s3://${S3_BUCKET}/Frame 85.png" --quiet || true
+# ── index.html — uploaded last, and MUST NOT be cached ───────────────────────
+# Browsers and CloudFront must always fetch the latest index.html so that
+# updated JS/CSS chunk hashes are picked up immediately after a deploy.
+aws s3 cp "${DIST_DIR}/index.html" "s3://${S3_BUCKET}/index.html" \
+  --content-type "text/html; charset=utf-8" \
+  --cache-control "no-cache, no-store, must-revalidate" \
+  --metadata-directive REPLACE
 
 # ── Invalidate CloudFront cache ───────────────────────────────────────────────
 # Invalidate index.html and robots/sitemap (the only files without content hashes).

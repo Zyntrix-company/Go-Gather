@@ -34,6 +34,11 @@ jobs:
         # Numeric App Store ID, set as a repository variable once the app has an App Store
         # listing. Enables the Smart App Banner on invite pages; omitted while unset.
         VITE_APP_STORE_ID: ${{ vars.APP_STORE_ID }}
+        # Repository variables. A store badge or the "Watch Demo" button shows only when its
+        # URL is set. With no store URL, the download section shows a notify-me form.
+        VITE_APP_STORE_URL: ${{ vars.APP_STORE_URL }}
+        VITE_PLAY_STORE_URL: ${{ vars.PLAY_STORE_URL }}
+        VITE_DEMO_VIDEO_URL: ${{ vars.DEMO_VIDEO_URL }}
       run: npm run build
 
     - name: Configure AWS credentials
@@ -45,16 +50,18 @@ jobs:
 
     - name: Deploy to S3
       run: |
-        # index.html — never cache so users always get fresh JS/CSS hashes
-        aws s3 cp frontend/dist/index.html s3://gatherrgo-frontend/index.html \
-          --content-type "text/html; charset=utf-8" \
-          --cache-control "no-cache, no-store, must-revalidate" \
-          --metadata-directive REPLACE
-
-        # Hashed JS/CSS assets — cache for 1 year (filename changes every build)
+        # Hashed assets — cache for 1 year (filename changes every build).
+        # No --delete: pages opened before this deploy still need the previous bundles.
+        # webp and woff2 get an explicit type because the AWS CLI may not know them.
         aws s3 sync frontend/dist/assets s3://gatherrgo-frontend/assets \
-          --cache-control "public, max-age=31536000, immutable" \
-          --delete
+          --exclude "*.webp" --exclude "*.woff2" \
+          --cache-control "public, max-age=31536000, immutable"
+        aws s3 sync frontend/dist/assets s3://gatherrgo-frontend/assets \
+          --exclude "*" --include "*.webp" --content-type "image/webp" \
+          --cache-control "public, max-age=31536000, immutable"
+        aws s3 sync frontend/dist/assets s3://gatherrgo-frontend/assets \
+          --exclude "*" --include "*.woff2" --content-type "font/woff2" \
+          --cache-control "public, max-age=31536000, immutable"
 
         # sitemap.xml — S3 defaults to octet-stream for .xml; must be set explicitly
         aws s3 cp frontend/dist/sitemap.xml s3://gatherrgo-frontend/sitemap.xml \
@@ -95,9 +102,16 @@ jobs:
           --cache-control "public, max-age=3600" \
           --metadata-directive REPLACE
 
-        # Everything else (fonts, manifests, etc.)
+        # 404 page — CloudFront returns it with status 404 (see frontend/aws/RUNBOOK.md)
+        aws s3 cp frontend/dist/404.html s3://gatherrgo-frontend/404.html \
+          --content-type "text/html; charset=utf-8" \
+          --cache-control "no-cache" \
+          --metadata-directive REPLACE
+
+        # Everything else (manifests, etc.)
         aws s3 sync frontend/dist s3://gatherrgo-frontend \
           --exclude "index.html" \
+          --exclude "404.html" \
           --exclude "assets/*" \
           --exclude "sitemap.xml" \
           --exclude "robots.txt" \
@@ -110,12 +124,15 @@ jobs:
           --cache-control "public, max-age=86400" \
           --delete
 
-        # Remove raw design-export files (Vite copies all of /public; these aren't meant to be served)
-        aws s3 rm "s3://gatherrgo-frontend/Frame 84.png" --quiet || true
-        aws s3 rm "s3://gatherrgo-frontend/Frame 85.png" --quiet || true
+        # index.html goes last, once every bundle it points to is uploaded.
+        # Never cached, so users always get fresh JS/CSS hashes.
+        aws s3 cp frontend/dist/index.html s3://gatherrgo-frontend/index.html \
+          --content-type "text/html; charset=utf-8" \
+          --cache-control "no-cache, no-store, must-revalidate" \
+          --metadata-directive REPLACE
 
     - name: Invalidate CloudFront cache
       run: |
         aws cloudfront create-invalidation \
           --distribution-id ${{ secrets.CLOUDFRONT_FRONTEND_DISTRIBUTION_ID }} \
-          --paths "/index.html" "/robots.txt" "/sitemap.xml" "/*.png" "/*.ico" "/*.svg" "/.well-known/*"
+          --paths "/index.html" "/404.html" "/robots.txt" "/sitemap.xml" "/*.png" "/*.ico" "/*.svg" "/.well-known/*"
