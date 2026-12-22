@@ -144,8 +144,8 @@ Whichever route you like, the next steps are the same.
 2. **Vote, and set a deadline.** Then stop discussing it.
 3. **Agree on a budget per person.** Our guide to a [group trip budget](https://www.gatherrgo.com/blogs/group-trip-budget) has a method and an example.
 4. **Book the critical item first.** That's the ferry and the dive school in the Andamans, the room for the full moon in Thailand, and the long flight for the USA.
-5. **Put the route in a shared itinerary.** Add one activity for each fixed point, with a time and a place. In GatherrGo, a trip can have several locations, and [every member can edit the itinerary](https://www.gatherrgo.com/features/shared-itinerary).
-6. **Keep the bookings together.** Add ferry tickets, hotel confirmations and passes to the [trip documents](https://www.gatherrgo.com/features/trip-documents), so that the person with the tickets can also oversleep.
+5. **Put the route in a shared itinerary.** Add one activity for each fixed point, with a time and a place. In GatherrGo, a trip can have several locations, and [every member can edit the itinerary](https://www.gatherrgo.com/features#itinerary).
+6. **Keep the bookings together.** Add ferry tickets, hotel confirmations and passes to the [trip documents](https://www.gatherrgo.com/features#documents), so that the person with the tickets can also oversleep.
 
 > **TODO (person): real screenshot of a multi-stop trip in GatherrGo.**
 

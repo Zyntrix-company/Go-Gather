@@ -97,7 +97,7 @@ There are three common ways to divide a shared cost. You can mix them within one
 
 **By percent.** Each person pays an agreed share. It suits a house where one couple has the large room with a balcony, or a group where someone earns much less and the others want to help.
 
-[GatherrGo's expense splitting](https://www.gatherrgo.com/features/split-expenses) supports all three, and you choose for each expense who takes part. Spreadsheets can do it as well, if somebody in the group enjoys them.
+[GatherrGo's expense splitting](https://www.gatherrgo.com/features#expenses) supports all three, and you choose for each expense who takes part. Spreadsheets can do it as well, if somebody in the group enjoys them.
 
 > **TODO (person): real screenshot of an expense being split in GatherrGo.**
 
@@ -220,4 +220,4 @@ Within a week. The details are fresh, and it closes the trip on a good note. Rec
 
 ## Where to go from here
 
-Set the dates and the group first, then work through the six steps above. If you're still at the very beginning, read [how to plan a group trip](https://www.gatherrgo.com/blogs/how-to-plan-a-group-trip) first. When you travel by car, our page on a [road trip with friends](https://www.gatherrgo.com/plan/friends-road-trip) has an example for fuel and tolls.
+Set the dates and the group first, then work through the six steps above. If you're still at the very beginning, read [how to plan a group trip](https://www.gatherrgo.com/blogs/how-to-plan-a-group-trip) first.

@@ -52,7 +52,7 @@ Think about the size too. Up to six people fit in one house, one large taxi and 
 
 Offer three or four real options and let people vote. "Which of these weekends works?" gets answers. "When is everybody free?" starts a discussion that lasts until autumn.
 
-Close the vote after a few days and take the option that suits the most people. If one person can't make any of the dates, talk to them directly before you close it. In GatherrGo you can run this as a [poll inside the trip](https://www.gatherrgo.com/features/polls), so the result doesn't get lost between other messages.
+Close the vote after a few days and take the option that suits the most people. If one person can't make any of the dates, talk to them directly before you close it. In GatherrGo you can run this as a [poll inside the trip](https://www.gatherrgo.com/features#polls), so the result doesn't get lost between other messages.
 
 ## Step 4: Talk about money before you talk about places
 
@@ -100,7 +100,7 @@ A good group itinerary has one or two fixed things a day and a lot of space. Put
 
 Leave the rest open. People need time to sleep in, to walk around alone and to change their minds. If something is optional, write "optional" next to it, so that nobody feels guilty for skipping the museum.
 
-Make sure everybody can see the current version. A document that one person updates and sends around is out of date the moment it's sent. A [shared itinerary](https://www.gatherrgo.com/features/shared-itinerary) that every member can open and edit solves that.
+Make sure everybody can see the current version. A document that one person updates and sends around is out of date the moment it's sent. A [shared itinerary](https://www.gatherrgo.com/features#itinerary) that every member can open and edit solves that.
 
 > **TODO (person): real screenshot of a shared itinerary in GatherrGo.**
 
@@ -120,9 +120,9 @@ Use as few as you can. Each app below is good at its own job, and the trouble st
 
 **A shared document or spreadsheet.** Best for groups that like lists. It's flexible and works on a computer. Someone has to build it and keep it tidy, though, and it's hard to read on a phone at a train station.
 
-**Splitwise.** Best for money. It splits costs in many ways and works for rent and household bills as well. It's an expense app, so the plan, the tickets and the votes live elsewhere. See our [comparison with Splitwise](https://www.gatherrgo.com/compare/splitwise).
+**Splitwise.** Best for money. It splits costs in many ways and works for rent and household bills as well. It's an expense app, so the plan, the tickets and the votes live elsewhere.
 
-**Wanderlog.** Best for routes. You see the stops on a map with distances and times, which is ideal for a long road trip. See our [comparison with Wanderlog](https://www.gatherrgo.com/compare/wanderlog).
+**Wanderlog.** Best for routes. You see the stops on a map with distances and times, which is ideal for a long road trip.
 
 **TripIt.** Best for one traveler with many bookings. You [forward a confirmation email](https://apps.apple.com/us/app/tripit-travel-planner/id311035142) and it goes into your itinerary.
 

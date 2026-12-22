@@ -40,16 +40,15 @@ The code below is done and tested on a local build. **It isn't merged, deployed 
 | WS-6: Home FAQ (10 questions) with `FAQPage` JSON-LD, "GatherrGo is…" on Home and About | Done |
 | WS-6: unique titles (max 60) and descriptions (120–160) on every page | Done, checked at build |
 | WS-6: "Watch Demo" video | Not done: there is no video yet |
-| WS-7a: team data file, `/authors/:slug`, `Person` JSON-LD, author links on posts | Done. Consent and LinkedIn URLs are open. All 6 posts are by "Vihaan Khanna", who isn't on the team page, so that name has no link. |
+| WS-7a: authors | One team data file; posts by a team member link to About. **No `/authors` pages** (owner decision, 22 Dec 2026). All 6 posts are by "Vihaan Khanna", who isn't on the team page, so that name has no link. |
 | WS-7a: 3 guides that replace the 6 posts | Drafts in `content/blog/`. Not published. Original screenshots are missing. |
 | WS-7a: 301s from the old posts | Written, **off** (`BLOG_GUIDE_REDIRECTS_ENABLED` in `frontend/aws/viewer-request.js`; runbook section 9) |
-| WS-7b: 6 `/features`, 3 `/plan`, 2 `/compare` pages and `/help` | Done |
-| WS-7b: destination wedding, college trip, corporate offsite, vs TripIt, vs Tripsil, "best apps" roundup | Not started (next batch) |
+| WS-7b: new pages | **One `/features` page and one `/help` page** (owner decision, 22 Dec 2026). Built and removed again: 6 single-feature, 3 `/plan` and 2 `/compare` pages (commit `200d467`). The rest of WS-7b is not planned. |
 | WS-8: `/llms.txt` generated at build; AI crawlers allowed in `robots.txt` | Done, checked at build |
 | WS-8: monthly AI share-of-voice prompts | Not started (a person) |
 | `updatedAt` in the public blog API; used for `dateModified` and `lastmod` | Done in code. The site uses the publish date until the backend is deployed. |
-| Indexable URLs | 27 (13 before). The target is 35–45. |
-| Lighthouse mobile, median of 3, local build | Home 98, `/features/split-expenses` 100, CLS 0 on both |
+| Indexable URLs | 15 (13 before). The 35–45 target no longer applies; growth would come from guides. |
+| Lighthouse mobile, median of 3, local build | Home 96, `/features` 99, CLS 0 on both |
 
 ### Status before the work started
 

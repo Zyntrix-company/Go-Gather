@@ -2,14 +2,16 @@
 
 **22 Dec 2026.** Implements phase 4 of `15-seo-improvement-spec.md`. Written before the pages.
 
+**Changed the same day:** the owner chose one `/features` page and one `/help` page. The six separate feature pages, three planning pages, two comparison pages and two author pages were removed before they went live (they are in git: commit `200d467`). Sections 2 and 6 keep their research.
+
 Rules that apply to every page: trips first (A-004), global audience, brand spelled "GatherrGo", answer-first sections, no claim without a row in section 5, no competitor fact without a row in section 6. `npm run check:content` in `frontend/` checks the titles, descriptions, file paths and word counts below against the build.
 
-## 1. How the pages link (hub and spoke)
+## 1. How the pages link
 
-- **Hub:** Home (`/`). It links to the six feature pages from "Organize your way", to the three planning pages from "More Than Trips", and to help and the two comparisons from the FAQ section.
-- **Footer (every page):** Features, Plan a trip and Compare lists, plus Help. The header is unchanged: at 390px it is a menu button, and five links plus "Get Started" already fill it on small desktops.
-- **Spokes:** every page links back to Home (breadcrumb and logo) and to 3–4 related pages (tables below).
-- There are no `/features`, `/plan` or `/compare` index pages. They would be thin link lists, which D5 rules out. Add them if a group grows past about eight pages.
+- **Home** links to the cards on `/features` (for example `/features#expenses`) from "Organize your way", and to Help from its FAQ.
+- **Header:** Features. **Footer (every page):** Features and Help.
+- **Features** links to Help. **Help** links to Contact.
+- **Blog posts** by a person on the team page link to About.
 
 ## 2. Search intent (web searches on 22 Dec 2026)
 
@@ -36,20 +38,8 @@ Not checked: search volumes. They need a paid tool or Search Console data.
 
 | URL | Primary keyword | Secondary keywords | Intent | Title | Description | Links to | Linked from |
 |---|---|---|---|---|---|---|---|
-| `/features/split-expenses` | split travel expenses app | split costs with friends; group expense tracker; who owes who on a trip | Choose an app | Split Travel Expenses App – GatherrGo | Split travel expenses with your group: share costs equally, by amount or by percent, keep each currency separate and see who owes whom. | shared-itinerary, compare/splitwise, plan/friends-road-trip, help | Home, footer, compare/splitwise, all plan pages, polls |
-| `/features/shared-itinerary` | shared trip itinerary | group itinerary app; collaborative trip planner; day-by-day trip plan | Choose an app | Shared Trip Itinerary App – GatherrGo | Build a shared trip itinerary everyone can edit. Add activities with dates, times, places, photos and costs, and the whole group sees every change. | polls, trip-documents, swee-ai-assistant, compare/wanderlog | Home, footer, split-expenses, polls, swee, road trip, both compare pages |
-| `/features/trip-documents` | trip document organizer | travel document app; store trip tickets; share booking confirmations | Choose an app | Trip Document Organizer – GatherrGo | Keep tickets, bookings and PDFs with the trip they belong to. Upload files or import them from Gmail, Outlook and Google Drive for the group. | shared-itinerary, group-photos, plan/family-reunion, help | Home, footer, shared-itinerary, group-photos, reunion, road trip |
-| `/features/group-photos` | group trip photo sharing | shared trip album; collect photos from a trip | Choose an app | Group Trip Photo Sharing – GatherrGo | Collect everyone's trip photos and videos in one place, sorted by trip and activity, then look back on them in your gallery after you get home. | trip-documents, shared-itinerary, plan/bachelor-bachelorette-trip, help | Home, footer, trip-documents, bachelor |
-| `/features/polls` | group trip poll app | vote on trip destination; group decision app; trip date poll | Find a tool | Group Trip Poll App – GatherrGo | Settle dates, places and dinner with a group trip poll. Ask a question, add up to 10 options and watch the votes come in, inside your trip. | shared-itinerary, split-expenses, plan/bachelor-bachelorette-trip, help | Home, footer, shared-itinerary, swee, bachelor, reunion, compare/wanderlog |
-| `/features/swee-ai-assistant` | AI group trip planner | AI itinerary for a group; AI trip assistant app | Compare tools | AI Group Trip Planner – GatherrGo | Meet Swee, the AI assistant in GatherrGo. Describe your group trip and Swee drafts a day-by-day itinerary that you check before it's saved. | shared-itinerary, polls, compare/wanderlog, help | Home, footer, shared-itinerary, reunion, compare/wanderlog |
-| `/plan/bachelor-bachelorette-trip` | bachelorette trip planner | bachelor trip planning checklist; hen and stag trip; split bachelorette costs | How-to | Bachelor and Bachelorette Trip Planner – GatherrGo | Plan a bachelor or bachelorette trip step by step: agree the budget, vote on dates, book the stay, split the costs and keep the photos together. | polls, split-expenses, group-photos, plan/friends-road-trip | Home, footer, polls, group-photos |
-| `/plan/family-reunion` | family reunion trip planner | how to plan a family reunion; multi-generation trip | How-to | Family Reunion Trip Planner – GatherrGo | Plan a family reunion trip across households: choose dates by poll, share one itinerary, keep bookings together and split the costs fairly. | trip-documents, polls, split-expenses, swee-ai-assistant | Home, footer, trip-documents |
-| `/plan/friends-road-trip` | road trip with friends | road trip planner for friends; split gas costs; road trip checklist | How-to | Road Trip With Friends Planner – GatherrGo | Plan a road trip with friends: pick the stops together, share the driving, split fuel and stays, and keep every booking in one shared trip. | split-expenses, shared-itinerary, trip-documents, compare/splitwise | Home, footer, split-expenses, bachelor, compare/splitwise |
-| `/compare/splitwise` | splitwise alternative for group trips | GatherrGo vs Splitwise; expense app for trips | Compare | Splitwise Alternative for Group Trips – GatherrGo | GatherrGo vs Splitwise for group trips: a sourced feature table, what each app does better, and when Splitwise is the one you should pick. | split-expenses, shared-itinerary, plan/friends-road-trip, compare/wanderlog | Home, footer, split-expenses, road trip, compare/wanderlog |
-| `/compare/wanderlog` | wanderlog alternative for groups | GatherrGo vs Wanderlog; group itinerary app | Compare | Wanderlog Alternative for Groups – GatherrGo | GatherrGo vs Wanderlog for group trips: a sourced feature table, what each app does better, and when Wanderlog is the one you should pick. | shared-itinerary, polls, swee-ai-assistant, compare/splitwise | Home, footer, shared-itinerary, swee, compare/splitwise |
-| `/help` | GatherrGo help | how to use GatherrGo; invite friends to a trip; settle up | How-to | Help and How-To Answers – GatherrGo | Step-by-step help for GatherrGo: create a trip, invite people, split and settle expenses, import documents, run polls, use Swee and more. | all six feature pages, contact | Home, footer, feature pages |
-| `/authors/ankan-nandi` | Ankan Nandi | GatherrGo founder | Navigational | Ankan Nandi, Founder – GatherrGo | Ankan Nandi is the Founder of GatherrGo, the group travel app for planning trips together. Read a short bio and see the articles by this author. | about, blogs | About, blog posts by this author |
-| `/authors/akash-yadav` | Akash Yadav | GatherrGo head of technology | Navigational | Akash Yadav, Head of Technology – GatherrGo | Akash Yadav is Head of Technology at GatherrGo, the group travel app for planning trips together. Read a short bio and see the articles by this author. | about, blogs | About, blog posts by this author |
+| `/features` | group travel app features | split travel expenses app; shared trip itinerary; group trip poll app; AI group trip planner | Choose an app | Group Travel App Features – GatherrGo | See what GatherrGo does for a group trip: a shared itinerary, split expenses, trip documents, polls, group photos and Swee, the AI assistant. | help | Home, header, footer, guides |
+| `/help` | GatherrGo help | how to use GatherrGo; invite friends to a trip; settle up | How-to | Help and How-To Answers – GatherrGo | Step-by-step help for GatherrGo: create a trip, invite people, split and settle expenses, import documents, run polls, use Swee and more. | contact | Home, features, footer |
 
 ### 3b. Existing pages (rewritten titles and descriptions)
 
@@ -72,9 +62,9 @@ Blog posts take their title and description from the post. The site shortens a t
 
 | New URL | Primary keyword | Secondary keywords | Title in search | Replaces | Links to |
 |---|---|---|---|---|---|
-| `/blogs/how-to-plan-a-group-trip` | how to plan a group trip | group trip planning checklist; group travel apps | How to Plan a Group Trip, Step by Step – GatherrGo | `how-to-plan-group-trip-without-chaos`, `top-apps-group-travel-planning` | features/polls, features/shared-itinerary |
-| `/blogs/group-trip-budget` | group trip budget | how to split trip costs; trip cost per person; Goa trip budget | Group Trip Budget: Plan and Split Costs – GatherrGo | `goa-trip-cost-budget-breakdown` | features/split-expenses |
-| `/blogs/group-trip-ideas` | group trip ideas | trips with friends; Andaman, Thailand and USA group trips | Group Trip Ideas: 3 Routes for Friends – GatherrGo | `scuba-diving-andaman-guide`, `thailand-nightlife-guide`, `top-6-cities-usa-first-time-travelers` | features/shared-itinerary, features/trip-documents |
+| `/blogs/how-to-plan-a-group-trip` | how to plan a group trip | group trip planning checklist; group travel apps | How to Plan a Group Trip, Step by Step – GatherrGo | `how-to-plan-group-trip-without-chaos`, `top-apps-group-travel-planning` | features, the other two guides |
+| `/blogs/group-trip-budget` | group trip budget | how to split trip costs; trip cost per person; Goa trip budget | Group Trip Budget: Plan and Split Costs – GatherrGo | `goa-trip-cost-budget-breakdown` | features, how-to-plan guide |
+| `/blogs/group-trip-ideas` | group trip ideas | trips with friends; Andaman, Thailand and USA group trips | Group Trip Ideas: 3 Routes for Friends – GatherrGo | `scuba-diving-andaman-guide`, `thailand-nightlife-guide`, `top-6-cities-usa-first-time-travelers` | features, the other two guides |
 
 Old prices, bar and club names, "free itinerary" offers and dive-visibility numbers from the six posts were **dropped**: none has a source.
 
@@ -181,21 +171,9 @@ Filled in from `npm run check:content` after the build.
 <!-- word-counts:start -->
 | Page | Words | Status |
 |---|---|---|
-| `/features/split-expenses` | 807 | Built, in the sitemap and llms.txt |
-| `/features/shared-itinerary` | 746 | Built, in the sitemap and llms.txt |
-| `/features/trip-documents` | 776 | Built, in the sitemap and llms.txt |
-| `/features/group-photos` | 719 | Built, in the sitemap and llms.txt |
-| `/features/polls` | 757 | Built, in the sitemap and llms.txt |
-| `/features/swee-ai-assistant` | 751 | Built, in the sitemap and llms.txt |
-| `/plan/bachelor-bachelorette-trip` | 840 | Built, in the sitemap and llms.txt |
-| `/plan/family-reunion` | 823 | Built, in the sitemap and llms.txt |
-| `/plan/friends-road-trip` | 819 | Built, in the sitemap and llms.txt |
-| `/compare/splitwise` | 833 | Built, in the sitemap and llms.txt |
-| `/compare/wanderlog` | 854 | Built, in the sitemap and llms.txt |
-| `/help` | 960 | Built, in the sitemap and llms.txt |
-| `/authors/ankan-nandi` | 73 | Built, in the sitemap and llms.txt |
-| `/authors/akash-yadav` | 61 | Built, in the sitemap and llms.txt |
-| `/` | 1043 | Built, in the sitemap and llms.txt |
+| `/features` | 508 | Built, in the sitemap and llms.txt |
+| `/help` | 810 | Built, in the sitemap and llms.txt |
+| `/` | 1018 | Built, in the sitemap and llms.txt |
 | `/about` | 263 | Built, in the sitemap and llms.txt |
 | `/careers` | 55 | Built, in the sitemap and llms.txt |
 | `/blogs` | 261 | Built, in the sitemap and llms.txt |
@@ -205,14 +183,14 @@ Filled in from `npm run check:content` after the build.
 | `/data-deletion` | 281 | Built, noindex |
 | `/careers/social-media-manager` | 161 | Built, noindex |
 | `/careers/design-intern` | 175 | Built, noindex |
-| `/blogs/group-trip-budget` | 1988 | Draft, to be published by a person |
+| `/blogs/group-trip-budget` | 1968 | Draft, to be published by a person |
 | `/blogs/group-trip-ideas` | 2185 | Draft, to be published by a person |
-| `/blogs/how-to-plan-a-group-trip` | 2008 | Draft, to be published by a person |
+| `/blogs/how-to-plan-a-group-trip` | 1998 | Draft, to be published by a person |
 <!-- word-counts:end -->
 
 ## 8. TODO for a person
 
-- Consent of Ankan Nandi and Akash Yadav to be named as authors, and their LinkedIn profile URLs (`frontend/src/app/lib/team.ts`). None is in the repo.
-- Real app screenshots for: shared itinerary, documents, polls, Swee (feature pages) and the three guides. The pages use existing images or none; each spot has a `TODO(person)` comment.
-- **Replace the two expense screenshots** used on Home and `/features/split-expenses`. They show an older app: tabs "All Expenses / Balances", a "Clear Dues" button and a "Feed" tab. The app now has Expense / Total / Balance, "Settle" and no feed.
+- Consent of Ankan Nandi to be named as the author of the guides.
+- Real app screenshots for: itinerary, documents, polls and Swee (`/features`) and the three guides. Each spot has a TODO.
+- **Replace the two expense screenshots** used on Home and `/features`. They show an older app: tabs "All Expenses / Balances", a "Clear Dues" button and a "Feed" tab. The app now has Expense / Total / Balance, "Settle" and no feed.
 - Publish the guides, then switch on the redirects: `frontend/aws/RUNBOOK.md` section 9.
