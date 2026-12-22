@@ -1,5 +1,5 @@
 import React from 'react';
-import homeScreen from '../../assets/images/app-home-screen.webp';
+import homeScreen from '../../assets/images/group-travel-app-home-screen.webp';
 
 export const PhoneMockup = () => {
   return (
@@ -10,7 +10,7 @@ export const PhoneMockup = () => {
        {/* Screen Content - Fits the frame to the image */}
        <img
           src={homeScreen}
-          alt="App Interface"
+          alt="GatherrGo app home screen with trip ideas, travel deals and an upcoming group trip to Japan"
           width={600}
           height={1301}
           // React 18 only passes the lowercase attribute through.

@@ -8,14 +8,14 @@ import { NotifyForm } from '../components/NotifyForm';
 import { StoreBadges } from '../components/StoreBadges';
 import SEO from '../components/SEO';
 import { DEMO_VIDEO_URL, DOWNLOAD_PATH, HAS_STORE_LINK } from '../lib/links';
-import expensesImage from '../../assets/images/app-expenses-screen.webp';
-import balancesImage from '../../assets/images/app-balances-screen.webp';
-import profileImage1 from '../../assets/images/app-profile-yuki.webp';
-import profileImage2 from '../../assets/images/app-profile-ahmed.webp';
-import feed1 from '../../assets/images/app-explore-feed-1.webp';
-import feed2 from '../../assets/images/app-explore-feed-2.webp';
-import feed3 from '../../assets/images/app-explore-feed-3.webp';
-import feed4 from '../../assets/images/app-explore-feed-4.webp';
+import expensesImage from '../../assets/images/group-expense-split-screen.webp';
+import balancesImage from '../../assets/images/group-trip-balances-screen.webp';
+import profileImage1 from '../../assets/images/trip-album-profile-tokyo-kyoto.webp';
+import profileImage2 from '../../assets/images/trip-album-profile-dubai-petra.webp';
+import feed1 from '../../assets/images/travel-feed-bali-villa-post.webp';
+import feed2 from '../../assets/images/travel-feed-friends-sunset-post.webp';
+import feed3 from '../../assets/images/travel-feed-usa-road-trip-post.webp';
+import feed4 from '../../assets/images/travel-feed-canada-camping-post.webp';
 import uluwatuImage from '../../assets/images/bali-uluwatu-temple.webp';
 import seminyakImage from '../../assets/images/bali-seminyak-beach.webp';
 import tanahLotImage from '../../assets/images/bali-tanah-lot.webp';
@@ -266,7 +266,7 @@ export default function Home() {
                       height={240}
                       loading="lazy"
                       decoding="async"
-                      alt="Uluwatu Temple" 
+                      alt="Waves breaking below the sea cliffs at Uluwatu, Bali" 
                       className="w-20 h-20 rounded-xl object-cover shrink-0"
                     />
                     <div className="flex-1 min-w-0">
@@ -299,7 +299,7 @@ export default function Home() {
                       height={240}
                       loading="lazy"
                       decoding="async"
-                      alt="Seminyak Beach" 
+                      alt="Sunset behind the beach umbrellas at Seminyak Beach, Bali" 
                       className="w-20 h-20 rounded-xl object-cover shrink-0"
                     />
                     <div className="flex-1 min-w-0">
@@ -332,7 +332,7 @@ export default function Home() {
                       height={318}
                       loading="lazy"
                       decoding="async"
-                      alt="Tanah Lot" 
+                      alt="Tanah Lot temple on its rock at the edge of the sea in Bali" 
                       className="w-full h-24 object-cover"
                     />
                     <div className="p-2.5">
@@ -360,7 +360,7 @@ export default function Home() {
                       height={320}
                       loading="lazy"
                       decoding="async"
-                      alt="Waterfall Trek" 
+                      alt="Swimmer in the pool below a jungle waterfall in Bali" 
                       className="w-full h-24 object-cover"
                     />
                     <div className="p-2.5">
@@ -464,7 +464,7 @@ export default function Home() {
                 height={850}
                 loading="lazy"
                 decoding="async"
-                alt="Balances Screen" 
+                alt="GatherrGo balances screen showing who owes whom on a group trip" 
                 className="w-full h-auto block object-cover scale-[1.06]"
               />
             </div>
@@ -477,7 +477,7 @@ export default function Home() {
                 height={850}
                 loading="lazy"
                 decoding="async"
-                alt="Expenses Screen" 
+                alt="GatherrGo expenses screen with dinner, surfing and car rental split between friends" 
                 className="w-full h-auto block object-cover scale-[1.06]"
               />
             </div>
@@ -582,7 +582,7 @@ export default function Home() {
                   height={608}
                   loading="lazy"
                   decoding="async"
-                  alt="Friends Hiking" 
+                  alt="Friends with backpacks hugging on a forest hike" 
                   className="w-full aspect-[4/5] object-cover rounded-3xl shadow-xl shadow-teal-900/10 border-[6px] border-white -rotate-3 hover:rotate-0 transition-all duration-300 hover:scale-105 hover:z-10 relative" 
                 />
                 <img 
@@ -591,7 +591,7 @@ export default function Home() {
                   height={608}
                   loading="lazy"
                   decoding="async"
-                  alt="Vacation Selfie" 
+                  alt="Four friends taking a group selfie outdoors" 
                   className="w-full aspect-square object-cover rounded-3xl shadow-xl shadow-teal-900/10 border-[6px] border-white rotate-2 hover:rotate-0 transition-all duration-300 hover:scale-105 hover:z-10 relative" 
                 />
               </div>
@@ -602,7 +602,7 @@ export default function Home() {
                   height={608}
                   loading="lazy"
                   decoding="async"
-                  alt="Friends Dinner" 
+                  alt="Friends talking over pizza and coffee at a restaurant" 
                   className="w-full aspect-square object-cover rounded-3xl shadow-xl shadow-teal-900/10 border-[6px] border-white rotate-3 hover:rotate-0 transition-all duration-300 hover:scale-105 hover:z-10 relative" 
                 />
                 <img 
@@ -611,7 +611,7 @@ export default function Home() {
                   height={608}
                   loading="lazy"
                   decoding="async"
-                  alt="Looking at Map" 
+                  alt="Two travelers exploring a city with a paper map and a camera" 
                   className="w-full aspect-[4/5] object-cover rounded-3xl shadow-xl shadow-teal-900/10 border-[6px] border-white -rotate-2 hover:rotate-0 transition-all duration-300 hover:scale-105 hover:z-10 relative" 
                 />
               </div>
@@ -658,7 +658,7 @@ export default function Home() {
                   height={1120}
                   loading="lazy"
                   decoding="async"
-                  alt="Profile View 1" 
+                  alt="GatherrGo profile with albums from trips to Tokyo and Kyoto" 
                   className="w-full h-auto block"
                />
             </div>
@@ -672,7 +672,7 @@ export default function Home() {
                   height={1132}
                   loading="lazy"
                   decoding="async"
-                  alt="Profile View 2" 
+                  alt="GatherrGo profile with albums from trips to Dubai and Petra" 
                   className="w-full h-auto block"
                />
             </div>
@@ -704,10 +704,10 @@ export default function Home() {
 
           <div className="columns-2 lg:columns-4 gap-4 md:gap-6 lg:gap-8">
             {[
-              { src: feed1, width: 351, height: 590 },
-              { src: feed2, width: 346, height: 613 },
-              { src: feed3, width: 347, height: 386 },
-              { src: feed4, width: 352, height: 607 },
+              { src: feed1, width: 351, height: 590, alt: 'Bali Bliss, a 7-day trip post with a villa pool seen from above' },
+              { src: feed2, width: 346, height: 613, alt: 'Golden Hour Vibes, a 4-day trip post from Spain with friends at sunset' },
+              { src: feed3, width: 347, height: 386, alt: 'Roadtrip to Nowhere, a 10-day USA trip post with a white convertible' },
+              { src: feed4, width: 352, height: 607, alt: 'Alpine Camping, a 2-day Canada trip post with a mountain view from a tent' },
             ].map((feed, idx) => (
               <m.div
                 key={idx}
@@ -723,7 +723,7 @@ export default function Home() {
                   height={feed.height}
                   loading="lazy"
                   decoding="async"
-                  alt={`Community Feed ${idx + 1}`} 
+                  alt={feed.alt} 
                   className="w-full h-auto block transform group-hover:scale-[1.02] transition-transform duration-500" 
                 />
               </m.div>
