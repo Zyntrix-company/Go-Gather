@@ -40,6 +40,7 @@ import {
   ChevronLeft,
 } from 'lucide-react-native';
 import BlobBackground from '../../components/common/BlobBackground';
+import { daysUntil } from '../../utils/date';
 import AppHeader from '../../components/common/AppHeader';
 import useAuthStore from '../../store/authStore';
 import { authFreshAvatarUrl, authUserId, resolveMemberAvatarUri } from '../../utils/avatarUri';
@@ -335,13 +336,6 @@ function categorizeTrips(trips: Trip[]) {
     else upcoming.push(trip);
   }
   return { upcoming, ongoing, past };
-}
-
-function daysUntil(isoDate: string): number {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const target = new Date(isoDate);
-  return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -885,7 +879,7 @@ export default function HomeScreen({ navigation, route }: any) {
         typeColor: ev.typeColor ?? '#f8fafc',
         location: locName,
         fullDate: fmtFullDate(ev.eventDate ?? ''),
-        daysToGo: daysUntil(ev.eventDate ?? ''),
+        dateISO: ev.eventDate ?? '',
         description: ev.description ?? '',
       },
     });
@@ -1232,9 +1226,7 @@ export default function HomeScreen({ navigation, route }: any) {
               )}
             </View>
             {upcoming.slice(0, 3).map(trip => {
-            const days = trip.startDateISO
-              ? Math.ceil((new Date(trip.startDateISO).getTime() - Date.now()) / 86400000)
-              : 0;
+            const days = daysUntil(trip.startDateISO);
             return (
               <View key={trip.id} style={{ marginHorizontal: H_PAD, zIndex: showTripMenu === trip.id ? 100 : 1 }}>
                 <UnifiedCard
@@ -1294,9 +1286,7 @@ export default function HomeScreen({ navigation, route }: any) {
             const evExtra = rawAvatars.length === 0
               ? (ev.memberCount ?? 0)
               : Math.max(0, (ev.memberCount ?? 0) - rawAvatars.length);
-            const days = ev.eventDate
-              ? Math.ceil((new Date(ev.eventDate).getTime() - Date.now()) / 86400000)
-              : 0;
+            const days = daysUntil(ev.eventDate ?? '');
             return (
               <View key={ev.id} style={{ marginHorizontal: H_PAD, zIndex: showEventMenu === ev.id ? 100 : 1 }}>
                 <UnifiedCard

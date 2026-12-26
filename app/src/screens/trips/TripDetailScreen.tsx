@@ -28,6 +28,7 @@ import LocationMultiPicker from '../../components/common/LocationMultiPicker';
 import { formatLocationsLabel, formatLocationsLabelFull, formatLocationsHeroLabel, normalizeLocations, toLocationPayload, type LocationPoint } from '../../utils/locations';
 import CachedImage from '../../components/common/CachedImage';
 import PollOptionItem from '../../components/common/PollOptionItem';
+import { daysUntil, heroDayStatus } from '../../utils/date';
 import SharedDetailHeroCard from '../../components/common/DetailHeroCard';
 import FloatingTabBar from '../../components/common/FloatingTabBar';
 import AppHeader from '../../components/common/AppHeader';
@@ -284,11 +285,6 @@ function parseBalanceResponse(
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function daysUntilISO(iso: string): number {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  return Math.ceil((new Date(iso).getTime() - today.getTime()) / 86400000);
-}
 
 // Validate that date is within 365 days from today
 function validateDateRange(date: Date): { isValid: boolean; error?: string } {
@@ -1201,7 +1197,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
   }, [avatarUpdatedAt, currentUserId]);
 
   // ── Derived ──
-  const days = trip?.startDateISO ? daysUntilISO(trip.startDateISO) : 0;
+  const days = trip?.startDateISO ? daysUntil(trip.startDateISO) : 0;
   const isPastTrip = trip?.endDateISO
     ? new Date(trip.endDateISO).setHours(23, 59, 59, 999) < Date.now()
     : days < 0;
@@ -2330,9 +2326,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
             name={trip?.name ?? 'Trip'}
             dateLine={`${trip?.startDateISO ? (days > 0 ? fmtDateNoYear(trip.startDateISO) : fmtFullDate(trip.startDateISO)) : (trip?.startDate ?? '')}${trip?.endDateISO ? ` — ${days > 0 ? fmtDateNoYear(trip.endDateISO) : fmtFullDate(trip.endDateISO)}` : (trip?.endDate ? ` - ${trip.endDate}` : '')}`}
             location={formatLocationsHeroLabel(trip ?? {})}
-            dayCount={days < 0 && Math.abs(days) >= 365 ? Math.round(Math.abs(days) / 365) : Math.abs(days)}
-            dayLabel={days > 0 ? 'Days to go' : days <= 0 ? 'Ongoing' : Math.abs(days) >= 365 ? (Math.round(Math.abs(days) / 365) === 1 ? 'Year ago' : 'Years ago') : 'Days ago'}
-            statusOnly={days <= 0}
+            {...heroDayStatus(trip?.startDateISO, trip?.endDateISO)}
             memberCount={memberCount}
             memberAvatars={members
               .map(m => ({ id: m.userId, uri: m.avatarUrl ?? '' }))

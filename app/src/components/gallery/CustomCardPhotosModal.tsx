@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import Modal from '../common/StackedModal';
 import { showConfirm } from '../../store/alertStore';
+import { confirmArchiveAlbum, confirmDeleteAlbum, confirmRestoreAlbum } from '../../utils/albumConfirm';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import {
   updateGalleryAlbum,
@@ -249,31 +250,10 @@ export default function CustomCardPhotosModal({
               onEdit={() => setEditMode(true)}
               archiveLabel={isArchived ? 'Restore' : 'Archive'}
               onArchive={() => {
-                if (isArchived) {
-                  showConfirm({
-                    title: 'Restore album?',
-                    message: `Restore "${card.name}" to your gallery?`,
-                    confirmText: 'Restore',
-                    onConfirm: () => { onArchiveCard(card.id); onClose(); },
-                  });
-                } else {
-                  showConfirm({
-                    title: 'Archive album?',
-                    message: `Hide "${card.name}" from your gallery only.\n\nFriends will not see this album on your profile. Restore from Archived.`,
-                    confirmText: 'Archive',
-                    onConfirm: () => { onArchiveCard(card.id); onClose(); },
-                  });
-                }
+                const confirm = isArchived ? confirmRestoreAlbum : confirmArchiveAlbum;
+                confirm(card.name, () => { onArchiveCard(card.id); onClose(); });
               }}
-              onDelete={() => {
-                showConfirm({
-                  title: 'Delete album permanently?',
-                  message: `Permanently delete "${card.name}" from your gallery only.\n\nDoes not delete shared trips or events. This cannot be undone.`,
-                  confirmText: 'Delete',
-                  destructive: true,
-                  onConfirm: () => { onDeleteCard(card.id); onClose(); },
-                });
-              }}
+              onDelete={() => confirmDeleteAlbum(card.name, () => { onDeleteCard(card.id); onClose(); })}
               onUpload={() => setShowUploadSheet(true)}
               onDoneEdit={saveAndExitEdit}
               saving={saving}

@@ -28,6 +28,7 @@ import DocumentItem, { DocItemSkeleton, stripExt } from '../../components/common
 import { EmailProviderIcon, emailProviderLabel } from '../../components/common/EmailProviderIcons';
 import { DriveBrandIcon } from '../../components/common/GoogleWorkspaceIcons';
 import DetailTabBar from '../../components/details/DetailTabBar';
+import { daysUntil, heroDayStatus } from '../../utils/date';
 import SharedDetailHeroCard from '../../components/common/DetailHeroCard';
 import SweeFab from '../../components/details/SweeFab';
 import { openSweeChat } from '../../utils/openSweeChat';
@@ -225,12 +226,6 @@ const EVENT_DESC_PLACEHOLDER =
 
 function fmtDate(d: Date): string {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-}
-
-function daysUntil(isoDate: string): number {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const target = new Date(isoDate);
-  return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 // Validate that date is within 365 days from today
@@ -470,7 +465,9 @@ export default function EventDetailScreen({ route, navigation }: any) {
     dateLine: rawEvent?.fullDate ?? rawEvent?.dateLine ?? '15 Mar 2026',
     type: rawEvent?.type ?? 'Festival',
     typeColor: rawEvent?.typeColor ?? '#fdf2f8',
-    dayCount: rawEvent?.daysToGo ?? rawEvent?.dayCount ?? 15,
+    // Set by the lists; other entry points (notifications, chat, archived, invites) pass
+    // only an id, so the hero counter stays blank until the detail loads.
+    dateISO: (rawEvent?.dateISO ?? '') as string,
     description: rawEvent?.description ?? 'Join us for the annual Spring Music Festival in the heart of Central Park. Experience live performances from local and international artists across multiple stages.',
   });
 
@@ -572,6 +569,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
             location: formatLocationsLabel(eventData.event),
             locations: eventData.event.locations ?? normalizeLocations(eventData.event),
             dateLine: eventData.event.eventDate ? fmtEventDateLine(eventData.event.eventDate) : prev.dateLine,
+            dateISO: eventData.event.eventDate ?? prev.dateISO,
             type: eventData.event.eventType ?? prev.type,
             description: eventData.event.description ?? prev.description,
           }));
@@ -801,8 +799,6 @@ export default function EventDetailScreen({ route, navigation }: any) {
   const memberIdSet = new Set(members.map(m => m.userId));
   const filteredFriends = apiFriends
     .filter(f => !memberIdSet.has(f.id) && f.name.toLowerCase().includes(memberSearch.toLowerCase()));
-  const dayLabel = event.dayCount > 0 ? 'Days to go' : event.dayCount === 0 ? 'Today' : 'Days ago';
-  const statusOnly = event.dayCount === 0;
   const photosModalLoading = loadingDetail && media.items.length === 0;
 
   const dismissExpenseOverlays = useCallback(() => {
@@ -1365,6 +1361,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
         dateLine: freshData.event.eventDate
           ? new Date(freshData.event.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
           : prev.dateLine,
+        dateISO: freshData.event.eventDate ?? prev.dateISO,
         type: freshData.event.eventType ?? prev.type,
         description: freshData.event.description ?? prev.description,
       }));
@@ -1432,9 +1429,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
             name={event.name}
             dateLine={event.dateLine}
             location={formatLocationsHeroLabel(event)}
-            dayCount={Math.abs(event.dayCount)}
-            dayLabel={dayLabel}
-            statusOnly={statusOnly}
+            {...heroDayStatus(event.dateISO, null, 'Today')}
             memberCount={memberCount}
             memberAvatars={members
               .map(m => ({ id: m.userId, uri: m.avatarUrl ?? '' }))
