@@ -95,7 +95,7 @@ export default function AlbumPhotosEmptyHero({
         <Text style={styles.headline}>{copy.headline}</Text>
         <Text style={styles.body}>{copy.body}</Text>
         {onUploadPress ? (
-          <TouchableOpacity style={styles.uploadBtn} onPress={onUploadPress} activeOpacity={0.88}>
+          <TouchableOpacity style={styles.uploadBtn} onPress={onUploadPress} activeOpacity={0.85}>
             <Upload size={15} color="#fff" />
             <Text style={styles.uploadBtnText}>Upload Photos</Text>
           </TouchableOpacity>
@@ -176,22 +176,30 @@ const styles = StyleSheet.create({
     maxWidth: 280,
     marginTop: 2,
   },
-  // Matches the Home screen "Create Trip" action button.
+  // Same pill as Create Trip / Create Event / New Chat; wider to fit the icon.
   uploadBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
+    gap: 6,
     marginTop: 14,
-    paddingHorizontal: 22,
-    paddingVertical: 9,
+    minWidth: 130,
+    height: 40,
+    paddingHorizontal: 20,
     borderRadius: 999,
     backgroundColor: '#009788',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 6,
   },
   uploadBtnText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
+    lineHeight: 20,
     color: '#fff',
+    textAlign: 'center',
   },
   simpleTitle: {
     fontSize: 15,

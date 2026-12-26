@@ -1200,7 +1200,7 @@ export default function EventsScreen({ openCreateOnMount = false, onCreateMountH
       event: {
         id: ev.id, name: ev.name, type: ev.type, typeColor: ev.typeColor,
         location: ev.location, fullDate: ev.dateDisplay,
-        daysToGo: daysUntil(ev.dateISO), description: ev.description,
+        dateISO: ev.dateISO, description: ev.description,
       },
     });
   }

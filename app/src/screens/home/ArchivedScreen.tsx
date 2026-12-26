@@ -24,6 +24,8 @@ import {
 import { getArchivedEvents, unarchiveEvent, deleteEvent } from '../../api/events.api';
 import { getArchivedUserGallery } from '../../api/ai.api';
 import { unarchiveGalleryAlbum, deleteGalleryAlbum } from '../../api/gallery.api';
+import AlbumCardMenu from '../../components/gallery/AlbumCardMenu';
+import { confirmDeleteAlbum, confirmRestoreAlbum } from '../../utils/albumConfirm';
 import CustomCardPhotosModal, { type CustomCard } from '../../components/gallery/CustomCardPhotosModal';
 import type { GalleryAlbumCard } from '../../api/gallery.api';
 import { showConfirm } from '../../store/alertStore';
@@ -405,6 +407,11 @@ export default function ArchivedScreen() {
                           <Text style={styles.galleryCardMeta}>Custom album</Text>
                         </View>
                       </TouchableOpacity>
+                      <AlbumCardMenu
+                        archiveLabel="Restore"
+                        onArchive={() => confirmRestoreAlbum(item.name, () => restoreGalleryAlbumById(item.id))}
+                        onDelete={() => confirmDeleteAlbum(item.name, () => deleteGalleryAlbumById(item.id))}
+                      />
                     </View>
                   ))}
                 </View>
