@@ -25,7 +25,7 @@ export interface DetailHeroCardProps {
   dayCount: number;
   /** e.g. "Days to go" | "Today!" | "Days ago" */
   dayLabel: string;
-  /** When true, hides the number and shows dayLabel as a pill (e.g. "Ongoing", "Today") */
+  /** When true, hides the number and shows dayLabel as a pill (e.g. "ACTIVE", "Today") */
   statusOnly?: boolean;
   memberCount: number;
   memberAvatars?: { id: string; uri: string }[];

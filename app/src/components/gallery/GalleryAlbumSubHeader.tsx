@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, Keyboard, Pressable, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, Keyboard, Pressable, Dimensions, ActivityIndicator } from 'react-native';
 import Modal from '../common/StackedModal';
 import Svg, { Path, Circle } from 'react-native-svg';
-import { Pen, Archive, Trash2, Upload, MoreVertical } from 'lucide-react-native';
+import { Pen, Archive, Trash2, Upload, MoreVertical, Bookmark } from 'lucide-react-native';
 import { albumChromeStyles as acs } from '../../constants/albumPhotosLayout';
 
 const BackIcon = () => (
@@ -33,6 +33,11 @@ type GalleryAlbumSubHeaderProps = {
   onUpload?: () => void;
   onDoneEdit?: () => void;
   saving?: boolean;
+  /** When given, a bookmark beside the menu makes the photo on screen the album's banner. */
+  onSetBanner?: () => void;
+  /** The photo on screen already is the banner (filled icon). */
+  isBanner?: boolean;
+  settingBanner?: boolean;
 };
 
 export default function GalleryAlbumSubHeader({
@@ -50,6 +55,9 @@ export default function GalleryAlbumSubHeader({
   onUpload,
   onDoneEdit,
   saving = false,
+  onSetBanner,
+  isBanner = false,
+  settingBanner = false,
 }: GalleryAlbumSubHeaderProps) {
   const menuAnchorRef = useRef<View>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -109,11 +117,27 @@ export default function GalleryAlbumSubHeader({
               </Svg>
             </TouchableOpacity>
           ) : (
-            <View ref={menuAnchorRef}>
-              <TouchableOpacity onPress={openMenu} style={styles.menuBtn} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} activeOpacity={0.7}>
-                <MoreVertical size={17} color="#0d9488" />
-              </TouchableOpacity>
-            </View>
+            <>
+              {onSetBanner ? (
+                <TouchableOpacity
+                  onPress={onSetBanner}
+                  style={styles.menuBtn}
+                  disabled={isBanner || settingBanner}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBanner ? 'Banner image' : 'Set as banner image'}
+                >
+                  {settingBanner
+                    ? <ActivityIndicator size="small" color="#0d9488" />
+                    : <Bookmark size={17} color="#0d9488" fill={isBanner ? '#0d9488' : 'transparent'} />}
+                </TouchableOpacity>
+              ) : null}
+              <View ref={menuAnchorRef}>
+                <TouchableOpacity onPress={openMenu} style={styles.menuBtn} hitSlop={{ top: 6, bottom: 6, left: 0, right: 6 }} activeOpacity={0.7}>
+                  <MoreVertical size={17} color="#0d9488" />
+                </TouchableOpacity>
+              </View>
+            </>
           )}
         </View>
       ) : (
@@ -194,7 +218,6 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
     paddingTop: 2,
   },
   actionsPlaceholder: {

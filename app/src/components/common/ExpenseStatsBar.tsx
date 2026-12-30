@@ -51,7 +51,7 @@ function StatColumn({
 
   return (
     <View style={[styles.col, bordered && styles.colBorder]}>
-      <Text style={styles.colLabel}>{label}</Text>
+      <Text style={styles.colLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{label}</Text>
       <View style={styles.colValues}>
         {displayRows.map(row => (
           <View key={row.code} style={styles.colValueRow}>
@@ -119,14 +119,14 @@ const styles = StyleSheet.create({
   col: {
     flex: 1,
     alignItems: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: 3,
   },
   colBorder: {
     borderLeftWidth: 1,
     borderLeftColor: '#e2e8f0',
   },
   colLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748b',
     marginBottom: 6,
     textAlign: 'center',

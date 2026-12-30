@@ -192,7 +192,7 @@ export function UnifiedCard({
           {/* Bottom row: days to go — always reserves space for uniform height */}
           <View style={s.rightBottom}>
             {isActiveToday
-              ? <Text style={[s.daysNum, { fontSize: 11, letterSpacing: 0.4 }]}>ONGOING</Text>
+              ? <Text style={[s.daysNum, { fontSize: 11, letterSpacing: 0.4 }]}>ACTIVE</Text>
               : daysToGo && daysToGo > 0
                 ? <>
                     <Text style={s.daysNum}>{daysToGo}</Text>

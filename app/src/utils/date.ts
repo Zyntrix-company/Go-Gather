@@ -18,7 +18,7 @@ export type DayStatus = { dayCount: number; dayLabel: string; statusOnly: boolea
 export function heroDayStatus(
   startISO: string | null | undefined,
   endISO?: string | null,
-  duringLabel = 'Ongoing',
+  duringLabel = 'ACTIVE',
 ): DayStatus {
   if (!startISO) return { dayCount: 0, dayLabel: '', statusOnly: true };
   const toStart = daysUntil(startISO);

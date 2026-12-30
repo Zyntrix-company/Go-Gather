@@ -3,12 +3,13 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView,
   TextInput, Animated, PanResponder, Image, Platform, Linking,
-  ActivityIndicator, FlatList, Dimensions, Pressable,
+  ActivityIndicator, FlatList, Dimensions, Pressable, Keyboard,
 } from 'react-native';
 import AppModal from '../../components/common/AppModal';
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 const EXPENSES_MODAL_HEIGHT = Math.round(SCREEN_H * 0.85);
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ModalSafeArea from '../../components/common/ModalSafeArea';
 import ChromeSafeAreaView from '../../components/common/ChromeSafeAreaView';
 import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
@@ -1198,24 +1199,19 @@ export default function TripDetailScreen({ route, navigation }: any) {
 
   // ── Derived ──
   const days = trip?.startDateISO ? daysUntil(trip.startDateISO) : 0;
-  const isPastTrip = trip?.endDateISO
-    ? new Date(trip.endDateISO).setHours(23, 59, 59, 999) < Date.now()
-    : days < 0;
-  const _today = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+  const isPastTrip = daysUntil(trip?.endDateISO || trip?.startDateISO || '') < 0;
   const outsideActs = activities.filter((a) => a.outsideTripDates && !a.completed);
   const upcomingActs = activities.filter((a: any) => {
     if (a.outsideTripDates) return false;
     if (a.completed) return false;
     if (!a.date) return true;
-    const ad = new Date(a.date); ad.setHours(0, 0, 0, 0);
-    return ad.getTime() >= _today;
+    return daysUntil(a.date) >= 0;
   });
   const completed = activities.filter((a: any) => {
     if (a.outsideTripDates) return false;
     if (a.completed) return true;
     if (!a.date) return false;
-    const ad = new Date(a.date); ad.setHours(0, 0, 0, 0);
-    return ad.getTime() < _today;
+    return daysUntil(a.date) < 0;
   });
   const placedActs = activities.filter((a) => !(a.outsideTripDates && !a.completed));
   const expenseRoster = useMemo(
@@ -2536,7 +2532,8 @@ export default function TripDetailScreen({ route, navigation }: any) {
           MODAL 1 — Add Activity
       ═══════════════════════════════════════════════════ */}
         <AppModal visible={showAddAct} transparent animationType="fade" onRequestClose={() => { resetActForm(); setShowAddAct(false); }}>
-          <View style={styles.overlay}>
+          {/* A tap anywhere that isn't a field or button closes the keyboard. */}
+          <Pressable style={styles.overlay} onPress={Keyboard.dismiss} accessible={false}>
             <View style={styles.dialog}>
               {editingActivityId ? (
                 <View style={styles.dHeader}>
@@ -2557,16 +2554,16 @@ export default function TripDetailScreen({ route, navigation }: any) {
               ) : (
                 <DHeader title="Activity" onClose={() => { resetActForm(); setShowAddAct(false); }} />
               )}
-              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <View style={styles.dBody}>
 
-                  <Text style={styles.fLabel}>Title</Text>
+                  <Text style={styles.actLabel}>Title</Text>
                   <TextInput style={styles.fInput} placeholder="e.g., Visit Eiffel Tower" placeholderTextColor="#94a3b8" value={actTitle} onChangeText={setActTitle} autoFocus />
 
                   {/* Date + Time */}
                   <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
                     <View style={{ flex: 3 }}>
-                      <Text style={styles.fLabel}>Date</Text>
+                      <Text style={styles.actLabel}>Date</Text>
                       <AppDatePicker
                         mode="trip"
                         value={actDate ? `${actDate.getFullYear()}-${String(actDate.getMonth() + 1).padStart(2, '0')}-${String(actDate.getDate()).padStart(2, '0')}` : ''}
@@ -2581,7 +2578,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                       />
                     </View>
                     <View style={{ flex: 2 }}>
-                      <Text style={styles.fLabel}>Time</Text>
+                      <Text style={styles.actLabel}>Time</Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                         {/* Hour picker */}
                         <TouchableOpacity
@@ -2620,7 +2617,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                     </View>
                   </View>
 
-                  <Text style={styles.fLabel}>Location (Optional)</Text>
+                  <Text style={styles.actLabel}>Location (Optional)</Text>
                   <View style={{ zIndex: 10 }}>
                     <LocationAutocomplete
                       initialValue={actLocation}
@@ -2630,7 +2627,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                     />
                   </View>
 
-                  <Text style={styles.fLabel}>Description (Optional)</Text>
+                  <Text style={styles.actLabel}>Description (Optional)</Text>
                   <TextInput style={[styles.fInput, { height: 76, textAlignVertical: 'top', paddingTop: 10 }]} placeholder="Add any additional details..." placeholderTextColor="#94a3b8" value={actDesc} onChangeText={setActDesc} multiline />
 
                   <View style={styles.actExtraRow}>
@@ -2729,7 +2726,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                 )}
               </View>
             </View>
-          </View>
+          </Pressable>
         </AppModal>
 
         {/* Hour dropdown overlay */}
@@ -2776,7 +2773,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
         <AppModal visible={showActExp} transparent animationType="fade" onRequestClose={() => setShowActExp(false)}>
           <View style={styles.overlay}>
             <View style={styles.dialog}>
-              <DHeader title="Add Expense" subtitle="Link an expense to this activity." onClose={() => setShowActExp(false)} />
+              <DHeader title="Add Expense" onClose={() => setShowActExp(false)} />
               <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
                 <View style={styles.dBody}>
                   <Text style={styles.expFieldLabel}>Description</Text>
@@ -2891,7 +2888,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
         <AppModal visible={showDocs} transparent animationType="fade" onRequestClose={() => setShowDocs(false)}>
           <View style={styles.overlay}>
             <View style={styles.dialog}>
-              <DHeader title="Documents" subtitle="Store and share important trip documents with your group." onClose={() => setShowDocs(false)} />
+              <DHeader title="Documents" onClose={() => setShowDocs(false)} />
               <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.dBody}>
                   {/* Upload section */}
@@ -3170,7 +3167,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
         <AppModal visible={showMembers} transparent animationType="fade" onRequestClose={() => setShowMembers(false)}>
           <View style={styles.overlay}>
             <View style={styles.dialog}>
-              <DHeader title="Trip Members" subtitle={`Current members: ${memberCount}`} onClose={() => setShowMembers(false)} />
+              <DHeader title={`Trip Members (${memberCount})`} onClose={() => setShowMembers(false)} />
               <TabBar tabs={['Members', 'Invite Friends', 'Invite New']} active={memberTab} onSelect={t => setMemberTab(t as any)} />
               <ScrollView
                 style={memberBodyH != null ? { height: memberBodyH } : undefined}
@@ -3180,7 +3177,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                   <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 20 }}>
                     <Text style={styles.memberSectionLabel}>Current Members</Text>
                     {members.length === 0 ? (
-                      <Text style={{ textAlign: 'center', color: '#94a3b8', fontSize: 13, marginTop: 16 }}>No members yet.</Text>
+                      <Text style={{ textAlign: 'center', color: '#94a3b8', fontSize: 14, marginTop: 16 }}>No members yet.</Text>
                     ) : members.map(m => (
                       <View key={m.userId} style={styles.memberRow}>
                         {m.avatarUrl && !failedAvatarIds.has(m.userId)
@@ -3209,7 +3206,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                                   try { await removeTripMember(tripId, m.userId); setMembers(p => p.filter(x => x.userId !== m.userId)); } catch (e) { handleApiError(e); }
                                 },
                               });
-                            }} activeOpacity={0.7}><Text style={{ color: '#ef4444', fontSize: 12 }}>Remove</Text></TouchableOpacity>
+                            }} activeOpacity={0.7}><Text style={{ color: '#ef4444', fontSize: 13 }}>Remove</Text></TouchableOpacity>
                             : null}
                       </View>
                     ))}
@@ -3224,7 +3221,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                       <TextInput style={styles.searchInput} placeholder="Search by name or email..." placeholderTextColor="#94a3b8" value={memberSearch} onChangeText={setMemberSearch} />
                     </View>
                     {filteredFriends.length === 0 ? (
-                      <Text style={{ textAlign: 'center', color: '#94a3b8', fontSize: 13, marginTop: 16, marginBottom: 8 }}>
+                      <Text style={{ textAlign: 'center', color: '#94a3b8', fontSize: 14, marginTop: 16, marginBottom: 8 }}>
                         {apiFriends.length === 0 ? 'No friends found. Add friends to invite them.' : 'All your friends are already members.'}
                       </Text>
                     ) : filteredFriends.map(f => {
@@ -3241,7 +3238,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                     })}
                     {selectedFriends.length > 0 && (
                       <TouchableOpacity style={[styles.tealBtnFull, { marginTop: 12 }]} onPress={handleInviteMembers} activeOpacity={0.85}>
-                        <Text style={styles.tealBtnTxt}>Add {selectedFriends.length} Member{selectedFriends.length > 1 ? 's' : ''}</Text>
+                        <Text style={[styles.tealBtnTxt, { fontSize: 14 }]}>Add {selectedFriends.length} Member{selectedFriends.length > 1 ? 's' : ''}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -3309,7 +3306,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
 
         {/* Document preview modal — in-app WebView */}
         <AppModal visible={!!docPreviewUrl} transparent={false} animationType="slide" onRequestClose={() => setDocPreviewUrl(null)}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: '#0f172a' }}>
+          <ModalSafeArea style={{ flex: 1, backgroundColor: '#0f172a' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#1e293b' }}>
               <TouchableOpacity onPress={() => setDocPreviewUrl(null)} activeOpacity={0.7} style={{ marginRight: 12 }}>
                 <Text style={{ color: '#5eead4', fontSize: 15, fontWeight: '500' }}>✕ Close</Text>
@@ -3328,7 +3325,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                   javaScriptEnabled
                 />;
             })()}
-          </SafeAreaView>
+          </ModalSafeArea>
         </AppModal>
 
         {/* ═══════════════════════════════════════════════════
@@ -3568,7 +3565,8 @@ export default function TripDetailScreen({ route, navigation }: any) {
                                 paidByName={exp.paidBy}
                                 paidByAvatarUrl={exp.paidByAvatarUrl}
                                 date={exp.date}
-                                splitLine={`Split ${exp.splitType} • ${exp.splitAmong.length} person`}
+                                splitLine={`Split ${exp.splitType === 'percent' ? 'by %' : exp.splitType}`}
+                                splitCount={exp.splitAmong.length}
                                 amountLabel={formatCurrencyFull(exp.amount, exp.currency)}
                                 balanceLabel={balanceLabel}
                                 onEdit={() => startEditExpense(exp)}
@@ -3676,7 +3674,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
           <Toast />
           <View style={styles.overlay}>
             <View style={styles.dialog}>
-              <DHeader title="Polls" subtitle="Create polls, see what others think, and decide together." onClose={() => { setShowPolls(false); setPollMenuId(null); }} />
+              <DHeader title="Polls" onClose={() => { setShowPolls(false); setPollMenuId(null); }} />
               <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <Pressable style={styles.dBody} onPress={() => setPollMenuId(null)}>
 
@@ -4236,9 +4234,10 @@ const styles = StyleSheet.create({
   tabTxt: { fontSize: 12, color: '#64748b', fontWeight: '500' },
   tabTxtActive: { color: '#0d9488', fontWeight: '500' },
 
-  // Activity extra rows
+  // Activity form
+  actLabel: { fontSize: 13, fontWeight: '500', color: '#0f172a', marginBottom: 6, marginTop: 10 },
   actExtraRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#f1f5f9', marginTop: 4 },
-  actExtraLabel: { fontSize: 12, color: '#0f172a', fontWeight: '500' },
+  actExtraLabel: { fontSize: 13, color: '#0f172a', fontWeight: '500' },
   actExtraBtn: { fontSize: 12, color: '#0d9488', fontWeight: '500' },
 
   // Documents
@@ -4249,18 +4248,18 @@ const styles = StyleSheet.create({
   docDividerLabel: { fontSize: 11, fontWeight: '600', color: '#94a3b8', letterSpacing: 0.5 },
 
   // Members
-  memberSectionLabel: { fontSize: 12, fontWeight: '500', color: '#64748b', marginBottom: 10 },
-  memberSectionLabelTitle: { fontSize: 12, fontWeight: '500', color: '#64748b', marginBottom: 6 },
+  memberSectionLabel: { fontSize: 13, fontWeight: '500', color: '#64748b', marginBottom: 10 },
+  memberSectionLabelTitle: { fontSize: 13, fontWeight: '500', color: '#64748b', marginBottom: 6 },
   memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f8fafc' },
   avatarPlaceholder: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e2e8f0', alignItems: 'center', justifyContent: 'center' },
   memberAvatar: { width: 40, height: 40, borderRadius: 20 },
-  memberName: { fontSize: 12, fontWeight: '500', color: '#0f172a' },
+  memberName: { fontSize: 13, fontWeight: '500', color: '#0f172a' },
   memberEmail: { fontSize: 11, color: '#64748b', marginTop: 1 },
   ownerBadge: { backgroundColor: '#f0fdfa', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#99f6e4' },
-  ownerTxt: { fontSize: 11, color: '#0d9488', fontWeight: '500' },
+  ownerTxt: { fontSize: 12, color: '#0d9488', fontWeight: '500' },
   searchBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 8, paddingHorizontal: 10, height: 38, marginBottom: 10, gap: 8 },
   // Same height on iOS and Android: no platform input padding inside the fixed-height box.
-  searchInput: { flex: 1, fontSize: 12, color: '#0f172a', paddingVertical: 0, includeFontPadding: false },
+  searchInput: { flex: 1, fontSize: 13, color: '#0f172a', paddingVertical: 0, includeFontPadding: false },
   checkCircle: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#0d9488', alignItems: 'center', justifyContent: 'center' },
   inviteIconBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#f8fafc', borderWidth: 1.5, borderColor: '#e2e8f0', alignItems: 'center', justifyContent: 'center' },
   inviteIconBtnActive: { borderColor: '#0d9488', backgroundColor: '#0d9488' },

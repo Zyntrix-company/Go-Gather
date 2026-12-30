@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -7,9 +7,10 @@ import {
   ActivityIndicator,
   Text,
   PanResponder,
+  Animated,
 } from 'react-native';
 import AppModal from '../common/AppModal';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import ModalSafeArea from '../common/ModalSafeArea';
 import Video, { type OnLoadData, type OnProgressData, type VideoRef } from 'react-native-video';
 import { Play, Pause, Volume2, VolumeX, Bookmark, Trash2, X } from 'lucide-react-native';
 import CachedImage from '../common/CachedImage';
@@ -74,11 +75,33 @@ export default function MediaPreviewOverlay({
     () => PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
+      // Keep a seek drag from turning into the swipe-down-to-close below.
+      onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: (evt) => handleSeek(evt.nativeEvent.locationX),
       onPanResponderMove: (evt) => handleSeek(evt.nativeEvent.locationX),
     }),
     [handleSeek],
   );
+
+  // Swipe the photo / video down to close, like the iOS Photos app.
+  const dragY = useRef(new Animated.Value(0)).current;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const swipeDown = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, g) => g.dy > 12 && g.dy > Math.abs(g.dx) * 1.5,
+      onPanResponderMove: (_e, g) => dragY.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_e, g) => {
+        if (g.dy > 90 || (g.dy > 30 && g.vy > 0.8)) onCloseRef.current();
+        else Animated.spring(dragY, { toValue: 0, bounciness: 0, useNativeDriver: false }).start();
+      },
+      onPanResponderTerminate: () => {
+        Animated.spring(dragY, { toValue: 0, bounciness: 0, useNativeDriver: false }).start();
+      },
+    }),
+  ).current;
+  // Back in place for the next item opened.
+  useEffect(() => { if (visible) dragY.setValue(0); }, [visible, item?.id, dragY]);
 
   if (!item) return null;
 
@@ -88,12 +111,13 @@ export default function MediaPreviewOverlay({
   return (
     <AppModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <SafeAreaView edges={['top']} style={styles.topSafe}>
+        <ModalSafeArea edges={['top']} style={styles.topSafe}>
           <View style={styles.toolbar}>
             <TouchableOpacity
               style={styles.toolbarClose}
               onPress={onClose}
               activeOpacity={0.75}
+              hitSlop={{ top: 10, bottom: 10, left: 12, right: 12 }}
               accessibilityLabel="Close preview"
             >
               <X size={18} color="#f8fafc" strokeWidth={2.5} />
@@ -150,9 +174,9 @@ export default function MediaPreviewOverlay({
               </View>
             )}
           </View>
-        </SafeAreaView>
+        </ModalSafeArea>
 
-        <View style={styles.content}>
+        <Animated.View style={[styles.content, { transform: [{ translateY: dragY }] }]} {...swipeDown.panHandlers}>
           {isVideo ? (
             <>
               <Video
@@ -176,7 +200,7 @@ export default function MediaPreviewOverlay({
                 </View>
               )}
               {!loading && (
-                <SafeAreaView edges={['bottom']} style={styles.videoControlsWrap}>
+                <ModalSafeArea edges={['bottom']} style={styles.videoControlsWrap}>
                   <View style={styles.videoControls}>
                     <TouchableOpacity onPress={() => setPaused((p) => !p)} hitSlop={8} activeOpacity={0.7}>
                       {paused ? <Play size={22} color="#fff" fill="#fff" /> : <Pause size={22} color="#fff" fill="#fff" />}
@@ -203,13 +227,13 @@ export default function MediaPreviewOverlay({
                       {muted ? <VolumeX size={20} color="#fff" /> : <Volume2 size={20} color="#fff" />}
                     </TouchableOpacity>
                   </View>
-                </SafeAreaView>
+                </ModalSafeArea>
               )}
             </>
           ) : (
             <CachedImage uri={uri} style={styles.photo} resizeMode="contain" />
           )}
-        </View>
+        </Animated.View>
       </View>
     </AppModal>
   );

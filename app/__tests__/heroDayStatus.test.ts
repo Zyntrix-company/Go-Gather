@@ -14,10 +14,10 @@ describe('heroDayStatus', () => {
     expect(daysUntil('2026-12-27T00:00:00.000Z')).toBe(1);
   });
 
-  it('trip: ongoing only between start and end, inclusive', () => {
+  it('trip: active only between start and end, inclusive', () => {
     expect(heroDayStatus('2026-12-27', '2026-12-30')).toEqual({ dayCount: 1, dayLabel: 'Days to go', statusOnly: false });
-    expect(heroDayStatus('2026-12-26', '2026-12-30').dayLabel).toBe('Ongoing');
-    expect(heroDayStatus('2026-12-20', '2026-12-26').dayLabel).toBe('Ongoing');
+    expect(heroDayStatus('2026-12-26', '2026-12-30').dayLabel).toBe('ACTIVE');
+    expect(heroDayStatus('2026-12-20', '2026-12-26').dayLabel).toBe('ACTIVE');
     expect(heroDayStatus('2026-12-20', '2026-12-25')).toEqual({ dayCount: 1, dayLabel: 'Days ago', statusOnly: false });
   });
 

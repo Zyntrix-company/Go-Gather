@@ -342,6 +342,8 @@ export default function InviteViaChannels({ variant, tripId, eventId, onComplete
           channels. The floor matches the tallest (sms) so the box stays put. */}
       <View style={styles.channelPanel}>
       {channel === 'email' && (
+        <>
+        <Text style={styles.hint}>Enter an email address — we'll send them the invite link.</Text>
         <View style={styles.manualRow}>
           <TextInput
             style={styles.input}
@@ -356,11 +358,12 @@ export default function InviteViaChannels({ variant, tripId, eventId, onComplete
             {busy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.sendBtnTxt}>Send</Text>}
           </TouchableOpacity>
         </View>
+        </>
       )}
 
       {channel === 'sms' && (
         <>
-          <Text style={styles.hint}>Pick a contact — Messages opens with the invite link filled in.</Text>
+          <Text style={styles.hint}>Pick a contact — Messages opens with the invite link.</Text>
           <TouchableOpacity
             style={[styles.chooseBtn, busy && styles.chooseBtnDisabled]}
             onPress={openContactPicker}
@@ -486,7 +489,7 @@ const styles = StyleSheet.create({
   // Floor equal to the tallest panel (sms: hint + button + manual-entry toggle),
   // so email/whatsapp pad out to the same height instead of shrinking the dialog.
   channelPanel: { minHeight: 140 },
-  hint: { fontSize: 12, color: '#64748b', lineHeight: 18, marginBottom: 14 },
+  hint: { fontSize: 12, color: '#64748b', lineHeight: 18, marginBottom: 14, textAlign: 'center' },
   chooseBtn: {
     backgroundColor: '#0d9488',
     borderRadius: 12,
