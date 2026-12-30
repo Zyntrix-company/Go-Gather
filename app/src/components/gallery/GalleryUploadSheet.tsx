@@ -53,7 +53,6 @@ export default function GalleryUploadSheet({
         <View style={styles.dialog}>
           <DetailDialogHeader
             title="Add media"
-            subtitle="Add photos and videos to capture your memories."
             onClose={onClose}
           />
           <View style={styles.content}>

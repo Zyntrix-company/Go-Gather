@@ -2,7 +2,15 @@ import React, { useRef, useState } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Modal from './StackedModal';
 import { MoreVertical, Pen, Trash2 } from 'lucide-react-native';
+import Svg, { Path } from 'react-native-svg';
 import CachedImage from './CachedImage';
+
+/** Same people icon as the Members button on the trip / event page. */
+const PeopleIcon = () => (
+  <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+    <Path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8z" stroke="#94a3b8" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
 
 type BalanceLabel = { text: string; color: string } | null;
 
@@ -12,6 +20,8 @@ type Props = {
   paidByAvatarUrl?: string | null;
   date: string;
   splitLine?: string;
+  /** Number of people the expense is split between. */
+  splitCount?: number;
   amountLabel: string;
   balanceLabel?: BalanceLabel;
   onEdit: () => void;
@@ -24,6 +34,7 @@ export default function ExpenseCard({
   paidByAvatarUrl,
   date,
   splitLine,
+  splitCount,
   amountLabel,
   balanceLabel,
   onEdit,
@@ -73,7 +84,17 @@ export default function ExpenseCard({
           </View>
         </View>
         <View style={styles.bottomLine}>
-          <Text style={styles.meta} numberOfLines={1} ellipsizeMode="tail">{metaLine}</Text>
+          <View style={styles.metaRow}>
+            <Text style={styles.meta} numberOfLines={1} ellipsizeMode="tail">
+              {metaLine}{splitCount ? '  ·' : ''}
+            </Text>
+            {splitCount ? (
+              <View style={styles.people} accessible accessibilityLabel={`Split between ${splitCount}`}>
+                <PeopleIcon />
+                <Text style={styles.meta}>{splitCount}</Text>
+              </View>
+            ) : null}
+          </View>
           {balanceLabel && (
             <Text style={[styles.balanceText, { color: balanceLabel.color }]} numberOfLines={1}>
               {balanceLabel.text}
@@ -157,7 +178,9 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   name: { fontSize: 14, fontWeight: '400', color: '#0d9488', flex: 1, marginRight: 8 },
-  meta: { fontSize: 12, color: '#94a3b8', flex: 1, marginRight: 8 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: 8 },
+  meta: { fontSize: 12, color: '#94a3b8', flexShrink: 1 },
+  people: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
   amtRow: {
     flexDirection: 'row',
     alignItems: 'center',

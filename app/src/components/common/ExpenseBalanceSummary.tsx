@@ -59,15 +59,16 @@ export default function ExpenseBalanceSummary({ myBalances }: Props) {
 }
 
 const styles = StyleSheet.create({
+  // One full-width line per side, so icon, label and amount always fit beside each other.
   row: {
-    flexDirection: 'row',
     gap: 10,
     marginBottom: 18,
-    alignItems: 'stretch',
   },
   card: {
-    flex: 1,
-    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
     borderRadius: 14,
     padding: 14,
   },
@@ -84,7 +85,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
   },
   iconCircleReceive: {
     borderColor: '#16a34a',
@@ -95,11 +95,11 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 13,
     fontWeight: '600',
-    marginBottom: 6,
   },
   cardAmount: {
     fontSize: 20,
     fontWeight: '700',
+    flexShrink: 1,
   },
   textReceive: {
     color: '#16a34a',

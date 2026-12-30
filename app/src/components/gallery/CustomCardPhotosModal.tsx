@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   View, Text, TouchableOpacity, StyleSheet, ActivityIndicator,
 } from 'react-native';
-import Modal from '../common/StackedModal';
+import Modal from '../common/AppModal';
 import { showConfirm } from '../../store/alertStore';
 import { confirmArchiveAlbum, confirmDeleteAlbum, confirmRestoreAlbum } from '../../utils/albumConfirm';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
@@ -27,6 +27,7 @@ import GalleryAlbumDescription from './GalleryAlbumDescription';
 import GalleryAlbumSkeleton from './GalleryAlbumSkeleton';
 import GalleryHeroMedia, { type GalleryHeroMediaItem } from './GalleryHeroMedia';
 import { focusAlbumPhotosAtEnd, sortAlbumPhotosOldestFirst } from '../../utils/albumPhotosOrder';
+import { isVideoMime } from '../../api/uploadLimits.api';
 import useUploadLimits from '../../hooks/useUploadLimits';
 import { useGalleryEngagement } from '../../hooks/useGalleryEngagement';
 import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
@@ -38,6 +39,9 @@ export type CustomCard = GalleryAlbumCard & {
 type CustomAlbumPhoto = GalleryHeroMediaItem & {
   createdAt?: string | null;
 };
+
+/** Same stored file: signed URLs differ only in their query string. */
+const sameFile = (a?: string | null, b?: string | null) => !!a && !!b && a.split('?')[0] === b.split('?')[0];
 
 function renderGalleryHero(photo: CustomAlbumPhoto, index: number, heroIndex: number) {
   return <GalleryHeroMedia photo={photo} active={index === heroIndex} />;
@@ -74,6 +78,7 @@ export default function CustomCardPhotosModal({
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [settingBanner, setSettingBanner] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
   const [showUploadSheet, setShowUploadSheet] = useState(false);
@@ -200,7 +205,7 @@ export default function CustomCardPhotosModal({
       await deleteGalleryAlbumPhoto(card.id, photoId);
       const removed = photos.find((p) => p.id === photoId);
       setPhotos((prev) => prev.filter((p) => p.id !== photoId));
-      if (removed && card.bannerImageUrl === removed.uri) {
+      if (removed && sameFile(card.bannerImageUrl, removed.uri)) {
         const updated = await updateGalleryAlbum(card.id, { bannerImageUrl: null });
         onCardUpdated({ ...updated, type: card.type } as GalleryAlbumCard);
       }
@@ -212,17 +217,26 @@ export default function CustomCardPhotosModal({
   };
 
   const setPhotoAsCover = async (uri: string) => {
-    if (!card) return;
+    if (!card || settingBanner) return;
+    setSettingBanner(true);
     try {
       const updated = await updateGalleryAlbum(card.id, { bannerImageUrl: uri });
       onCardUpdated({ ...updated, type: card.type } as GalleryAlbumCard);
-      Toast.show({ type: 'success', text1: 'Cover updated' });
+      Toast.show({ type: 'success', text1: 'Banner image updated' });
     } catch {
-      Toast.show({ type: 'error', text1: 'Could not set cover', text2: 'Please try again.' });
+      Toast.show({ type: 'error', text1: 'Could not set banner image', text2: 'Please try again.' });
+    } finally {
+      setSettingBanner(false);
     }
   };
 
   if (!card) return null;
+
+  // The photo on screen, when it can be a banner (videos cannot).
+  const shownPhoto = photos[heroIndex];
+  const bannerPhoto = shownPhoto?.uri
+    && !isVideoMime(shownPhoto.mimeType)
+    && !/\.(mp4|mov|m4v|mkv|webm|avi|3gp)(\?|$)/i.test(shownPhoto.uri) ? shownPhoto : null;
 
   return (
     <>
@@ -257,6 +271,9 @@ export default function CustomCardPhotosModal({
               onUpload={() => setShowUploadSheet(true)}
               onDoneEdit={saveAndExitEdit}
               saving={saving}
+              onSetBanner={bannerPhoto ? () => setPhotoAsCover(bannerPhoto.uri) : undefined}
+              isBanner={sameFile(card.bannerImageUrl, bannerPhoto?.uri)}
+              settingBanner={settingBanner}
             />
           }
         >
@@ -295,7 +312,7 @@ export default function CustomCardPhotosModal({
               }}
               renderOverlay={(ph, _idx) => {
                 if (!editMode) return null;
-                const isCover = !!card.bannerImageUrl && card.bannerImageUrl === ph.uri;
+                const isCover = sameFile(card.bannerImageUrl, ph.uri);
                 return (
                   <>
                     <TouchableOpacity

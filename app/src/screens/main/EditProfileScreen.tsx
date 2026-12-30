@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
 
   // ── Fields — no marginBottom; parent space-between handles gaps ────────────
   field:       { },
-  fieldLabel:  { fontSize: 12, fontWeight: '500', color: '#0F172B', marginBottom: 5 },
+  fieldLabel:  { fontSize: 13, fontWeight: '500', color: '#0F172B', marginBottom: 5 },
   required:    { color: '#ef4444', fontWeight: '500' },
   optional:    { fontSize: 11, fontWeight: '500', color: '#45556C' },
   dobReadOnly: { width: '100%', backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#e2e8f0', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },

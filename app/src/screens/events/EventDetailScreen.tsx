@@ -7,7 +7,8 @@ import {
 import { launchCamera } from 'react-native-image-picker';
 import AppModal from '../../components/common/AppModal';
 import Toast from 'react-native-toast-message';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ModalSafeArea from '../../components/common/ModalSafeArea';
 import ChromeSafeAreaView from '../../components/common/ChromeSafeAreaView';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { pick as pickDocument, types as docTypes, keepLocalCopy, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
@@ -28,7 +29,7 @@ import DocumentItem, { DocItemSkeleton, stripExt } from '../../components/common
 import { EmailProviderIcon, emailProviderLabel } from '../../components/common/EmailProviderIcons';
 import { DriveBrandIcon } from '../../components/common/GoogleWorkspaceIcons';
 import DetailTabBar from '../../components/details/DetailTabBar';
-import { daysUntil, heroDayStatus } from '../../utils/date';
+import { daysUntil, heroDayStatus, parseLocalDate } from '../../utils/date';
 import SharedDetailHeroCard from '../../components/common/DetailHeroCard';
 import SweeFab from '../../components/details/SweeFab';
 import { openSweeChat } from '../../utils/openSweeChat';
@@ -248,7 +249,7 @@ function validateDateRange(date: Date): { isValid: boolean; error?: string } {
 
 function fmtEventDateLine(isoDate: string): string {
   if (!isoDate) return 'TBD';
-  const d = new Date(isoDate);
+  const d = parseLocalDate(isoDate.split('T')[0]);
   const days = daysUntil(isoDate);
   if (days > 0) {
     return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -1359,7 +1360,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
         location: formatLocationsLabel(freshData.event),
         locations: freshData.event.locations ?? normalizeLocations(freshData.event),
         dateLine: freshData.event.eventDate
-          ? new Date(freshData.event.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+          ? parseLocalDate(freshData.event.eventDate.split('T')[0]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
           : prev.dateLine,
         dateISO: freshData.event.eventDate ?? prev.dateISO,
         type: freshData.event.eventType ?? prev.type,
@@ -1643,7 +1644,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
         <AppModal visible={showDocs} transparent animationType="fade" onRequestClose={() => setShowDocs(false)}>
           <View style={styles.overlay}>
             <View style={styles.dialog}>
-              <DHeader title="Documents" subtitle="Store and share important event documents with your group." onClose={() => setShowDocs(false)} />
+              <DHeader title="Documents" onClose={() => setShowDocs(false)} />
               <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.dBody}>
                   {/* Upload section */}
@@ -1918,7 +1919,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
         <AppModal visible={showMembers} transparent animationType="fade" onRequestClose={() => setShowMembers(false)}>
           <View style={styles.overlay}>
             <View style={styles.dialog}>
-              <DHeader title="Event Members" subtitle={`Current members: ${memberCount}`} onClose={() => setShowMembers(false)} />
+              <DHeader title={`Event Members (${memberCount})`} onClose={() => setShowMembers(false)} />
               <TabBar tabs={['Members', 'Invite Friends', 'Invite New']} active={memberTab} onSelect={t => setMemberTab(t as any)} />
               <ScrollView
                 style={memberBodyH != null ? { height: memberBodyH } : undefined}
@@ -1928,7 +1929,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
                   <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 20 }}>
                     <Text style={styles.memberSectionLabel}>Current Members</Text>
                     {members.length === 0 ? (
-                      <Text style={{ textAlign: 'center', color: '#94a3b8', fontSize: 13, marginTop: 16 }}>No members yet.</Text>
+                      <Text style={{ textAlign: 'center', color: '#94a3b8', fontSize: 14, marginTop: 16 }}>No members yet.</Text>
                     ) : members.map(m => (
                       <View key={m.userId} style={styles.memberRow}>
                         {m.avatarUrl && !failedAvatarIds.has(m.userId)
@@ -1959,7 +1960,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
                                 },
                               });
                             }} activeOpacity={0.7}>
-                              <Text style={{ color: '#ef4444', fontSize: 12 }}>Remove</Text>
+                              <Text style={{ color: '#ef4444', fontSize: 13 }}>Remove</Text>
                             </TouchableOpacity>
                             : null}
                       </View>
@@ -1975,7 +1976,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
                       <TextInput style={styles.searchInput} placeholder="Search by name..." placeholderTextColor="#94a3b8" value={memberSearch} onChangeText={setMemberSearch} />
                     </View>
                     {filteredFriends.length === 0 ? (
-                      <Text style={{ textAlign: 'center', color: '#94a3b8', fontSize: 13, marginTop: 16, marginBottom: 8 }}>
+                      <Text style={{ textAlign: 'center', color: '#94a3b8', fontSize: 14, marginTop: 16, marginBottom: 8 }}>
                         {apiFriends.length === 0 ? 'No friends found. Add friends to invite them.' : 'All your friends are already members.'}
                       </Text>
                     ) : filteredFriends.map(f => {
@@ -1990,7 +1991,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
                     })}
                     {selectedFriends.length > 0 && (
                       <TouchableOpacity style={[styles.tealBtnFull, { marginTop: 12 }]} onPress={handleAddMembersFromFriends} activeOpacity={0.85}>
-                        <Text style={styles.tealBtnTxt}>Add {selectedFriends.length} Member{selectedFriends.length > 1 ? 's' : ''}</Text>
+                        <Text style={[styles.tealBtnTxt, { fontSize: 14 }]}>Add {selectedFriends.length} Member{selectedFriends.length > 1 ? 's' : ''}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -2067,7 +2068,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
 
         {/* Document preview modal */}
         <AppModal visible={!!docPreviewUrl} transparent={false} animationType="slide" onRequestClose={() => setDocPreviewUrl(null)}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: '#0f172a' }}>
+          <ModalSafeArea style={{ flex: 1, backgroundColor: '#0f172a' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#1e293b' }}>
               <TouchableOpacity onPress={() => setDocPreviewUrl(null)} activeOpacity={0.7} style={{ marginRight: 12 }}>
                 <Text style={{ color: '#5eead4', fontSize: 15, fontWeight: '500' }}>✕ Close</Text>
@@ -2086,7 +2087,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
                   javaScriptEnabled
                 />;
             })()}
-          </SafeAreaView>
+          </ModalSafeArea>
         </AppModal>
 
         {/* ═══════════════════════════════════════════════════
@@ -2375,7 +2376,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
           <Toast />
           <View style={styles.overlay}>
             <View style={styles.dialog}>
-              <DHeader title="Polls" subtitle="Create polls, see what others think, and decide together." onClose={() => { setShowPolls(false); setPollMenuId(null); }} />
+              <DHeader title="Polls" onClose={() => { setShowPolls(false); setPollMenuId(null); }} />
               <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <Pressable style={styles.dBody} onPress={() => setPollMenuId(null)}>
 
@@ -2910,17 +2911,17 @@ const styles = StyleSheet.create({
   docDividerLabel: { fontSize: 11, fontWeight: '600', color: '#94a3b8', letterSpacing: 0.5 },
   docSubtitle: { fontSize: 13, color: '#94a3b8', paddingHorizontal: 20, paddingTop: 2, paddingBottom: 6 },
 
-  memberSectionLabel: { fontSize: 12, fontWeight: '500', color: '#64748b', marginBottom: 10 },
-  memberSectionLabelTitle: { fontSize: 12, fontWeight: '500', color: '#64748b', marginBottom: 6 },
+  memberSectionLabel: { fontSize: 13, fontWeight: '500', color: '#64748b', marginBottom: 10 },
+  memberSectionLabelTitle: { fontSize: 13, fontWeight: '500', color: '#64748b', marginBottom: 6 },
   memberRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f8fafc' },
   avatarPlaceholder: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e2e8f0', alignItems: 'center', justifyContent: 'center' },
   memberAvatar: { width: 40, height: 40, borderRadius: 20 },
-  memberName: { fontSize: 12, fontWeight: '500', color: '#0f172a' },
+  memberName: { fontSize: 13, fontWeight: '500', color: '#0f172a' },
   ownerBadge: { backgroundColor: '#f0fdfa', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#99f6e4' },
-  ownerTxt: { fontSize: 11, color: '#0d9488', fontWeight: '500' },
+  ownerTxt: { fontSize: 12, color: '#0d9488', fontWeight: '500' },
   searchBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 8, paddingHorizontal: 10, height: 38, marginBottom: 10, gap: 8 },
   // Same height on iOS and Android: no platform input padding inside the fixed-height box.
-  searchInput: { flex: 1, fontSize: 12, color: '#0f172a', paddingVertical: 0, includeFontPadding: false },
+  searchInput: { flex: 1, fontSize: 13, color: '#0f172a', paddingVertical: 0, includeFontPadding: false },
   checkCircle: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#0d9488', alignItems: 'center', justifyContent: 'center' },
   inviteIconBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#f8fafc', borderWidth: 1.5, borderColor: '#e2e8f0', alignItems: 'center', justifyContent: 'center' },
   inviteIconBtnActive: { borderColor: '#0d9488', backgroundColor: '#0d9488' },
