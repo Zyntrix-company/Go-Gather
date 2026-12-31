@@ -13,7 +13,7 @@ function handler(event) {
   // Prevents MIME sniffing (important for SEO crawlers and security)
   headers['x-content-type-options'] = { value: 'nosniff' };
   // Forces HTTPS for 1 year (only added on HTTPS responses — CloudFront always serves HTTPS)
-  headers['strict-transport-security'] = { value: 'max-age=31536000; includeSubDomains' };
+  headers['strict-transport-security'] = { value: 'max-age=31536000' };
   // Controls referrer info sent to external links
   headers['referrer-policy'] = { value: 'strict-origin-when-cross-origin' };
 

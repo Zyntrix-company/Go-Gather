@@ -46,7 +46,7 @@ function redirect(location) {
       location: { value: location },
       'cache-control': { value: 'public, max-age=3600' },
       // Set here too: the viewer-response function may not run for a generated response.
-      'strict-transport-security': { value: 'max-age=31536000; includeSubDomains' },
+      'strict-transport-security': { value: 'max-age=31536000' },
     },
   };
 }

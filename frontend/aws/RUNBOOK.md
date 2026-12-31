@@ -21,7 +21,8 @@ Changes a person makes in the AWS console for the pre-rendered site (phases 1–
 - Write down the current settings so you can roll back: the default behavior's function associations, and the custom error responses (screenshots are enough).
 - **If the error responses already point to `/404.html`** (the phase 1 version of this runbook was applied), set both back to `/index.html` with status **200** now. Otherwise step 2 makes every page except Home return 404 until step 3 is done.
 - Check that `gatherrgo.com` and `www.gatherrgo.com` are both alternate domain names on this distribution. If the apex uses a different distribution, attach the viewer-request function there too.
-- The viewer-response function sends HSTS with `includeSubDomains`. Browsers will then refuse plain HTTP on **every** `*.gatherrgo.com` host for a year. Check that `api`, `admin` and any other subdomain work over HTTPS. If one doesn't, remove `; includeSubDomains` from both function files first.
+- The functions send HSTS for one year, without `includeSubDomains`. Add that only after checking that **every** `*.gatherrgo.com` host, including email tracking links, works over HTTPS.
+- **Applied on 31 Dec 2026** to distribution `EIMBDMQPBY8O`: steps 2 to 4.
 
 ## 2. Create and attach the functions
 
