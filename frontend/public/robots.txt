@@ -1,9 +1,11 @@
 User-agent: *
 Allow: /
 
-# Disallow utility pages that add no search value
-Disallow: /data-deletion
-Disallow: /careers/social-media-manager
-Disallow: /careers/design-intern
+# AI search crawlers are welcome
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Allow: /
 
 Sitemap: https://www.gatherrgo.com/sitemap.xml

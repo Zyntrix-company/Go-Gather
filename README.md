@@ -18,7 +18,7 @@ Go Gather/
 └── .github/
     └── workflows/
         ├── backend-deploy.yml   # Docker → ECR → EC2 (path: backend/**)
-        ├── frontend-deploy.yml  # Vite build → S3 → CloudFront (path: frontend/**)
+        ├── frontend-deploy.yml  # Pre-render → S3 → CloudFront (path: frontend/**, daily, blog-published)
         └── admin-deploy.yml     # Next.js static export → S3 → CloudFront (path: admin/**)
 ```
 
@@ -84,12 +84,12 @@ Deployments are automated with **GitHub Actions** on pushes to **`main`** (no se
 
 ### Frontend — `.github/workflows/frontend-deploy.yml`
 
-**Trigger:** push to `main` when files under `frontend/**` change.
+**Trigger:** push to `main` when files under `frontend/**` change, once a day, a `blog-published` repository dispatch, or by hand.
 
 | Step | What happens |
 |------|----------------|
 | Node 20 | Install deps, `npm run build` (Vite) with `VITE_API_URL`, `VITE_CONTACT_RECEIVER_EMAIL` |
-| S3 | Upload `dist/` to bucket **`gatherrgo-frontend`** with cache rules (immutable hashed assets, `no-cache` for `index.html`) |
+| S3 | Upload `build/client/` to bucket **`gatherrgo-frontend`** with cache rules (immutable hashed assets, `no-cache` for every page) |
 | CDN | CloudFront invalidation via `CLOUDFRONT_FRONTEND_DISTRIBUTION_ID` |
 
 ### Admin — `.github/workflows/admin-deploy.yml`

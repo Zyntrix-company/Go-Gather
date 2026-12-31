@@ -11,6 +11,7 @@ export function SweeIcon({ className = "w-8 h-8" }: SweeIconProps) {
       fill="none" 
       xmlns="http://www.w3.org/2000/svg"
       className={className}
+      aria-hidden
     >
       {/* Main star/sparkle shape */}
       <g>

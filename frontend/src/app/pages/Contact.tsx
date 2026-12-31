@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Mail, Send, MessageSquare, User, AtSign, Globe, ChevronDown, Tag, AlertCircle } from 'lucide-react';
 import countryList from 'country-list';
-import SEO from '../components/SEO';
+import { buildMeta } from '../lib/meta';
+import { useInertUntilHydrated } from '../lib/useHydrated';
+
+export const meta = () =>
+  buildMeta({
+    title: 'Contact GatherrGo — Get in Touch',
+    description:
+      "Have a question or feedback? Reach out to the GatherrGo team at Hello@GatherrGo.com. We're here to help you get the most out of group travel planning.",
+    path: '/contact',
+  });
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -15,6 +24,7 @@ export default function Contact() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const inertUntilHydrated = useInertUntilHydrated();
 
   const countries = countryList.getData();
 
@@ -58,17 +68,12 @@ export default function Contact() {
 
   return (
     <div className="pt-8 md:pt-28 pb-20 px-6 min-h-[calc(100vh-4rem)] flex flex-col justify-start">
-      <SEO
-        title="Contact GatherrGo — Get in Touch"
-        description="Have a question or feedback? Reach out to the GatherrGo team at Hello@GatherrGo.com. We're here to help you get the most out of group travel planning."
-        canonical="/contact"
-      />
       <div className="max-w-3xl mx-auto w-full">
         {/* Header Section */}
         <section className="mb-12 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <m.div
+            initial={{ y: -20 }}
+            animate={{ y: 0 }}
             className="flex items-center justify-center gap-4 mb-6"
           >
             <div className="w-12 h-12 rounded-2xl bg-teal-500/10 flex items-center justify-center border border-teal-500/20 shadow-inner">
@@ -77,24 +82,24 @@ export default function Contact() {
             <h1 className="text-4xl md:text-5xl font-bold text-slate-900">
               Get in <span className="text-teal-600">Touch</span>
             </h1>
-          </motion.div>
+          </m.div>
           
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+          <m.p
+            initial={{ y: 8 }}
+            animate={{ y: 0 }}
             transition={{ delay: 0.1 }}
             className="text-base md:text-lg text-slate-600 font-normal max-w-2xl mx-auto"
           >
             Questions or feedback? Drop us a message below and our team will get back to you shortly.
-          </motion.p>
+          </m.p>
         </section>
 
         {/* Form Section */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <m.section
+          initial={{ y: 20 }}
+          animate={{ y: 0 }}
           transition={{ delay: 0.2 }}
-          className="relative rounded-3xl overflow-hidden bg-white/60 backdrop-blur-xl border border-white/60 shadow-lg shadow-teal-900/5 p-8 md:p-12 mb-12"
+          className="relative rounded-3xl overflow-hidden bg-white/60 border border-white/60 shadow-lg shadow-teal-900/5 p-8 md:p-12 mb-12"
         >
           {isSubmitted ? (
             <div className="flex flex-col items-center justify-center py-12 text-center h-full min-h-[300px]">
@@ -105,7 +110,7 @@ export default function Contact() {
               <p className="text-slate-600">Thanks for reaching out. We'll be in touch soon.</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form {...inertUntilHydrated} onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="name" className="text-sm font-semibold text-slate-700 ml-1">Name</label>
@@ -228,12 +233,12 @@ export default function Contact() {
               </button>
             </form>
           )}
-        </motion.section>
+        </m.section>
 
         {/* Email Footer Section */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+        <m.div
+          initial={{ y: 8 }}
+          animate={{ y: 0 }}
           transition={{ delay: 0.3 }}
           className="text-center"
         >
@@ -243,7 +248,7 @@ export default function Contact() {
               Hello@GatherrGo.com
             </a>
           </p>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );

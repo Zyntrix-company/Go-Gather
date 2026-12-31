@@ -1,53 +1,53 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Linkedin, Twitter, Github, Users, Target, Heart, MapPin } from 'lucide-react';
-import ankanImage from '../../assets/ankan-nandi.png';
-import akashImage from '../../assets/akash-yadav.png';
-import SEO from '../components/SEO';
+import ankanImage from '../../assets/images/team-ankan-nandi.webp';
+import akashImage from '../../assets/images/team-akash-yadav.webp';
+import { buildMeta } from '../lib/meta';
 
 const teamMembers = [
   {
     name: "Ankan Nandi",
     role: "Founder",
     location: "Bangalore, India",
-    image: ankanImage,
-    imagePosition: "object-[center_20%]"
+    image: ankanImage
   },
   {
     name: "Akash Yadav",
     role: "Head of Technology",
     location: "Seattle, United States",
-    image: akashImage,
-    imagePosition: "object-[45%_30%]"
+    image: akashImage
   }
 ];
+
+export const meta = () =>
+  buildMeta({
+    title: 'About GatherrGo — Our Story, Mission & Team',
+    description:
+      "Meet the team behind GatherrGo. Founded by Ankan Nandi and Akash Yadav with 30+ years of combined MAANG experience, we're making group travel planning effortless.",
+    path: '/about',
+  });
 
 export default function About() {
   return (
     <div className="pt-8 pb-16 px-6 max-w-7xl mx-auto space-y-16">
-      <SEO
-        title="About GatherrGo — Our Story, Mission & Team"
-        description="Meet the team behind GatherrGo. Founded by Ankan Nandi and Akash Yadav with 30+ years of combined MAANG experience, we're making group travel planning effortless."
-        canonical="/about"
-      />
-      
       {/* Header Section */}
       <section className="text-center space-y-4">
-        <motion.h1 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <m.h1 
+          initial={{ y: -20 }}
+          animate={{ y: 0 }}
           className="text-4xl md:text-5xl font-bold text-slate-900"
         >
           About <span className="text-teal-600">GatherrGo</span>
-        </motion.h1>
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+        </m.h1>
+        <m.p 
+          initial={{ y: 8 }}
+          animate={{ y: 0 }}
           transition={{ delay: 0.2 }}
           className="text-base md:text-lg text-slate-600 font-normal max-w-3xl mx-auto"
         >
           We are a small, passionate team committed to making gatherings special and easy to reflect on. After all, the greatest memories aren't made solo.
-        </motion.p>
+        </m.p>
       </section>
 
       {/* Story Section - Moved to Top */}
@@ -72,10 +72,10 @@ export default function About() {
           { icon: <Users className="w-8 h-8 text-teal-600" />, title: "Our Culture", text: "We believe in curiosity, simplicity, and building thoughtfully—creating tools that genuinely improve how people travel together." },
           { icon: <Heart className="w-8 h-8 text-teal-600" />, title: "Our Values", text: "We value customer trust, respect user privacy and data security, and strive to build technology that people can rely on with confidence." }
         ].map((item, index) => (
-          <motion.div
+          <m.div
             key={index}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: index * 0.1 }}
             className="px-6 py-5 md:px-8 md:py-6 rounded-3xl bg-white/60 border border-white/60 hover:bg-white/80 hover:border-teal-200 transition-all group shadow-sm hover:shadow-md"
@@ -87,7 +87,7 @@ export default function About() {
               <h3 className="text-xl md:text-2xl font-bold text-slate-900">{item.title}</h3>
             </div>
             <p className="text-sm md:text-base text-slate-600 leading-relaxed">{item.text}</p>
-          </motion.div>
+          </m.div>
         ))}
       </section>
 
@@ -96,19 +96,23 @@ export default function About() {
         <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-12 text-center">Meet the <span className="text-teal-600">Team</span></h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {teamMembers.map((member, index) => (
-            <motion.div
+            <m.div
               key={index}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className="group relative rounded-3xl overflow-hidden bg-white/60 backdrop-blur-sm border border-white/60 shadow-sm hover:shadow-md transition-all"
+              className="group relative rounded-3xl overflow-hidden bg-white/60 border border-white/60 shadow-sm hover:shadow-md transition-all"
             >
               <div className="aspect-[4/3] overflow-hidden">
                 <img
                   src={member.image}
-                  alt={member.name}
-                  className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ${member.imagePosition}`}
+                  alt={`${member.name}, ${member.role} of GatherrGo`}
+                  width={860}
+                  height={645}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
               </div>
               <div className="p-6 flex flex-col items-center text-center">
@@ -119,7 +123,7 @@ export default function About() {
                   <span>{member.location}</span>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </section>

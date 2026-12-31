@@ -1,9 +1,8 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link, useParams } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { Link, useParams, type MetaArgs } from 'react-router';
+import * as m from 'motion/react-m';
 import { ArrowLeft, PartyPopper, Smartphone, Download, Calendar, MapPin, Users } from 'lucide-react';
-import SEO from '../components/SEO';
+import { buildMeta } from '../lib/meta';
 import { fetchInvitePreview, type InvitePreview, type InviteType } from '../lib/inviteApi';
 
 // Must match backend APP_DEEP_LINK_BASE_URL — the host the Universal Link is registered for.
@@ -53,6 +52,8 @@ function InviterBadge({ avatarUrl, name }: { avatarUrl?: string | null; name: st
       <img
         src={avatarUrl}
         alt={name}
+        width={80}
+        height={80}
         onError={() => setFailed(true)}
         className="w-20 h-20 rounded-full object-cover border-2 border-teal-100 shadow-md mx-auto"
       />
@@ -63,6 +64,23 @@ function InviterBadge({ avatarUrl, name }: { avatarUrl?: string | null; name: st
       <PartyPopper className="w-7 h-7 text-teal-600" />
     </div>
   );
+}
+
+export function meta({ params: { type, token } }: MetaArgs) {
+  const path = `/invite/${type}/${token}`;
+  return [
+    ...buildMeta({
+      title: "You're invited to GatherrGo",
+      description: 'Open this invite in GatherrGo.',
+      path,
+      noIndex: true,
+    }),
+    // Smart App Banner. iOS has no deferred deep link, so this is the hand-off to the App Store.
+    // app-argument is the invite URL: "Open" on an installed app resolves it as a Universal Link.
+    ...(APP_STORE_ID
+      ? [{ name: 'apple-itunes-app', content: `app-id=${APP_STORE_ID}, app-argument=${INVITE_ORIGIN}${path}` }]
+      : []),
+  ];
 }
 
 export default function Invite() {
@@ -149,7 +167,6 @@ export default function Invite() {
       details.push({ icon: Users, text: `${count} ${count === 1 ? 'member' : 'members'}` });
     }
   }
-  const inviteUrl = `${INVITE_ORIGIN}/invite/${inviteType}/${token ?? ''}`;
   const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   const isIos = /iPad|iPhone|iPod/.test(userAgent);
   const isAndroid = /Android/i.test(userAgent);
@@ -167,23 +184,9 @@ export default function Invite() {
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-6 py-16 bg-white">
-      <SEO
-        title="You're invited to GatherrGo"
-        description={headline}
-        canonical={`/invite/${inviteType}/${token ?? ''}`}
-        noIndex
-      />
-      {/* iOS has no deferred deep link, so the banner is the hand-off to the App Store.
-          app-argument is the invite URL: "Open" on an installed app resolves it as a
-          Universal Link. Requires the App Store ID; omitted until it is configured. */}
-      {APP_STORE_ID && (
-        <Helmet>
-          <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}, app-argument=${inviteUrl}`} />
-        </Helmet>
-      )}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
+      <m.div
+        initial={{ y: 16 }}
+        animate={{ y: 0 }}
         className="w-full max-w-md rounded-3xl bg-white/60 border border-white/60 shadow-lg shadow-teal-900/5 p-8 md:p-10 text-center space-y-6"
       >
         <InviterBadge avatarUrl={preview.invitedBy?.avatarUrl} name={inviterName} />
@@ -231,7 +234,7 @@ export default function Invite() {
             again — it will open the app and take you straight to your invite.
           </p>
         )}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

@@ -7,6 +7,8 @@ export type BlogListItem = {
   category: string;
   author: string;
   publishedAt: string;
+  /** The API does not send this yet. Used for dateModified and the sitemap once it does. */
+  updatedAt?: string;
 };
 
 export type BlogDetail = BlogListItem & {
@@ -46,6 +48,8 @@ export async function fetchBlogByIdOrSlug(idOrSlug: string): Promise<BlogDetail>
  * - Plain calendar dates: `YYYY-MM-DD` (Postgres DATE as string)
  * - Full ISO datetimes: `2025-05-10T00:00:00.000Z` (DATE serialized to JSON via node-pg)
  * Appending `T12:00:00Z` to an ISO string produces an invalid Date ("Invalid Date" in the UI).
+ * Always shown in UTC: that is the calendar day that was entered, and the pre-rendered page and
+ * every visitor's browser must agree on it.
  */
 export function formatBlogDate(isoDate: string | null | undefined): string {
   if (isoDate == null) return '';
@@ -59,5 +63,5 @@ export function formatBlogDate(isoDate: string | null | undefined): string {
   const d = hasTime ? new Date(s) : new Date(`${s}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return '';
 
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
