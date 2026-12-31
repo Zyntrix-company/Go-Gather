@@ -4,7 +4,7 @@ import { buildMeta } from '../lib/meta';
 
 export const meta = () =>
   buildMeta({
-    title: 'Page not found',
+    title: 'Page not found – GatherrGo',
     description:
       "This page doesn't exist on GatherrGo.",
     noIndex: true,

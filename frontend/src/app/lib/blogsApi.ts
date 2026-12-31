@@ -7,7 +7,7 @@ export type BlogListItem = {
   category: string;
   author: string;
   publishedAt: string;
-  /** The API does not send this yet. Used for dateModified and the sitemap once it does. */
+  /** Missing until the backend that sends it is deployed. The publish date is used instead. */
   updatedAt?: string;
 };
 

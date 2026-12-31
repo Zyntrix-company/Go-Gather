@@ -23,9 +23,9 @@ const jobs = [
 
 export const meta = () =>
   buildMeta({
-    title: 'Careers at GatherrGo — Join Our Team',
+    title: 'Careers and Remote Roles – GatherrGo',
     description:
-      "Join GatherrGo — we're hiring for remote roles in Marketing, Design, and Engineering. Help us shape the future of group travel planning.",
+      'See the open remote roles at GatherrGo in marketing and design, and how to apply to join the small team behind our group travel app.',
     path: '/careers',
   });
 

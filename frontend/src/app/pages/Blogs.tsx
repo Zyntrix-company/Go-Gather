@@ -7,9 +7,9 @@ import { fetchBlogs, formatBlogDate } from '../lib/blogsApi';
 
 export const meta = () =>
   buildMeta({
-    title: 'Blog — GatherrGo | Group Travel Tips & Insights',
+    title: 'Group Travel Tips and Guides – GatherrGo',
     description:
-      'Travel tips, expense-splitting guides, and product insights from the GatherrGo team. Everything you need to plan better group trips.',
+      'Guides from the GatherrGo team on planning group trips: choosing a destination, agreeing on a budget, splitting costs and keeping plans together.',
     path: '/blogs',
   });
 

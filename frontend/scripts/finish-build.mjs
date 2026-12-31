@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { listPages } from './pages.mjs';
+import { listPages, SITE } from './pages.mjs';
 
 /** Last commit date (YYYY-MM-DD) of a file, or null if git can't tell. */
 function lastCommitDate(file) {
@@ -34,7 +34,30 @@ function catchFailedEntry(clientDir) {
   }
 }
 
-/** Runs after pre-rendering (buildEnd in react-router.config.ts): finishes the HTML, writes the sitemap. */
+/** Whether a page is served by a route, e.g. /blogs/some-post by blogs/:id. */
+const matches = (route, urlPath) =>
+  route.parentId === 'root' &&
+  route.path !== '*' &&
+  new RegExp(`^/${(route.path ?? '').replace(/:[^/]+/g, '[^/]+')}$`).test(urlPath);
+
+const LLMS_SECTIONS = [
+  ['Guides', '/blogs'],
+  ['GatherrGo', '/'],
+];
+
+/** llms.txt (llmstxt.org): what the site is and its key pages, for AI assistants. */
+function llmsTxt(pages) {
+  const summary = pages[0].jsonLd.find((item) => item['@type'] === 'Organization').description;
+  const groups = LLMS_SECTIONS.map(([name]) => [name, []]);
+  for (const page of pages) {
+    const i = LLMS_SECTIONS.findIndex(([, prefix]) => page.urlPath.startsWith(prefix));
+    groups[i][1].push(`- [${page.title.replace(/ – GatherrGo$/, '')}](${SITE}${page.urlPath}): ${page.description}`);
+  }
+  const lists = groups.filter(([, links]) => links.length).map(([name, links]) => `## ${name}\n\n${links.join('\n')}\n`);
+  return `# GatherrGo\n\n> ${summary}\n\n${lists.join('\n')}`;
+}
+
+/** Runs after pre-rendering (buildEnd in react-router.config.ts): finishes the HTML, writes sitemap.xml and llms.txt. */
 export function finishBuild({ clientDir, appDir, routes }) {
   fs.renameSync(path.join(clientDir, '404/index.html'), path.join(clientDir, '404.html'));
   fs.rmdirSync(path.join(clientDir, '404'));
@@ -48,7 +71,7 @@ export function finishBuild({ clientDir, appDir, routes }) {
   const lastModified = ({ urlPath, jsonLd }) => {
     const post = jsonLd.find((item) => item['@type'] === 'BlogPosting');
     if (post) return (post.dateModified ?? post.datePublished).slice(0, 10);
-    const route = routes.find((r) => r.parentId === 'root' && `/${r.path ?? ''}` === urlPath);
+    const route = routes.find((r) => matches(r, urlPath));
     return route ? lastCommitDate(path.join(appDir, route.file)) : null;
   };
 
@@ -56,12 +79,13 @@ export function finishBuild({ clientDir, appDir, routes }) {
     const date = lastModified(page);
     if (!date) console.warn(`sitemap.xml: no last-modified date for ${page.urlPath}`);
     const lastmod = date ? `\n    <lastmod>${date}</lastmod>` : '';
-    return `  <url>\n    <loc>https://www.gatherrgo.com${page.urlPath}</loc>${lastmod}\n  </url>\n`;
+    return `  <url>\n    <loc>${SITE}${page.urlPath}</loc>${lastmod}\n  </url>\n`;
   });
 
   fs.writeFileSync(
     path.join(clientDir, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('')}</urlset>\n`,
   );
-  console.log(`sitemap.xml: ${urls.length} URLs`);
+  fs.writeFileSync(path.join(clientDir, 'llms.txt'), llmsTxt(pages));
+  console.log(`sitemap.xml and llms.txt: ${urls.length} URLs`);
 }

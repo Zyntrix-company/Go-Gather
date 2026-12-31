@@ -4,13 +4,10 @@ import { Zap, Plus, Smile, DollarSign, CheckCircle2, PlayCircle, Calendar, FileT
 import { Link } from 'react-router';
 import { PhoneMockup } from '../components/PhoneMockup';
 import { SweeIcon } from '../components/SweeIcon';
-import { NotifyForm } from '../components/NotifyForm';
-import { StoreBadges } from '../components/StoreBadges';
 import { buildMeta, homeSchemas } from '../lib/meta';
 import { useHydrated } from '../lib/useHydrated';
-import { DEMO_VIDEO_URL, DOWNLOAD_PATH, HAS_STORE_LINK } from '../lib/links';
 import expensesImage from '../../assets/images/group-expense-split-screen.webp';
-import balancesImage from '../../assets/images/group-trip-balances-screen.webp';
+import breakdownImage from '../../assets/images/group-trip-expense-breakdown-screen.webp';
 import profileImage1 from '../../assets/images/trip-album-profile-tokyo-kyoto.webp';
 import profileImage2 from '../../assets/images/trip-album-profile-dubai-petra.webp';
 import feed1 from '../../assets/images/travel-feed-bali-villa-post.webp';
@@ -35,9 +32,9 @@ const FloatingScrollButton = React.lazy(() =>
 
 export const meta = () =>
   buildMeta({
-    title: 'GatherrGo - All-in-One Group Travel & Event Collaboration App',
+    title: 'Group Trip Planner App – GatherrGo',
     description:
-      'Plan, organize, and experience trips with GatherrGo. Manage itineraries, store bookings, split expenses, share memories, and collaborate with your group.',
+      'GatherrGo is a group trip planner app with a shared itinerary, split expenses, trip documents, polls and photos, so your group plans in one space.',
     path: '/',
     jsonLd: homeSchemas,
   });
@@ -67,21 +64,16 @@ export default function Home() {
               <span className="text-teal-600">Finally.</span>
             </h1>
             <p className="text-lg md:text-xl text-slate-600 max-w-lg leading-relaxed font-normal mt-2">
-              Plan, vote, store tickets and split costs with your group, all in one space.
-            </p>
-            <p className="text-base text-slate-500 max-w-lg leading-relaxed">
-              GatherrGo is a group trip planner with a shared itinerary and an easy way to split travel expenses.
+              All your trips, events, expenses, memories, and group plans — in one private space.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 mt-6">
-              {DEMO_VIDEO_URL && (
-                <a href={DEMO_VIDEO_URL} target="_blank" rel="noopener noreferrer" className="px-8 py-4 rounded-full bg-cyan-50 text-slate-800 font-bold transition-all shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_25px_-4px_rgba(0,0,0,0.15)] hover:-translate-y-0.5 flex items-center justify-center gap-3 border border-cyan-100 group min-w-[180px]">
-                  <PlayCircle className="w-6 h-6 text-teal-600 fill-teal-50/50" />
-                  Watch Demo
-                </a>
-              )}
-              <Link to={DOWNLOAD_PATH} className="text-center px-8 py-4 rounded-full bg-teal-500 hover:bg-teal-600 text-white font-bold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.23)] hover:-translate-y-0.5 min-w-[180px]">
+              <button className="px-8 py-4 rounded-full bg-cyan-50 text-slate-800 font-bold transition-all shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_25px_-4px_rgba(0,0,0,0.15)] hover:-translate-y-0.5 flex items-center justify-center gap-3 border border-cyan-100 group min-w-[180px]">
+                <PlayCircle className="w-6 h-6 text-teal-600 fill-teal-50/50" />
+                Watch Demo
+              </button>
+              <button className="px-8 py-4 rounded-full bg-teal-500 hover:bg-teal-600 text-white font-bold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.23)] hover:-translate-y-0.5 min-w-[180px]">
                 Get Started
-              </Link>
+              </button>
             </div>
           </div>
           
@@ -453,15 +445,15 @@ export default function Home() {
             viewport={{ once: true }}
             className="order-2 md:order-1 relative w-full h-[550px] sm:h-[650px] md:h-[700px] flex items-center justify-center [perspective:1000px] mt-8 md:mt-0"
           >
-            {/* Background Image (Balances) */}
+            {/* Background Image (Breakdown) */}
             <div className="absolute top-0 right-[5%] md:right-[15%] w-[65%] sm:w-[55%] md:w-[60%] lg:w-[50%] rounded-[2rem] shadow-[0_20px_40px_-15px_rgba(0,0,0,0.15)] border-[3px] border-slate-900 overflow-hidden bg-slate-900 transition-transform duration-700 hover:-translate-y-4 hover:rotate-2 z-10">
               <img 
-                src={balancesImage}
-                width={405}
-                height={850}
+                src={breakdownImage}
+                width={520}
+                height={1129}
                 loading="lazy"
                 decoding="async"
-                alt="GatherrGo balances screen showing who owes whom on a group trip" 
+                alt="GatherrGo expense totals by category, with what each friend on the trip spent and owes" 
                 className="w-full h-auto block object-cover scale-[1.06]"
               />
             </div>
@@ -470,11 +462,11 @@ export default function Home() {
             <div className="absolute bottom-0 left-[5%] md:left-[5%] w-[65%] sm:w-[55%] md:w-[60%] lg:w-[50%] rounded-[2rem] shadow-[0_30px_50px_-15px_rgba(0,142,130,0.3)] border-[3px] border-slate-900 overflow-hidden bg-slate-900 transition-transform duration-700 hover:-translate-y-4 hover:-rotate-2 z-20">
               <img 
                 src={expensesImage}
-                width={396}
-                height={850}
+                width={520}
+                height={1129}
                 loading="lazy"
                 decoding="async"
-                alt="GatherrGo expenses screen with dinner, surfing and car rental split between friends" 
+                alt="GatherrGo expenses screen for a Paris trip with the hotel, dinner and tickets split between friends" 
                 className="w-full h-auto block object-cover scale-[1.06]"
               />
             </div>
@@ -494,12 +486,13 @@ export default function Home() {
               </h2>
             </div>
             <p className="text-lg md:text-xl text-slate-600 font-normal leading-relaxed">
-              Add expenses to an activity or the trip. Split instantly. Zero awkwardness.
+              Add expenses to an activity or the trip. Scan receipts. Split instantly. Zero awkwardness.
             </p>
              <ul className="space-y-4 pt-4">
               {[
                 "Multi-currency support", 
-                "Auto-balance calculation (who owes who)"
+                "Auto-balance calculation (who owes who)", 
+                "Receipt scanning for quick entry"
               ].map((item, i) => (
                 <li key={i} className="flex items-center gap-3 text-slate-700">
                   <div className="w-6 h-6 rounded-full bg-teal-100 flex items-center justify-center text-teal-600 text-xs">
@@ -771,22 +764,26 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section id="download" className="px-6 py-12 scroll-mt-20">
+      <section className="px-6 py-12">
         <div className="max-w-5xl mx-auto text-center relative p-12 rounded-3xl overflow-hidden border border-teal-100 shadow-2xl shadow-teal-900/10">
           <div className="absolute inset-0 bg-gradient-to-br from-teal-50 to-white" />
           
           <div className="relative z-10">
-            <h2 className="text-[30px] sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4 md:mb-6 tracking-tight">Ready to <span className="text-teal-600">GatherrGo</span>?</h2>
+            <h2 className="text-[30px] sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4 md:mb-6 whitespace-nowrap md:whitespace-normal tracking-tight">Ready to <span className="text-teal-600">Gatherr</span>?</h2>
             <p className="text-sm md:text-lg text-slate-600 mb-8 mx-auto leading-relaxed max-w-[280px] md:max-w-none">
-              {HAS_STORE_LINK
-                ? 'Get the app and start your next trip with your group.'
-                : "Leave your email and we'll tell you when the app is ready to download."}
+              <span className="block md:hidden">
+                Join thousands of travelers and event planners who are building memories with GatherrGo.
+              </span>
+              <span className="hidden md:block">
+                Join thousands of travelers and event planners who are<br />
+                building memories with GatherrGo.
+              </span>
             </p>
-            {HAS_STORE_LINK ? (
-              <StoreBadges className="flex flex-col sm:flex-row items-center justify-center gap-4" />
-            ) : (
-              <NotifyForm />
-            )}
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
+              <button className="px-8 py-4 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-bold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:-translate-y-1">
+                Get Started Now
+              </button>
+            </div>
           </div>
         </div>
       </section>

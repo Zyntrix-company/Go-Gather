@@ -2,10 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listPages, readPage } from './pages.mjs';
+import { listPages, readPage, SITE } from './pages.mjs';
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../build/client');
-const SITE = 'https://www.gatherrgo.com';
 // A local build without the API has no posts and no legal text.
 const NO_API = process.env.ALLOW_NO_BLOGS === '1';
 
@@ -16,7 +15,20 @@ const count = (text, pattern) => [...text.matchAll(pattern)].length;
 const pages = listPages(dir);
 const indexable = pages.filter((page) => !page.noIndex);
 
-for (const { urlPath, html, jsonLd } of pages) {
+/** Which JSON-LD each kind of page needs, by the start of its path. */
+const PAGE_TYPES = {
+  '/blogs/': ['BlogPosting', 'BreadcrumbList'],
+};
+const plain = (html) => html.replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+/** Reports a value two pages share. */
+const seen = { title: new Map(), description: new Map() };
+const checkUnique = (kind, value, urlPath) => {
+  check(!seen[kind].has(value), `${urlPath}: same ${kind} as ${seen[kind].get(value)}`);
+  seen[kind].set(value, urlPath);
+};
+
+for (const { urlPath, html, jsonLd, title, description } of pages) {
   const main = html.match(/<main.*<\/main>/s)?.[0] ?? '';
   const words = main.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
@@ -29,8 +41,22 @@ for (const { urlPath, html, jsonLd } of pages) {
   check(types.includes('Organization') && types.includes('WebSite'), `${urlPath}: missing site JSON-LD`);
   check(!/SearchAction|ItemList"/.test(JSON.stringify(jsonLd).replaceAll('BreadcrumbList', '')), `${urlPath}: SearchAction or ItemList`);
   check(!/<main.*opacity:0[;"].*<h1/s.test(html), `${urlPath}: content above the heading is invisible without JS`);
+  check(title.length > 0 && title.length <= 60, `${urlPath}: title has ${title.length} characters`);
+  check(description.length >= 120 && description.length <= 160, `${urlPath}: description has ${description.length} characters`);
+  checkUnique('title', title, urlPath);
+  checkUnique('description', description, urlPath);
+  for (const [prefix, needed] of Object.entries(PAGE_TYPES)) {
+    if (!urlPath.startsWith(prefix)) continue;
+    for (const type of needed) check(types.includes(type), `${urlPath}: no ${type} JSON-LD`);
+  }
+  // Google wants the questions in FAQPage to be on the page, word for word.
+  const text = plain(main);
+  for (const { name, acceptedAnswer } of jsonLd.find((item) => item['@type'] === 'FAQPage')?.mainEntity ?? []) {
+    check(text.includes(name) && text.includes(acceptedAnswer.text), `${urlPath}: FAQ not on the page: ${name}`);
+    const length = acceptedAnswer.text.split(/\s+/).length;
+    if (urlPath === '/') check(length >= 40 && length <= 60, `/: FAQ answer has ${length} words: ${name}`);
+  }
   if (urlPath.startsWith('/blogs/')) {
-    check(types.includes('BlogPosting') && types.includes('BreadcrumbList'), `${urlPath}: missing article JSON-LD`);
     check(html.includes('property="og:type" content="article"'), `${urlPath}: og:type is not article`);
   }
 }
@@ -41,6 +67,26 @@ check(
   JSON.stringify([...sitemap].sort()) === JSON.stringify(expected.sort()),
   'sitemap.xml does not match the indexable pages',
 );
+
+const llms = fs.readFileSync(path.join(dir, 'llms.txt'), 'utf8');
+for (const { urlPath } of indexable) check(llms.includes(`](${SITE}${urlPath})`), `llms.txt: ${urlPath} is missing`);
+
+// Every internal link and every #anchor leads somewhere.
+for (const { urlPath, html } of pages) {
+  for (const [, href] of html.matchAll(/<a [^>]*?href="([^"]*)"/g)) {
+    const url = new URL(href.replaceAll('&amp;', '&'), SITE + urlPath);
+    if (url.origin !== SITE) continue;
+    const target = pages.find((page) => page.urlPath === url.pathname);
+    if (!target) check(fs.existsSync(path.join(dir, url.pathname)) && url.pathname !== '/', `${urlPath}: dead link to ${href}`);
+    else if (url.hash) check(target.html.includes(`id="${url.hash.slice(1)}"`), `${urlPath}: no element for ${href}`);
+  }
+}
+
+const robotsTxt = fs.readFileSync(path.join(dir, 'robots.txt'), 'utf8');
+for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) {
+  check(robotsTxt.includes(`User-agent: ${bot}`), `robots.txt: ${bot} is missing`);
+}
+check(!robotsTxt.includes('Disallow'), 'robots.txt: has a Disallow line');
 check(indexable.some((page) => page.urlPath.startsWith('/blogs/')) || NO_API, 'no blog posts');
 for (const file of ['404.html', '__spa-fallback.html']) {
   check(readPage(path.join(dir, file)).noIndex, `${file}: must be noindex`);

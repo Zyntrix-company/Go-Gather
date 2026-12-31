@@ -42,6 +42,7 @@ CloudFront → Functions → Create function, runtime **cloudfront-js-2.0** (or 
    | `www.gatherrgo.com` | `/` | request, uri `/index.html` |
    | `www.gatherrgo.com` | `/about` | request, uri `/about/index.html` |
    | `www.gatherrgo.com` | `/about/` | request, uri `/about/index.html` |
+   | `www.gatherrgo.com` | `/blogs/thailand-nightlife-guide` | request, uri `/blogs/thailand-nightlife-guide/index.html` (redirects off, see section 9) |
    | `www.gatherrgo.com` | `/blogs.data` | request, uri unchanged |
    | `www.gatherrgo.com` | `/assets/nope.js` | request, uri unchanged |
    | `gatherrgo.com` | `/about` | response, 301 to `https://www.gatherrgo.com/about` |
@@ -90,6 +91,9 @@ curl -s  https://www.gatherrgo.com/about | grep -o '<link rel="canonical"[^>]*>'
 
 # The sitemap lists the blog posts
 curl -s https://www.gatherrgo.com/sitemap.xml | grep -c '<loc>'              # 13 or more
+
+# llms.txt is served as text
+curl -sI https://www.gatherrgo.com/llms.txt | grep -iE '^(HTTP|content-type)'   # 200, text/plain; charset=utf-8
 
 # Apex redirects to www
 curl -sI https://gatherrgo.com/about | grep -iE '^(HTTP|location)'           # 301, https://www.gatherrgo.com/about
@@ -140,7 +144,7 @@ GitHub → Settings → Secrets and variables → Actions → **Variables**. Set
 | `DEMO_VIDEO_URL` | "Watch Demo" button |
 | `APP_STORE_ID` | Smart App Banner on invite pages |
 
-With no store URL set, the download section shows a notify-me form. Its messages arrive as contact submissions with the subject "Notify me when the app is available".
+The buttons on Home are not connected yet (parked on `feat/site-content`). For now only the box under blog posts uses the store URLs.
 
 ## 8. Publish blog posts
 
@@ -167,9 +171,38 @@ The Privacy and Terms text is pre-rendered too, so a new version also needs a de
 
 The build fails on purpose if the blogs or legal API is down, or if there are no posts. The live site stays as it was.
 
-The API doesn't return when a post was last edited. Once both blog endpoints include `updatedAt`, the build uses it for `dateModified` and the sitemap with no further change here.
+`dateModified` and the sitemap use the `updatedAt` of the blog endpoints. A backend from before that field was added still works: the build then uses the publish date. Deploy the backend to get the real edit dates.
 
-## 9. Roll back
+Search results show at most about 60 characters of a title and 160 of a description. The site shortens what doesn't fit (`src/app/lib/postMeta.ts`), so keep a post's title within 48 characters and its excerpt between 120 and 160.
+
+## 9. Replace the six old posts with the three guides
+
+The drafts are in `marketing/content/blog/`. Each lists the posts it replaces in its front matter. The redirects are in `aws/viewer-request.js`, switched off by `BLOG_GUIDE_REDIRECTS_ENABLED`.
+
+> **Keep this order.** Redirects switched on before the guides are live send six working pages to a 404.
+
+1. **Finish the drafts.** Replace every `TODO` with a real screenshot, or delete the line. Confirm that the author agrees to be named.
+2. **Publish the guides** in the admin panel. Open the rendered Markdown (for example the preview in VS Code), copy it without the front matter and paste it into the editor. Copy title, slug, excerpt and category from the front matter. Set the author yourself, because the form suggests "Vihaan Khanna". The date is the day you publish.
+3. **Decide on "show on app".** The app's home screen lists blog posts too. A guide with `show_on_app` on appears there, and unpublishing the old posts removes them from the app as well. Read a guide in the app before you leave it on: links and checklists should look right.
+4. **Deploy** (section 8), then check that all three answer 200:
+
+   ```bash
+   for s in how-to-plan-a-group-trip group-trip-budget group-trip-ideas; do
+     curl -s -o /dev/null -w "%{http_code} $s\n" https://www.gatherrgo.com/blogs/$s
+   done
+   ```
+
+5. **Switch the redirects on.** Set `BLOG_GUIDE_REDIRECTS_ENABLED = true` in `aws/viewer-request.js` and commit it. Paste the file into the `gatherrgo-viewer-request` function. In the **Test** tab, `www.gatherrgo.com` + `/blogs/thailand-nightlife-guide` must return 301 to `https://www.gatherrgo.com/blogs/group-trip-ideas`. Then **Publish**.
+6. **Unpublish the six old posts** in the admin panel and deploy again, so they leave the blog list, the sitemap and `llms.txt`. Don't delete them: you need them to roll back.
+7. **Check** each old address, with and without a trailing slash:
+
+   ```bash
+   curl -sI https://www.gatherrgo.com/blogs/goa-trip-cost-budget-breakdown | grep -iE '^(HTTP|location)'   # 301, …/blogs/group-trip-budget
+   ```
+
+To undo it: publish the old posts, deploy, then set the constant back to `false` and publish the function. Browsers may remember a redirect for an hour.
+
+## 10. Roll back
 
 1. Set the error responses back to `/index.html` with 200 **first**.
 2. Revert the merge and let the deploy finish. The new viewer-request function works with the old site, so it can stay.

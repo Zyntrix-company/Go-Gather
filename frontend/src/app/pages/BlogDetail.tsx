@@ -8,8 +8,10 @@ import {
 } from 'react-router';
 import { ArrowLeft, Calendar, User } from 'lucide-react';
 import { blogPostSchemas, buildMeta } from '../lib/meta';
+import { postDescription, postTitle } from '../lib/postMeta';
+import { findAuthor } from '../lib/team';
 import { StoreBadges } from '../components/StoreBadges';
-import { DOWNLOAD_PATH, HAS_STORE_LINK } from '../lib/links';
+import { HAS_STORE_LINK } from '../lib/links';
 import {
   fetchBlogByIdOrSlug,
   formatBlogDate,
@@ -79,11 +81,11 @@ export async function clientLoader({ params, serverLoader }: ClientLoaderFunctio
 
 export function meta({ loaderData: blog }: MetaArgs<typeof clientLoader>) {
   if (!blog) {
-    return buildMeta({ title: 'Article not found', description: 'This article does not exist.', noIndex: true });
+    return buildMeta({ title: 'Article not found – GatherrGo', description: 'This article does not exist.', noIndex: true });
   }
   return buildMeta({
-    title: `${blog.title} — GatherrGo Blog`,
-    description: blog.excerpt,
+    title: postTitle(blog.title),
+    description: postDescription(blog.excerpt, blog.content),
     path: `/blogs/${blog.slug}`,
     ogType: 'article',
     image: blog.image,
@@ -109,6 +111,8 @@ export default function BlogDetail() {
     );
   }
 
+  const author = findAuthor(blog.author);
+
   return (
     <article className="bg-white min-h-screen pb-20">
       <div className="max-w-[880px] mx-auto px-6 pt-8 md:pt-12">
@@ -130,7 +134,11 @@ export default function BlogDetail() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#666666]">
             <span className="inline-flex items-center gap-1.5">
               <User className="w-4 h-4 shrink-0 opacity-80" aria-hidden />
-              {blog.author}
+              {author ? (
+                <Link to="/about" className="text-[#008080] hover:underline">{blog.author}</Link>
+              ) : (
+                blog.author
+              )}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="w-4 h-4 shrink-0 opacity-80" aria-hidden />
@@ -171,8 +179,8 @@ export default function BlogDetail() {
               Get the GatherrGo app
             </h2>
             <p className="text-[#555] text-sm max-w-xs">
-              Discover trips, events &amp; experiences — all in one place.{' '}
-              {HAS_STORE_LINK ? 'Download now and start exploring.' : "We'll email you when it's ready to download."}
+              Plan trips and events with your group in one shared space.{' '}
+              {HAS_STORE_LINK ? 'Download it and start your next trip.' : "We'll email you when it's ready to download."}
             </p>
           </div>
 
@@ -180,7 +188,7 @@ export default function BlogDetail() {
             <StoreBadges className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0" />
           ) : (
             <Link
-              to={DOWNLOAD_PATH}
+              to="/contact"
               className="shrink-0 px-8 py-3 rounded-xl bg-[#1a1a1a] hover:bg-[#333] text-white font-semibold transition-colors"
             >
               Get notified

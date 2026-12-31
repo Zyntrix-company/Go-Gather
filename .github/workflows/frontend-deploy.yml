@@ -87,11 +87,13 @@ jobs:
           --cache-control "public, max-age=3600" \
           --metadata-directive REPLACE
 
-        # robots.txt
-        aws s3 cp frontend/build/client/robots.txt s3://gatherrgo-frontend/robots.txt \
-          --content-type "text/plain; charset=utf-8" \
-          --cache-control "public, max-age=3600" \
-          --metadata-directive REPLACE
+        # robots.txt and llms.txt
+        for file in robots.txt llms.txt; do
+          aws s3 cp "frontend/build/client/$file" "s3://gatherrgo-frontend/$file" \
+            --content-type "text/plain; charset=utf-8" \
+            --cache-control "public, max-age=3600" \
+            --metadata-directive REPLACE
+        done
 
         # Static images — 24 h cache (no content hash, may change between deploys)
         for file in og-image.png apple-touch-icon.png favicon.ico logo.png; do
@@ -127,6 +129,7 @@ jobs:
           --exclude "assets/*" \
           --exclude "sitemap.xml" \
           --exclude "robots.txt" \
+          --exclude "llms.txt" \
           --exclude "og-image.png" \
           --exclude "apple-touch-icon.png" \
           --exclude "favicon.ico" \

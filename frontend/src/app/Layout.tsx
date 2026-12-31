@@ -2,7 +2,6 @@ import React from 'react';
 import { Link, useLocation } from 'react-router';
 import * as m from 'motion/react-m';
 import { Menu, X, Twitter, Linkedin, Heart, Instagram, Youtube } from 'lucide-react';
-import { DOWNLOAD_PATH } from './lib/links';
 import logoIcon from '../imports/logo-icon.svg';
 
 const Logo = () => (
@@ -55,9 +54,9 @@ const Navbar = () => {
                 )}
               </Link>
             ))}
-            <Link to={DOWNLOAD_PATH} className="px-5 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-semibold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.23)] hover:-translate-y-0.5">
+            <button className="px-5 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-semibold transition-all shadow-[0_4px_14px_0_rgba(20,184,166,0.39)] hover:shadow-[0_6px_20px_rgba(20,184,166,0.23)] hover:-translate-y-0.5">
               Get Started
-            </Link>
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -89,9 +88,9 @@ const Navbar = () => {
                 {link.name}
               </Link>
             ))}
-            <Link to={DOWNLOAD_PATH} onClick={() => setIsOpen(false)} className="w-full mt-2 py-2.5 text-center rounded-xl bg-teal-500 text-white font-semibold shadow-lg shadow-teal-500/20">
+            <button className="w-full mt-2 py-2.5 rounded-xl bg-teal-500 text-white font-semibold shadow-lg shadow-teal-500/20">
               Get Started
-            </Link>
+            </button>
           </m.div>
         )}
       </div>

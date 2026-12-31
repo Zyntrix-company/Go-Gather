@@ -1,30 +1,16 @@
 import React from 'react';
 import * as m from 'motion/react-m';
-import { Linkedin, Twitter, Github, Users, Target, Heart, MapPin } from 'lucide-react';
-import ankanImage from '../../assets/images/team-ankan-nandi.webp';
-import akashImage from '../../assets/images/team-akash-yadav.webp';
-import { buildMeta } from '../lib/meta';
-
-const teamMembers = [
-  {
-    name: "Ankan Nandi",
-    role: "Founder",
-    location: "Bangalore, India",
-    image: ankanImage
-  },
-  {
-    name: "Akash Yadav",
-    role: "Head of Technology",
-    location: "Seattle, United States",
-    image: akashImage
-  }
-];
+import { Users, Target, Heart, MapPin } from 'lucide-react';
+import { Link } from 'react-router';
+import { buildMeta, DEFINITION } from '../lib/meta';
+import { team } from '../lib/team';
+import { teamPhoto } from '../lib/teamPhotos';
 
 export const meta = () =>
   buildMeta({
-    title: 'About GatherrGo — Our Story, Mission & Team',
+    title: 'About Us and Our Team – GatherrGo',
     description:
-      "Meet the team behind GatherrGo. Founded by Ankan Nandi and Akash Yadav with 30+ years of combined MAANG experience, we're making group travel planning effortless.",
+      'GatherrGo is a group travel app built by a small team. Read why we started it, what we value, and who Ankan Nandi and Akash Yadav are.',
     path: '/about',
   });
 
@@ -48,6 +34,11 @@ export default function About() {
         >
           We are a small, passionate team committed to making gatherings special and easy to reflect on. After all, the greatest memories aren't made solo.
         </m.p>
+      </section>
+
+      <section className="max-w-4xl mx-auto text-center space-y-4">
+        <h2 className="text-2xl md:text-3xl font-bold text-slate-900">What is <span className="text-teal-600">GatherrGo</span>?</h2>
+        <p className="text-base md:text-lg text-slate-600 font-normal leading-relaxed">{DEFINITION}</p>
       </section>
 
       {/* Story Section - Moved to Top */}
@@ -95,9 +86,9 @@ export default function About() {
       <section>
         <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-12 text-center">Meet the <span className="text-teal-600">Team</span></h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {teamMembers.map((member, index) => (
+          {team.map((member, index) => (
             <m.div
-              key={index}
+              key={member.name}
               initial={{ scale: 0.9 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
@@ -106,7 +97,7 @@ export default function About() {
             >
               <div className="aspect-[4/3] overflow-hidden">
                 <img
-                  src={member.image}
+                  src={teamPhoto(member)}
                   alt={`${member.name}, ${member.role} of GatherrGo`}
                   width={860}
                   height={645}
