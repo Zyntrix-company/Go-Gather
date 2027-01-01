@@ -27,7 +27,7 @@ const getDocs = async (req, res, next) => {
 
 const deleteDoc = async (req, res, next) => {
   try {
-    await service.deleteDoc(req.params.docId, req.tripMember.tripId, req.user.id, req.tripMember.role);
+    await service.deleteDoc(req.params.docId, req.tripMember.tripId, req.user.id, req.tripMember.accessRole);
     res.status(200).json({ success: true });
   } catch (e) {
     if (e.statusCode) return res.status(e.statusCode).json({ error: e.error, message: e.message, statusCode: e.statusCode });
@@ -38,7 +38,7 @@ const deleteDoc = async (req, res, next) => {
 const renameDoc = async (req, res, next) => {
   try {
     const { fileName } = req.body;
-    const doc = await service.renameDoc(req.params.docId, req.tripMember.tripId, req.user.id, req.tripMember.role, fileName);
+    const doc = await service.renameDoc(req.params.docId, req.tripMember.tripId, req.user.id, req.tripMember.accessRole, fileName);
     res.status(200).json({ doc });
   } catch (e) {
     if (e.statusCode) return res.status(e.statusCode).json({ error: e.error, message: e.message, statusCode: e.statusCode });

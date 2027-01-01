@@ -684,6 +684,9 @@ export default function TripDetailScreen({ route, navigation }: any) {
 
   // ── API-driven state ──
   const [role, setRole] = useState<'admin' | 'member'>('member');
+  // Every member can manage the trip. Trips hosted by GatherGo are open to anyone with the
+  // link, so only their admins can (the server applies the same rule).
+  const canManage = !!trip && (trip.source !== 'admin' || role === 'admin');
   const [members, setMembers] = useState<TripMember[]>([]);
   const membersRef = useRef(members);
   membersRef.current = members;
@@ -1549,7 +1552,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
 
   async function handleDeleteDoc(docId: string, uploadedBy: string) {
     const uploaderId = typeof uploadedBy === 'object' && uploadedBy !== null ? (uploadedBy as any).userId : uploadedBy;
-    if (role !== 'admin' && uploaderId !== currentUserId) {
+    if (!canManage && uploaderId !== currentUserId) {
       Toast.show({ type: 'error', text1: 'Permission Denied', text2: 'You can only delete your own documents.' });
       return;
     }
@@ -2330,11 +2333,11 @@ export default function TripDetailScreen({ route, navigation }: any) {
             docCount={docs.length > 0 ? docs.length : (apiStats?.docCount ?? 0)}
             photoCount={media.items.length > 0 ? media.items.length : (apiStats?.photoVideoCount ?? 0)}
             totalExpenses={expenseLabel}
-            onEdit={role === 'admin' ? openEditTrip : undefined}
+            onEdit={canManage ? openEditTrip : undefined}
             editLabel="Edit Trip"
             archiveLabel="Archive Trip"
             onArchive={confirmArchiveTrip}
-            onDelete={role === 'admin' ? confirmDeleteTrip : undefined}
+            onDelete={canManage ? confirmDeleteTrip : undefined}
             imageUri={trip?.bannerImageUrl}
           />
           {trip?.source === 'admin' && (
@@ -2947,7 +2950,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                       {docs.map((doc, idx) => {
                         const uploaderObj = typeof doc.uploadedBy === 'object' && doc.uploadedBy !== null ? doc.uploadedBy : null;
                         const uploaderId = uploaderObj ? (uploaderObj as any).userId : doc.uploadedBy;
-                        const canEdit = role === 'admin' || uploaderId === currentUserId;
+                        const canEdit = canManage || uploaderId === currentUserId;
                         const isDeleting = deletingDocIds.has(doc.id);
                         const isLast = idx === docs.length - 1 && !uploadPending;
                         return (
@@ -3195,7 +3198,7 @@ export default function TripDetailScreen({ route, navigation }: any) {
                         </View>
                         {m.role === 'admin'
                           ? <View style={styles.ownerBadge}><Text style={styles.ownerTxt}>Admin</Text></View>
-                          : role === 'admin' && m.userId !== currentUserId
+                          : canManage && m.userId !== currentUserId
                             ? <TouchableOpacity onPress={() => {
                               showConfirm({
                                 title: 'Remove member?',

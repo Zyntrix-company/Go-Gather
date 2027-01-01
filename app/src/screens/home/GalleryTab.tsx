@@ -47,8 +47,6 @@ import GalleryTravelersRow, { type GalleryTraveler } from '../../components/gall
 import GalleryEngagementSection from '../../components/gallery/GalleryEngagementSection';
 import GalleryAlbumDescription from '../../components/gallery/GalleryAlbumDescription';
 import GalleryHeroMedia from '../../components/gallery/GalleryHeroMedia';
-import AlbumCardMenu from '../../components/gallery/AlbumCardMenu';
-import { confirmArchiveAlbum, confirmDeleteAlbum } from '../../utils/albumConfirm';
 import CustomCardPhotosModal from '../../components/gallery/CustomCardPhotosModal';
 import GalleryAlbumSkeleton from '../../components/gallery/GalleryAlbumSkeleton';
 import { getTripMembers } from '../../api/trips.api';
@@ -118,11 +116,7 @@ const CHIP_CONFIG = {
 
 type ChipType = keyof typeof CHIP_CONFIG;
 
-function GridCard({ item, onPress, chip, onArchive, onDelete }: {
-  item: any; onPress: () => void; chip?: ChipType;
-  /** Both given (custom albums): shows the ⋮ menu on the card. */
-  onArchive?: () => void; onDelete?: () => void;
-}) {
+function GridCard({ item, onPress, chip }: { item: any; onPress: () => void; chip?: ChipType }) {
   const [imgError, setImgError] = useState(false);
   const hasImage = item.bannerImageUrl && !imgError;
   const borderColor = chip ? CHIP_CONFIG[chip].bg : undefined;
@@ -153,7 +147,6 @@ function GridCard({ item, onPress, chip, onArchive, onDelete }: {
           <Text style={styles.gridCardText} numberOfLines={1}>{item.name}</Text>
         </View>
       </TouchableOpacity>
-      {onArchive && onDelete ? <AlbumCardMenu onArchive={onArchive} onDelete={onDelete} /> : null}
     </View>
   );
 }
@@ -1265,8 +1258,6 @@ export default function GalleryTab({
                   key={card.id}
                   item={{ id: card.id, name: card.name, bannerImageUrl: card.bannerImageUrl }}
                   chip="custom-trip"
-                  onArchive={() => confirmArchiveAlbum(card.name, () => archiveCustomCard(card.id))}
-                  onDelete={() => confirmDeleteAlbum(card.name, () => deleteCustomCard(card.id))}
                   onPress={() => setOpenCard(card)}
                 />
               ))}
@@ -1296,8 +1287,6 @@ export default function GalleryTab({
                   key={card.id}
                   item={{ id: card.id, name: card.name, bannerImageUrl: card.bannerImageUrl }}
                   chip="custom-event"
-                  onArchive={() => confirmArchiveAlbum(card.name, () => archiveCustomCard(card.id))}
-                  onDelete={() => confirmDeleteAlbum(card.name, () => deleteCustomCard(card.id))}
                   onPress={() => setOpenCard(card)}
                 />
               ))}

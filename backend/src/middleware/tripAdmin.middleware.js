@@ -1,5 +1,6 @@
 /**
- * Middleware: ensure the authenticated user has 'admin' role in the trip.
+ * Middleware: ensure the authenticated user may manage the trip. That is every member,
+ * except on trips hosted by GatherGo, where only the trip's admins can.
  *
  * Must be used AFTER tripMember middleware (which sets req.tripMember).
  */
@@ -12,7 +13,7 @@ const tripAdmin = (req, res, next) => {
     });
   }
 
-  if (req.tripMember.role !== 'admin') {
+  if (req.tripMember.accessRole !== 'admin') {
     return res.status(403).json({
       error: 'FORBIDDEN',
       message: 'Only trip admins can perform this action',

@@ -1,7 +1,6 @@
 /**
- * SEC-05 / D-1 — event permissions.
- * Admin only: delete the event, remove another member.
- * Any member: edit, archive, leave (remove self).
+ * SEC-05 — event permissions.
+ * Any member: everything, including delete and removing others (replaced D-1, Jan 2027).
  * Non-members: nothing.
  */
 const request = require('supertest');
@@ -47,7 +46,7 @@ const call = (method, path, body) => request(app)[method](path)
   .set('Authorization', `Bearer ${token}`)
   .send(body);
 
-describe('Event authorization (SEC-05, D-1)', () => {
+describe('Event authorization (SEC-05)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     db.query.mockReset();
@@ -57,19 +56,11 @@ describe('Event authorization (SEC-05, D-1)', () => {
   });
 
   describe('DELETE /events/:eventId', () => {
-    it('admin → 200 and the event is deleted', async () => {
-      as('admin');
+    it.each(['admin', 'member'])('%s → 200 and the event is deleted', async (role) => {
+      as(role);
       const res = await call('delete', `/events/${EVENT}`);
       expect(res.statusCode).toBe(200);
       expect(eventsService.deleteEvent).toHaveBeenCalledWith(EVENT);
-    });
-
-    it('plain member → 403 and nothing is deleted', async () => {
-      as('member');
-      const res = await call('delete', `/events/${EVENT}`);
-      expect(res.statusCode).toBe(403);
-      expect(res.body.error).toBe('FORBIDDEN');
-      expect(eventsService.deleteEvent).not.toHaveBeenCalled();
     });
 
     it('non-member → 403 and nothing is deleted', async () => {
@@ -80,7 +71,7 @@ describe('Event authorization (SEC-05, D-1)', () => {
     });
   });
 
-  describe('editing and archiving stay open to members (D-1)', () => {
+  describe('editing and archiving', () => {
     it('member can PUT the event', async () => {
       as('member');
       const res = await call('put', `/events/${EVENT}`, { name: 'Holi Bash' });
@@ -106,16 +97,8 @@ describe('Event authorization (SEC-05, D-1)', () => {
   describe('DELETE /events/:eventId/members/:userId', () => {
     const removalSql = () => db.query.mock.calls.some(([sql]) => /DELETE FROM event_members/.test(sql));
 
-    it('plain member removing someone else → 403, no delete', async () => {
-      as('member');
-      const res = await call('delete', `/events/${EVENT}/members/${OTHER}`);
-      expect(res.statusCode).toBe(403);
-      expect(res.body.error).toBe('FORBIDDEN');
-      expect(removalSql()).toBe(false);
-    });
-
-    it('admin removing a member → 200', async () => {
-      as('admin');
+    it.each(['admin', 'member'])('%s removing another member → 200', async (role) => {
+      as(role);
       db.query
         .mockResolvedValueOnce({ rowCount: 1, rows: [{ role: 'member', user_id: OTHER }] }) // target row
         .mockResolvedValueOnce({ rows: [{ count: '1' }] })                                   // admin count

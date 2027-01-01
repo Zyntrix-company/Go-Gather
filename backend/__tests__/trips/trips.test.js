@@ -50,6 +50,13 @@ const mockTripMemberAdmin = () => {
     .mockResolvedValueOnce({ rowCount: 1, rows: [{ role: 'admin' }] });
 };
 
+// Trip hosted by GatherGo: plain members keep limited rights.
+const mockHostedTripMember = () => {
+  db.query
+    .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: TRIP_ID, source: 'admin' }] })
+    .mockResolvedValueOnce({ rowCount: 1, rows: [{ role: 'member' }] });
+};
+
 const mockTripMember = () => {
   db.query
     .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: TRIP_ID }] })
@@ -253,8 +260,8 @@ describe('Trips Routes', () => {
   // ── PUT /trips/:id ────────────────────────────────────────────────────────
 
   describe('PUT /trips/:id', () => {
-    it('returns 403 when user is a member (not admin)', async () => {
-      mockTripMember(); // role: member
+    it('returns 403 for a plain member of a hosted trip', async () => {
+      mockHostedTripMember();
 
       const res = await request(app)
         .put(`/trips/${TRIP_ID}`)
@@ -265,8 +272,8 @@ describe('Trips Routes', () => {
       expect(res.body.error).toBe('FORBIDDEN');
     });
 
-    it('returns 200 when admin updates trip name', async () => {
-      mockTripMemberAdmin();
+    it.each([['admin', mockTripMemberAdmin], ['plain member', mockTripMember]])('returns 200 when a %s updates the trip name', async (_who, mockMember) => {
+      mockMember();
       db.query
         .mockResolvedValueOnce({
           rows: [{ ...tripRow, name: 'Updated Name' }],
@@ -286,8 +293,8 @@ describe('Trips Routes', () => {
   // ── DELETE /trips/:id ─────────────────────────────────────────────────────
 
   describe('DELETE /trips/:id', () => {
-    it('returns 403 when non-admin tries to delete', async () => {
-      mockTripMember();
+    it('returns 403 when a plain member deletes a hosted trip', async () => {
+      mockHostedTripMember();
 
       const res = await request(app)
         .delete(`/trips/${TRIP_ID}`)
@@ -296,8 +303,8 @@ describe('Trips Routes', () => {
       expect(res.statusCode).toBe(403);
     });
 
-    it('returns 200 when admin deletes trip', async () => {
-      mockTripMemberAdmin();
+    it.each([['admin', mockTripMemberAdmin], ['plain member', mockTripMember]])('returns 200 when a %s deletes the trip', async (_who, mockMember) => {
+      mockMember();
       db.query
         .mockResolvedValueOnce({ rows: [] })                        // docs S3 keys
         .mockResolvedValueOnce({ rows: [] })                        // photos S3 keys

@@ -82,7 +82,7 @@ describe('Invites as approval-based requests', () => {
         const text = String(sql).replace(/\s+/g, ' ').trim();
         if (text.startsWith('INSERT')) inserts.push(text);
 
-        if (text.includes('SELECT id FROM trips WHERE id'))            return { rows: [{ id: TRIP_ID }], rowCount: 1 };
+        if (text.includes('SELECT id, source FROM trips WHERE id'))            return { rows: [{ id: TRIP_ID }], rowCount: 1 };
         if (text.includes('SELECT role FROM trip_members'))            return { rows: [{ role: 'admin' }], rowCount: 1 };
         if (text.includes('FROM profiles p WHERE p.user_id'))          return { rows: [{ full_name: 'Alice' }], rowCount: 1 };
         if (text.includes('SELECT name FROM trips'))                   return { rows: [{ name: 'Goa Trip' }], rowCount: 1 };
@@ -118,7 +118,7 @@ describe('Invites as approval-based requests', () => {
     it('skips someone who is already a member', async () => {
       db.query.mockImplementation(async (sql) => {
         const text = String(sql).replace(/\s+/g, ' ').trim();
-        if (text.includes('SELECT id FROM trips WHERE id'))   return { rows: [{ id: TRIP_ID }], rowCount: 1 };
+        if (text.includes('SELECT id, source FROM trips WHERE id'))   return { rows: [{ id: TRIP_ID }], rowCount: 1 };
         if (text.includes('SELECT role FROM trip_members'))   return { rows: [{ role: 'admin' }], rowCount: 1 };
         if (text.includes('FROM profiles p WHERE p.user_id')) return { rows: [{ full_name: 'Alice' }], rowCount: 1 };
         if (text.includes('SELECT name FROM trips'))          return { rows: [{ name: 'Goa Trip' }], rowCount: 1 };

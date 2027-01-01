@@ -27,6 +27,13 @@ const mockTripMemberAdmin = () => {
     .mockResolvedValueOnce({ rowCount: 1, rows: [{ role: 'admin' }] });
 };
 
+// Trip hosted by GatherGo: plain members keep limited rights.
+const mockHostedTripMember = () => {
+  db.query
+    .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: TRIP_ID, source: 'admin' }] })
+    .mockResolvedValueOnce({ rowCount: 1, rows: [{ role: 'member' }] });
+};
+
 const mockTripMember = () => {
   db.query
     .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: TRIP_ID }] })
@@ -78,8 +85,8 @@ describe('Members Routes', () => {
   // ── DELETE /trips/:id/members/:userId ─────────────────────────────────────
 
   describe('DELETE /trips/:id/members/:userId', () => {
-    it('returns 403 when non-admin tries to remove a member', async () => {
-      mockTripMember(); // role: member
+    it('returns 403 when a plain member of a hosted trip removes someone', async () => {
+      mockHostedTripMember();
 
       const res = await request(app)
         .delete(`/trips/${TRIP_ID}/members/${USER2_ID}`)
@@ -102,8 +109,8 @@ describe('Members Routes', () => {
       expect(res.statusCode).toBe(422);
     });
 
-    it('returns 200 when admin successfully removes a member', async () => {
-      mockTripMemberAdmin();
+    it.each([['admin', mockTripMemberAdmin], ['plain member', mockTripMember]])('returns 200 when a %s removes a member', async (_who, mockMember) => {
+      mockMember();
       db.query
         .mockResolvedValueOnce({ rowCount: 1, rows: [{ role: 'member', user_id: USER2_ID }] }) // member found
         .mockResolvedValueOnce({ rows: [{ count: '2' }] })                                     // adminCount
@@ -118,7 +125,6 @@ describe('Members Routes', () => {
       expect(res.body.success).toBe(true);
     });
 
-    // SEC-05: the admin rule applies to removing *others*; members may still leave.
     it('returns 200 when a plain member removes themselves (leaving)', async () => {
       mockTripMember();
       db.query
@@ -174,8 +180,8 @@ describe('Members Routes', () => {
       expect(res.body.error).toBe('HOST_REQUIRED');
     });
 
-    it('does not touch the database when a non-admin targets another member', async () => {
-      mockTripMember();
+    it('does not touch the database when a plain member of a hosted trip targets someone', async () => {
+      mockHostedTripMember();
 
       await request(app)
         .delete(`/trips/${TRIP_ID}/members/${USER2_ID}`)

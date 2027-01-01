@@ -183,8 +183,6 @@ const removeMember = async (req, res, next) => {
     await eventsService.removeEventMember(
       req.params.eventId,
       req.params.userId,
-      req.user.id,
-      req.eventMember.role,
     );
     res.status(200).json({ success: true });
   } catch (error) {
@@ -233,7 +231,7 @@ const deleteDoc = async (req, res, next) => {
       parentType: 'event',
       parentId: req.params.eventId,
       requesterId: req.user.id,
-      requesterRole: req.eventMember.role,
+      requesterRole: 'admin', // every event member has full access
     });
     res.status(200).json({ success: true });
   } catch (e) {
@@ -249,7 +247,7 @@ const renameDoc = async (req, res, next) => {
       parentType: 'event',
       parentId: req.params.eventId,
       requesterId: req.user.id,
-      requesterRole: req.eventMember.role,
+      requesterRole: 'admin', // every event member has full access
       newName: req.body.fileName,
     });
     res.status(200).json({ doc });

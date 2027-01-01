@@ -1,7 +1,7 @@
 /**
  * SEC-06 — Swee executeAction must not act on trips/events the caller can't.
  * add_note: membership required (the id comes from the client).
- * update_trip: admin required (same rule as PUT /trips/:id).
+ * update_trip: any member, except on hosted trips (same rule as PUT /trips/:id).
  */
 jest.mock('../../src/config/database', () => ({
   query: jest.fn(),
@@ -99,14 +99,14 @@ describe('Swee executeAction authorization (SEC-06)', () => {
   describe('update_trip', () => {
     const action = { intent: 'update_trip', readyToCreate: true, tripId: TRIP, draft: { destination: 'Bali' } };
 
-    it('plain member → 403 and the trip is not updated', async () => {
-      db.query.mockResolvedValueOnce({ rows: [tripRow('member')] });
+    it('plain member of a hosted trip → 403 and the trip is not updated', async () => {
+      db.query.mockResolvedValueOnce({ rows: [{ ...tripRow('member'), source: 'admin' }] });
       await expect(executeAction(USER, action)).rejects.toMatchObject({ statusCode: 403 });
       expect(tripsService.updateTrip).not.toHaveBeenCalled();
     });
 
-    it('admin → trip updated', async () => {
-      db.query.mockResolvedValueOnce({ rows: [tripRow('admin')] });
+    it.each(['admin', 'member'])('%s → trip updated', async (role) => {
+      db.query.mockResolvedValueOnce({ rows: [tripRow(role)] });
       const result = await executeAction(USER, action);
       expect(tripsService.updateTrip).toHaveBeenCalledWith(TRIP, expect.objectContaining({
         location: { name: 'Bali' },

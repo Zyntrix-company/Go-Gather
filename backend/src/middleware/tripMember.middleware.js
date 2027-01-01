@@ -7,7 +7,9 @@ const logger = require('../utils/logger');
  * Requires: req.user (set by authenticateJWT)
  * Expects:  req.params.id  (trip UUID)
  *
- * On success: attaches req.tripMember = { tripId, userId, role }
+ * On success: attaches req.tripMember = { tripId, userId, role, accessRole }
+ *   accessRole is what permission checks use: every member has full ('admin') access,
+ *   except on trips hosted by GatherGo (source 'admin'), which anyone with the link can join.
  * On failure:
  *   - 404 if trip does not exist
  *   - 403 if user is not a member
@@ -27,7 +29,7 @@ const tripMember = async (req, res, next) => {
   try {
     // Verify trip exists
     const tripResult = await query(
-      'SELECT id FROM trips WHERE id = $1',
+      'SELECT id, source FROM trips WHERE id = $1',
       [tripId],
     );
 
@@ -53,10 +55,12 @@ const tripMember = async (req, res, next) => {
       });
     }
 
+    const { role } = memberResult.rows[0];
     req.tripMember = {
       tripId,
       userId,
-      role: memberResult.rows[0].role,
+      role,
+      accessRole: tripResult.rows[0].source === 'admin' ? role : 'admin',
     };
 
     next();

@@ -552,7 +552,6 @@ export default function EventDetailScreen({ route, navigation }: any) {
     media.capTotal,
   );
 
-  const myMemberRole = members.find(m => m.userId === currentUserId)?.role ?? 'member';
 
   // ── Load event detail and all modules from API on every focus ──
   useFocusEffect(
@@ -1696,9 +1695,6 @@ export default function EventDetailScreen({ route, navigation }: any) {
                     <View>
                       {docs.map((doc, idx) => {
                         const isDeleting = deletingDocIds.has(doc.id);
-                        const uploaderObj = typeof doc.uploadedBy === 'object' && doc.uploadedBy !== null ? doc.uploadedBy : null;
-                        const uploaderId = uploaderObj ? (uploaderObj as any).userId : doc.uploadedBy;
-                        const canEdit = myMemberRole === 'admin' || uploaderId === currentUserId;
                         return (
                           <TouchableOpacity
                             key={doc.id}
@@ -1716,7 +1712,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
                                 createdAt: doc.createdAt,
                                 uploadedBy: doc.uploadedBy ?? '',
                               }}
-                              canEdit={canEdit}
+                              canEdit
                               isDeleting={isDeleting}
                               onEdit={() => { setRenameTarget(doc); setRenameText(doc.name); }}
                               onDelete={() => showConfirm({
@@ -1947,7 +1943,7 @@ export default function EventDetailScreen({ route, navigation }: any) {
                         </View>
                         {m.role === 'admin'
                           ? <View style={styles.ownerBadge}><Text style={styles.ownerTxt}>Admin</Text></View>
-                          : myMemberRole === 'admin' && m.userId !== currentUserId
+                          : m.userId !== currentUserId
                             ? <TouchableOpacity onPress={() => {
                               showConfirm({
                                 title: 'Remove member?',

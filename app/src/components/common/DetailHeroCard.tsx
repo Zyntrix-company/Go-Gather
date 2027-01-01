@@ -37,9 +37,11 @@ export interface DetailHeroCardProps {
   typeBadge?: string;
   /** Background color for the type badge pill */
   typeBadgeColor?: string;
-  /** Kebab menu actions. The kebab button shows only when at least one is given. */
+  /** Shows a pencil button beside the kebab. */
   onEdit?: () => void;
+  /** Screen-reader label for the pencil. */
   editLabel?: string;
+  /** Kebab menu actions. The kebab button shows only when at least one is given. */
   onArchive?: () => void;
   archiveLabel?: string;
   onDelete?: () => void;
@@ -114,7 +116,7 @@ export default function DetailHeroCard({
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, right: 16 });
   const kebabRef = useRef<View>(null);
-  const hasMenu = !!(onEdit || onArchive || onDelete);
+  const hasMenu = !!(onArchive || onDelete);
   const closeThen = (fn?: () => void) => () => { setMenuOpen(false); fn?.(); };
   useEffect(() => { setImgFailed(false); }, [imageUri]);
 
@@ -160,8 +162,20 @@ export default function DetailHeroCard({
           </View>
         </View>
 
-        {/* Right — kebab (edit) on top, days to go below */}
+        {/* Right — edit pencil + kebab on top, days to go below */}
         <View style={styles.right}>
+          <View style={styles.topBtns}>
+          {onEdit ? (
+            <TouchableOpacity
+              onPress={onEdit}
+              style={styles.kebabBtn}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={editLabel}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 3 }}>
+              <PenIcon color="#0d9488" size={12} />
+            </TouchableOpacity>
+          ) : null}
           {hasMenu ? (
             <TouchableOpacity
               ref={kebabRef}
@@ -176,10 +190,11 @@ export default function DetailHeroCard({
               style={styles.kebabBtn}
               activeOpacity={0.7}
               accessibilityLabel="More options"
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              hitSlop={{ top: 8, bottom: 8, left: 3, right: 8 }}>
               <MoreVertical size={12} color="#64748b" strokeWidth={1.6} />
             </TouchableOpacity>
-          ) : <View />}
+          ) : null}
+          </View>
           <View style={styles.daysArea}>
             {statusOnly ? (
               <Text style={styles.statusPillText}>{dayLabel}</Text>
@@ -223,7 +238,6 @@ export default function DetailHeroCard({
     <Modal visible={menuOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuOpen(false)}>
       <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)}>
         <CardMenu
-          extraItems={onEdit ? [{ label: editLabel, onPress: closeThen(onEdit), icon: <PenIcon color="#64748b" size={15} /> }] : undefined}
           archiveLabel={archiveLabel}
           onArchive={onArchive ? closeThen(onArchive) : undefined}
           onDelete={onDelete ? closeThen(onDelete) : undefined}
@@ -337,6 +351,11 @@ const styles = StyleSheet.create({
     color: '#94a3b8',
     fontWeight: '600',
     letterSpacing: 0.2,
+  },
+  topBtns: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   kebabBtn: {
     width: 24,

@@ -106,13 +106,13 @@ async function findUserTrip(userId, { tripId, targetTripName }) {
   let params;
 
   if (tripId) {
-    sql = `SELECT t.id, t.name, t.start_date, t.end_date, t.location_name, tm.role
+    sql = `SELECT t.id, t.name, t.start_date, t.end_date, t.location_name, t.source, tm.role
            FROM trips t
            JOIN trip_members tm ON tm.trip_id = t.id AND tm.user_id = $1
            WHERE t.id = $2 AND t.archived_at IS NULL`;
     params = [userId, tripId];
   } else if (targetTripName) {
-    sql = `SELECT t.id, t.name, t.start_date, t.end_date, t.location_name, tm.role
+    sql = `SELECT t.id, t.name, t.start_date, t.end_date, t.location_name, t.source, tm.role
            FROM trips t
            JOIN trip_members tm ON tm.trip_id = t.id AND tm.user_id = $1
            WHERE t.archived_at IS NULL
@@ -1435,8 +1435,8 @@ const executeAction = async (userId, pendingAction, { conversationId = null, cha
     const tripsService = require('../trips/trips.service');
     const targetTrip = trips[0];
     // Same rule as PUT /trips/:id (tripAdmin middleware).
-    if (targetTrip.role !== 'admin') {
-      throw Object.assign(new Error('Only trip admins can change trip details.'), { statusCode: 403 });
+    if (targetTrip.source === 'admin' && targetTrip.role !== 'admin') {
+      throw Object.assign(new Error('Only the host can change the details of this trip.'), { statusCode: 403 });
     }
     const updates = {};
     if (draft.name !== undefined && draft.name !== null) {

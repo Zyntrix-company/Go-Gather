@@ -75,7 +75,7 @@ describe('trip date routes', () => {
     config.featureFlags.tripTimezones = false;
     db.query.mockImplementation(async (sql) => {
       const text = flat(sql);
-      if (/SELECT id FROM trips/.test(text)) return { rowCount: 1, rows: [{ id: TRIP_ID }] };
+      if (/SELECT id, source FROM trips/.test(text)) return { rowCount: 1, rows: [{ id: TRIP_ID }] };
       if (/SELECT role FROM trip_members/.test(text)) return { rowCount: 1, rows: [{ role: 'admin' }] };
       if (/SELECT start_date, end_date FROM trips/.test(text)) {
         return { rows: [{ start_date: '2027-03-10', end_date: '2027-03-14' }] };
@@ -94,10 +94,10 @@ describe('trip date routes', () => {
 
   const authed = (method, url) => request(app)[method](url).set('Authorization', `Bearer ${token}`);
 
-  it('preview is admin only', async () => {
+  it('preview on a hosted trip is admin only', async () => {
     db.query.mockImplementation(async (sql) => {
       const text = flat(sql);
-      if (/SELECT id FROM trips/.test(text)) return { rowCount: 1, rows: [{ id: TRIP_ID }] };
+      if (/SELECT id, source FROM trips/.test(text)) return { rowCount: 1, rows: [{ id: TRIP_ID, source: 'admin' }] };
       if (/SELECT role FROM trip_members/.test(text)) return { rowCount: 1, rows: [{ role: 'member' }] };
       return { rows: [], rowCount: 0 };
     });

@@ -30,7 +30,8 @@ const getMembers = async (tripId) => {
 };
 
 const removeMember = async (tripId, targetUserId, requesterId, requesterRole) => {
-  // Members may leave on their own; removing someone else is an admin action.
+  // Members may leave on their own. Removing someone else is open to every member too,
+  // except on trips hosted by GatherGo (see accessRole in tripMember.middleware).
   if (targetUserId !== requesterId && requesterRole !== 'admin') {
     const e = new Error('Only trip admins can remove other members');
     e.statusCode = 403; e.error = 'FORBIDDEN'; throw e;

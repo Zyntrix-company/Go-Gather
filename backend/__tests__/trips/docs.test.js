@@ -31,6 +31,13 @@ const TRIP_ID  = 'aaaa0001-0000-4000-8000-000000000001';
 const DOC_ID   = 'dddd0001-0000-4000-8000-000000000001';
 const token    = generateAccessToken({ id: USER_ID, email: 'alice@test.com' });
 
+// Trip hosted by GatherGo: plain members keep limited rights.
+const mockHostedTripMember = () => {
+  db.query
+    .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: TRIP_ID, source: 'admin' }] })
+    .mockResolvedValueOnce({ rowCount: 1, rows: [{ role: 'member' }] });
+};
+
 const mockTripMember = () => {
   db.query
     .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: TRIP_ID }] })
@@ -142,10 +149,8 @@ describe('Docs Routes', () => {
   // ── DELETE /trips/:id/docs/:docId ──────────────────────────────────────────
 
   describe('DELETE /trips/:id/docs/:docId', () => {
-    // Deleting is limited to the uploader and trip admins (restored deliberately;
-    // it had been removed in 5fd6314). Same rule as rename/replace.
-    it('returns 403 when a plain member deletes someone else\'s doc', async () => {
-      mockTripMember();
+    it('returns 403 when a plain member of a hosted trip deletes someone else\'s doc', async () => {
+      mockHostedTripMember();
       db.query.mockResolvedValueOnce({ rowCount: 1, rows: [{ ...docRow, uploaded_by: USER2_ID }] }); // find doc
 
       const res = await request(app)
@@ -182,8 +187,8 @@ describe('Docs Routes', () => {
       expect(res.body.success).toBe(true);
     });
 
-    it('returns 200 when admin deletes any doc', async () => {
-      mockTripMemberAdmin();
+    it.each([['admin', mockTripMemberAdmin], ['plain member', mockTripMember]])('returns 200 when a %s deletes any doc', async (_who, mockMember) => {
+      mockMember();
       db.query
         .mockResolvedValueOnce({ rows: [{ ...docRow, uploaded_by: USER2_ID }] }) // find doc
         .mockResolvedValueOnce({ rows: [{ id: DOC_ID }] });                     // DELETE
